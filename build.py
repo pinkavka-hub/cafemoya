@@ -564,7 +564,10 @@ def text_html(s):
 def soup_li(soup):
     name, alg = soup
     alg = f' <span class="alg">({alg})</span>' if alg else ""
-    soup = tx("Polévka: {nazev}", nazev=name[0].lower() + name[1:])
+    if "polévk" in name.lower():        # „Dršťková polévka“ – bez další předpony „Polévka:“
+        soup = text_html(name)
+    else:
+        soup = tx("Polévka: {nazev}", nazev=name[0].lower() + name[1:])
     return (f'<li><span class="dish"><b>{soup}</b>{alg}</span>'
             f'<span class="price price--incl">{tx("v ceně menu")}</span></li>')
 
@@ -1743,7 +1746,9 @@ def llms_menu():
             parts = []
             if d["soup"]:
                 soup, alg = d["soup"]
-                parts.append(f"polévka {soup[0].lower() + soup[1:]}" + (f" ({alg})" if alg else ""))
+                label = soup[0].lower() + soup[1:]
+                label = label if "polévk" in label else "polévka " + label
+                parts.append(label + (f" ({alg})" if alg else ""))
             for i, (name, garnish, alg, price) in enumerate(d["dishes"], 1):
                 parts.append(f"{i}. {name}" + (f", {garnish}" if garnish else "")
                              + (f" ({alg})" if alg else "") + (f" {plain(kc(price))}" if price else ""))
