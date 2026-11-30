@@ -471,7 +471,9 @@ def ph(label):
 
 
 # Česká typografie: jednopísmenné předložky a spojky nenechat na konci řádku
+# a pomlčku s mezerami nenechat na začátku řádku (drží se předchozího slova)
 VLNKA = re.compile(r"(?<!\w)([AaIiKkOoSsUuVvZz])\s+(?=\S|$)")
+DASH = re.compile(r"[ \t\r\n]+–(?=[ \t\r\n])")
 
 
 def vlnka(markup):
@@ -485,7 +487,7 @@ def vlnka(markup):
                 skip = False
             out.append(part)
         else:
-            out.append(part if skip else VLNKA.sub(lambda m: m.group(1) + NB, part))
+            out.append(part if skip else DASH.sub(NB + "–", VLNKA.sub(lambda m: m.group(1) + NB, part)))
     return "".join(out)
 
 
@@ -539,13 +541,14 @@ MAP = ('<figure class="map">'
        f'<a href="{GMAPS}">{tx("Otevřít v Google Maps")}</a></figcaption></figure>')
 
 COLS = ('<div class="cols">'
-        f'<div class="col"><h3>{tx("Káva")}</h3><p>{th("Espresso, doppio, cappuccino a kávové speciality")}</p></div>'
+        f'<div class="col"><h3>{tx("Káva")}</h3>'
+        f'<p>{th("Espresso, doppio, cappuccino a kávové speciality – rádi vám je připravíme i z alternativních druhů mléka.")}</p></div>'
         f'<div class="col"><h3>{tx("Ledové kávy a nealko")}</h3>'
         f'<p>{th("Ledové kávy, domácí limonády, čaj a horká čokoláda")}</p></div>'
         f'<div class="col"><h3>{tx("Víno a koktejly")}</h3>'
         f'<p>{th("Víno, koktejly, gin & tonic, čepovaná Plzeň a destiláty")}</p></div>'
         f'<div class="col"><h3>{tx("Snídaně a sladké")}</h3>'
-        f'<p>{th("Snídaně, panini, palačinky a zmrzlinové poháry")}</p></div>'
+        f'<p>{th("Snídaně, panini, domácí zákusky (včetně bezlepkových), palačinky a zmrzlinové poháry.")}</p></div>'
         '</div>')
 
 # ---------------------------------------------------------------- polední menu
@@ -1225,7 +1228,7 @@ KAVARNA_PAGE = page_hero(
 <div class="prose">
 <h2 id="h-onas">{tx("Místo pro setkání")}</h2>
 <p>{th("Cafe Moya je rodinná kavárna v centru Rousínova. Kávu připravujeme s péčí, dezerty vyrábíme sami a dbáme na kvalitní suroviny.")}</p>
-<p>{th("Přijďte se potkat s přáteli, s rodinou nebo na pracovní schůzku. Rádi vám vyjdeme vstříc.")}</p>
+<p>{th("Přijďte se potkat s přáteli, s rodinou nebo na pracovní schůzku – ať už si hlídáte lepek, nebo dáváte přednost alternativnímu mléku, rádi vám vyjdeme vstříc.")}</p>
 <h3>{tx("Dobré vědět")}</h3>
 {perks()}
 </div>
