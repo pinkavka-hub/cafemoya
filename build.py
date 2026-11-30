@@ -1264,8 +1264,8 @@ KAVARNA_PAGE = page_hero(
 {wide("kavarna-interier", ta("Interiér kavárny Cafe Moya s dřevěnými stoly, zelenými obrazy z mechu a barem"))}
 <div class="prose">
 <h2 id="h-onas">{tx("Místo pro setkání")}</h2>
-<p>{th("Cafe Moya je rodinná kavárna v centru Rousínova. Kávu připravujeme s péčí, dezerty vyrábíme sami a dbáme na kvalitní suroviny.")}</p>
-<p>{th("Přijďte se potkat s přáteli, s rodinou nebo na pracovní schůzku – ať už si hlídáte lepek, nebo dáváte přednost alternativnímu mléku, rádi vám vyjdeme vstříc.")}</p>
+<p>{th("Jsme rodinná kavárna v centru Rousínova už od roku 2020. Kávu připravujeme s péčí, dezerty vyrábíme sami a dbáme na kvalitní suroviny.")}</p>
+<p>{th("Stavte se za námi s přáteli, s rodinou nebo na pracovní schůzku – ať už si hlídáte lepek, nebo dáváte přednost alternativnímu mléku, rádi vám vyjdeme vstříc.")}</p>
 <h3>{tx("Dobré vědět")}</h3>
 {perks()}
 </div>
@@ -1378,6 +1378,7 @@ def business_node():
         "@id": BIZ_ID,
         "name": "Cafe Moya",
         "description": BUSINESS_DESC,
+        "foundingDate": "2020",
         "url": SITE + "/",
         "logo": SITE + "/assets/apple-touch-icon.png",
         "image": [SITE + "/assets/foto/kavarna-interier-1200.webp", SITE + "/assets/foto/kavarna-zahradka-1200.webp",
