@@ -7,6 +7,7 @@ Použití:   python3 build.py            sestaví web do složky dist/ (to děl�
            python3 build.py --nahled   navíc vytvoří preview.html (celý web v jednom souboru)
 
 Polední menu se načítá z týdenní tabulky xlsx – stačí ji nahrát na GitHub do hlavní složky.
+Opravy textů webu: tabulka z texty_export.py, po opravě se také jen nahraje na GitHub (viz README).
 """
 import datetime
 import hashlib
@@ -75,7 +76,8 @@ def ascii_key(text):
 
 
 def xlsx_rows(path):
-    """První list sešitu jako {řádek: {sloupec: hodnota}} – jen se standardní knihovnou Pythonu."""
+    """List sešitu jako {řádek: {sloupec: hodnota}}: list s texty webu, jinak první list.
+    Jen se standardní knihovnou Pythonu (na Cloudflaru není openpyxl)."""
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist())
         shared = []
@@ -84,12 +86,19 @@ def xlsx_rows(path):
                 t = si.find(XLSX_NS + "t")
                 runs = [t] if t is not None else si.findall(f"{XLSX_NS}r/{XLSX_NS}t")
                 shared.append("".join(x.text or "" for x in runs))
-        sheet = ET.fromstring(z.read("xl/workbook.xml")).find(f"{XLSX_NS}sheets/{XLSX_NS}sheet")
-        rid = sheet.get(XLSX_REL)
-        rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
-        target = next(r.get("Target") for r in rels if r.get("Id") == rid)
-        target = target.lstrip("/") if target.startswith("/") else "xl/" + target
-        data = ET.fromstring(z.read(target))
+        rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+        sheets = []
+        for sheet in ET.fromstring(z.read("xl/workbook.xml")).iter(XLSX_NS + "sheet"):
+            target = rels[sheet.get(XLSX_REL)]
+            target = target.lstrip("/") if target.startswith("/") else "xl/" + target
+            rows = sheet_rows(ET.fromstring(z.read(target)), shared)
+            if is_texts_table(rows):
+                return rows
+            sheets.append(rows)
+    return sheets[0]
+
+
+def sheet_rows(data, shared):
     rows = {}
     for c in data.iter(XLSX_NS + "c"):
         m = re.fullmatch(r"([A-Z]+)(\d+)", c.get("r") or "")
@@ -202,8 +211,7 @@ def week_label(start, end):
     return f"{first} – {end.day}.{NB}{MONTHS_GEN[end.month - 1]} {end.year}"
 
 
-def read_week(path):
-    rows = xlsx_rows(path)
+def read_week(path, rows):
     texts = [cell_text(v) for r in sorted(rows) for v in rows[r].values() if isinstance(v, str)]
     monday, start, end = week_dates(texts, path.name)
     found, day, base = {}, None, 2
@@ -247,6 +255,17 @@ def read_week(path):
             "label": week_label(start, end), "days": days, "source": path.name}
 
 
+def xlsx_modified(path):
+    """Kdy byla tabulka naposledy uložena (Excel to zapisuje do vlastností souboru)."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            core = z.read("docProps/core.xml").decode("utf-8", "ignore")
+        m = re.search(r"<dcterms:modified[^>]*>([^<]+)<", core)
+        return m.group(1).strip() if m else ""
+    except (KeyError, OSError, zipfile.BadZipFile):
+        return ""
+
+
 def git_time(path):
     """Kdy byl soubor naposledy nahrán na GitHub (0, když to nejde zjistit)."""
     try:
@@ -257,53 +276,168 @@ def git_time(path):
         return 0
 
 
-def load_weeks():
-    found = {}
+def xlsx_files():
+    """Všechny tabulky v repozitáři jako (cesta, řádky); vadný soubor se jen přeskočí."""
+    out = []
     for path in sorted(ROOT.rglob("*.xlsx")):
         rel = path.relative_to(ROOT)
         if rel.parts[0] in ("dist", ".git", "node_modules") or path.name.startswith("~$"):
             continue
         try:
-            week = read_week(path)
+            out.append((path, xlsx_rows(path)))
+        except Exception as e:      # vadný soubor nesmí shodit celý web
+            print(f"VAROVÁNÍ: tabulku {rel} se nepodařilo otevřít: {e}")
+    return out
+
+
+def is_texts_table(rows):
+    return any(v == TEXTS_HEADER for r in sorted(rows)[:6] for v in rows[r].values())
+
+
+def load_weeks(files):
+    found = {}
+    for path, rows in files:
+        if is_texts_table(rows):
+            continue
+        try:
+            week = read_week(path, rows)
         except Exception as e:      # vadný soubor nesmí shodit celý web, jen se přeskočí
-            print(f"VAROVÁNÍ: menu ze souboru {rel} se nepodařilo načíst: {e}")
+            print(f"VAROVÁNÍ: menu ze souboru {path.relative_to(ROOT)} se nepodařilo načíst: {e}")
             continue
         found.setdefault(week["monday"], []).append((path, week))
     weeks = []
     for monday in sorted(found):
         files = found[monday]
-        if len(files) > 1:      # stejný týden víckrát: platí naposledy nahraný, jinak „opravený“
-            files.sort(key=lambda x: (git_time(x[0]), "oprav" in ascii_key(x[0].name), x[0].name))
+        if len(files) > 1:      # stejný týden víckrát: platí naposledy nahraný / uložený, jinak „opravený“
+            files.sort(key=lambda x: (git_time(x[0]), xlsx_modified(x[0]), "oprav" in ascii_key(x[0].name),
+                                      x[0].name))
         weeks.append(files[-1][1])
     current = [w for w in weeks if w["end"] >= TODAY.isoformat()]
     return current or weeks[-1:]
 
 
-WEEKS = load_weeks()
+# ---------------------------------------------------------------- texty webu a jejich opravy
+# Každý text, který návštěvník čte (i titulky a popisy pro vyhledávače), prochází funkcí t().
+# Původní znění zůstává tady v kódu. Opravy si web vezme z tabulky, kterou vytvoří texty_export.py:
+# stačí ji opravit a nahrát na GitHub (pozná se podle sloupce „Původní text“, na názvu nezáleží).
+# V textech funguje [odkaz](adresa) a **tučně**; {název} doplní web sám (cena, telefon…).
+TEXTS_EDIT, TEXTS_HEADER = "Text na webu", "Původní text"
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+MD_BOLD = re.compile(r"\*\*(.+?)\*\*")
+REGISTRY = {}       # původní text → {"text", "values"} v pořadí, v jakém je web použije
 
-PLATTERS = [("Salámová mísa", [("1 kg", 739), ("1,5 kg", 1109), ("2 kg", 1478)]),
-            ("Sýrová mísa", [("1 kg", 769), ("1,5 kg", 1154), ("2 kg", 1538)]),
-            ("Mix mísa", [("1 kg", 749), ("1,5 kg", 1124), ("2 kg", 1498)])]
 
-K_MENU = [("Domácí limonáda 0,5 l", "35 Kč"), ("Točená limonáda 0,3 / 0,5 l", "19 / 25 Kč"),
-          ("Čepovaná Plzeň 0,4 l", "49 Kč")]
+def norm_text(s):
+    return re.sub(r"\s+", " ", str(s).replace(NB, " ")).strip()
 
-ALLERGENS = ["Obiloviny obsahující lepek", "Korýši", "Vejce", "Ryby", "Arašídy", "Sójové boby", "Mléko",
-             "Skořápkové plody", "Celer", "Hořčice", "Sezamová semena", "Oxid siřičitý a siřičitany",
-             "Vlčí bob (lupina)", "Měkkýši"]
+
+def load_corrections(files):
+    tables = [(path, rows) for path, rows in files if is_texts_table(rows)]
+    if not tables:
+        return {}, ""
+    if len(tables) > 1:         # víc tabulek s texty: platí naposledy nahraná, jinak naposledy uložená
+        tables.sort(key=lambda x: (git_time(x[0]), xlsx_modified(x[0]), x[0].name))
+        print(f"VAROVÁNÍ: tabulek s texty je víc, používám {tables[-1][0].name}.")
+    path, rows = tables[-1]
+    head = next(r for r in sorted(rows) if TEXTS_HEADER in rows[r].values())
+    cols = {v: c for c, v in rows[head].items() if isinstance(v, str)}
+    if TEXTS_EDIT not in cols:
+        print(f"VAROVÁNÍ: v tabulce {path.name} chybí sloupec „{TEXTS_EDIT}“, opravy se nepoužijí.")
+        return {}, ""
+    fixes = {}
+    for r in sorted(rows):
+        orig, new = rows[r].get(cols[TEXTS_HEADER]), rows[r].get(cols[TEXTS_EDIT])
+        if r <= head or not isinstance(orig, str) or not orig.strip() or new is None:
+            continue
+        new = re.sub(r"\s*\n\s*", " ", f"{new:g}" if isinstance(new, float) else str(new)).strip()
+        if not new or norm_text(new) == norm_text(orig):
+            continue
+        wrong = set(PLACEHOLDER.findall(orig)) ^ set(PLACEHOLDER.findall(new))
+        if wrong:
+            print(f"VAROVÁNÍ: {path.name}, řádek {r}: v opravě chybí nebo přebývá "
+                  f"{', '.join('{' + w + '}' for w in sorted(wrong))}, platí původní text.")
+            continue
+        fixes[norm_text(orig)] = new
+    return fixes, path.name
+
+
+def t(text, **values):
+    """Text webu: oprava z tabulky, nebo původní znění; {název} nahradí hodnotou."""
+    key = norm_text(text)
+    REGISTRY.setdefault(key, {"text": text, "values": values})
+    out = CORRECTIONS.get(key, text)
+    return PLACEHOLDER.sub(lambda m: str(values.get(m.group(1), m.group(0))), out)
+
+
+def tel_links(text):
+    text = text.replace(TEL2_H, f'<a href="tel:{TEL2}">{TEL2_H}</a>')
+    text = text.replace(TEL_H, f'<a href="tel:{TEL}">{TEL_H}</a>')
+    return text.replace(EMAIL, f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
+
+
+def links_html(text):
+    """Odkazy zapsané jako [text](adresa) převede na HTML odkazy."""
+    return MD_LINK.sub(lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', text)
+
+
+def plain(text):
+    """Text bez odkazů, tučného písma a pevných mezer, pro strukturovaná data a llms.txt."""
+    return MD_BOLD.sub(r"\1", MD_LINK.sub(lambda m: m.group(1), text)).replace(NB, " ")
+
+
+def md_html(text):
+    """Text do odstavce: **tučně**, [odkaz](adresa) a proklikávací telefony a e-mail."""
+    return tel_links(links_html(MD_BOLD.sub(r"<b>\1</b>", html.escape(text, quote=False))))
+
+
+def th(text, **values):         # odstavec, odpověď, poznámka
+    return md_html(t(text, **values))
+
+
+def tx(text, **values):         # nadpis, tlačítko, popisek (bez odkazů)
+    return html.escape(t(text, **values), quote=False)
+
+
+def ta(text, **values):         # hodnota atributu (popis fotky, nápověda v poli)
+    return html.escape(t(text, **values), quote=True)
+
+
+def t_seo(text, **values):      # jen pro vyhledávače a AI (strukturovaná data, llms.txt)
+    out = t(text, **values)
+    REGISTRY[norm_text(text)]["seo"] = True
+    return out
+
+
+XLSX_FILES = xlsx_files()
+CORRECTIONS, TEXTS_SOURCE = load_corrections(XLSX_FILES)
+WEEKS = load_weeks(XLSX_FILES)
+
+PLATTERS = [(t("Salámová mísa"), [("1 kg", 739), ("1,5 kg", 1109), ("2 kg", 1478)]),
+            (t("Sýrová mísa"), [("1 kg", 769), ("1,5 kg", 1154), ("2 kg", 1538)]),
+            (t("Mix mísa"), [("1 kg", 749), ("1,5 kg", 1124), ("2 kg", 1498)])]
+
+K_MENU = [(t("Domácí limonáda 0,5 l"), "35 Kč"), (t("Točená limonáda 0,3 / 0,5 l"), "19 / 25 Kč"),
+          (t("Čepovaná Plzeň 0,4 l"), "49 Kč")]
+
+ALLERGENS = [t(a) for a in (
+    "Obiloviny obsahující lepek", "Korýši", "Vejce", "Ryby", "Arašídy", "Sójové boby", "Mléko",
+    "Skořápkové plody", "Celer", "Hořčice", "Sezamová semena", "Oxid siřičitý a siřičitany",
+    "Vlčí bob (lupina)", "Měkkýši")]
 
 FAQ_ROZVOZ = [
-    ("Kolik stojí rozvoz?",
-     "Rozvoz poledního menu je zdarma. Platíte jen za jídlo a polévka je v ceně menu."),
-    ("Do kdy musím oběd objednat?",
-     "Online objednávky na daný den přijímáme do 9:00, pro Vyškov do 10:30. Později nám prosím zavolejte na 702 360 519."),
-    ("Kdy oběd přivezete?",
-     "Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme v 10:00, na trasu Rousínov – Vyškov v 11:00. "
-     "Do Vyškova obvykle dorazíme mezi 12:00 a 12:30. Před příjezdem vám kurýr pošle SMS."),
-    ("Můžu si oběd vyzvednout osobně?",
-     "Ano. Objednávky s osobním odběrem vydáváme v kavárně na Sušilově náměstí od 11:00 do 14:00."),
-    ("Objednáváte pro celou kancelář nebo na celý týden?",
-     "Zavolejte nám na 605 226 781 nebo napište na info@cafemoya.cz a domluvíme hromadnou objednávku."),
+    (t("Kolik stojí rozvoz?"),
+     t("Rozvoz poledního menu je zdarma. Platíte jen za jídlo a polévka je v ceně menu.")),
+    (t("Do kdy musím oběd objednat?"),
+     t("Online objednávky na daný den přijímáme do 9:00, pro Vyškov do 10:30. "
+       "Později nám prosím zavolejte na 702 360 519.")),
+    (t("Kdy oběd přivezete?"),
+     t("Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme v 10:00, na trasu Rousínov – Vyškov v 11:00. "
+       "Do Vyškova obvykle dorazíme mezi 12:00 a 12:30. Před příjezdem vám kurýr pošle SMS.")),
+    (t("Můžu si oběd vyzvednout osobně?"),
+     t("Ano. Objednávky s osobním odběrem vydáváme v kavárně na Sušilově náměstí od 11:00 do 14:00.")),
+    (t("Objednáváte pro celou kancelář nebo na celý týden?"),
+     t("Zavolejte nám na 605 226 781 nebo napište na info@cafemoya.cz a domluvíme hromadnou objednávku.")),
 ]
 
 # ---------------------------------------------------------------- ikony
@@ -334,12 +468,6 @@ def dm(iso):
 
 def ph(label):
     return f'<figure class="ph">{CAMERA}<figcaption>Foto: {label}</figcaption></figure>'
-
-
-def tel_links(text):
-    text = text.replace(TEL2_H, f'<a href="tel:{TEL2}">{TEL2_H}</a>')
-    text = text.replace(TEL_H, f'<a href="tel:{TEL}">{TEL_H}</a>')
-    return text.replace(EMAIL, f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
 
 
 # Česká typografie: jednopísmenné předložky a spojky nenechat na konci řádku
@@ -392,8 +520,8 @@ def wide(name, alt):
 
 
 ADDRESS ='<address class="addr">Cafe Moya<br>Sušilovo náměstí 61/39<br>683 01 Rousínov</address>'
-HOURS_ROWS = [("Pondělí–pátek", "8:00–19:00"), ("Sobota a neděle", "9:00–19:00"),
-              ("Polední menu", "Po–Pá 11:00–14:00")]
+HOURS_ROWS = [(tx("Pondělí–pátek"), "8:00–19:00"), (tx("Sobota a neděle"), "9:00–19:00"),
+              (tx("Polední menu"), "Po–Pá 11:00–14:00")]
 
 
 def hours(extra=()):
@@ -407,18 +535,22 @@ OSM_EMBED = ("https://www.openstreetmap.org/export/embed.html"
 MAP = ('<figure class="map">'
        f'<iframe src="{OSM_EMBED}" title="Mapa: Cafe Moya, Sušilovo náměstí 61/39, Rousínov" '
        'loading="lazy" referrerpolicy="no-referrer"></iframe>'
-       f'<figcaption class="map-links"><a href="{MAPY}">Otevřít v Mapy.com</a>'
-       f'<a href="{GMAPS}">Otevřít v Google Maps</a></figcaption></figure>')
+       f'<figcaption class="map-links"><a href="{MAPY}">{tx("Otevřít v Mapy.com")}</a>'
+       f'<a href="{GMAPS}">{tx("Otevřít v Google Maps")}</a></figcaption></figure>')
 
 COLS = ('<div class="cols">'
-        '<div class="col"><h3>Káva</h3><p>Espresso, doppio, cappuccino a kávové speciality</p></div>'
-        '<div class="col"><h3>Ledové kávy a nealko</h3><p>Ledové kávy, domácí limonády, čaj a horká čokoláda</p></div>'
-        '<div class="col"><h3>Víno a koktejly</h3><p>Víno, koktejly, gin &amp; tonic, čepovaná Plzeň a destiláty</p></div>'
-        '<div class="col"><h3>Snídaně a sladké</h3><p>Snídaně, panini, palačinky a zmrzlinové poháry</p></div>'
+        f'<div class="col"><h3>{tx("Káva")}</h3><p>{th("Espresso, doppio, cappuccino a kávové speciality")}</p></div>'
+        f'<div class="col"><h3>{tx("Ledové kávy a nealko")}</h3>'
+        f'<p>{th("Ledové kávy, domácí limonády, čaj a horká čokoláda")}</p></div>'
+        f'<div class="col"><h3>{tx("Víno a koktejly")}</h3>'
+        f'<p>{th("Víno, koktejly, gin & tonic, čepovaná Plzeň a destiláty")}</p></div>'
+        f'<div class="col"><h3>{tx("Snídaně a sladké")}</h3>'
+        f'<p>{th("Snídaně, panini, palačinky a zmrzlinové poháry")}</p></div>'
         '</div>')
 
 # ---------------------------------------------------------------- polední menu
-INCOMPLETE = '<p class="menu-note">Další jídla doplníme z týdenního jídelního lístku.</p>'
+INCOMPLETE = f'<p class="menu-note">{th("Další jídla doplníme z týdenního jídelního lístku.")}</p>'
+MENU_EMPTY = th("Menu na tento týden právě připravujeme. Rádi vám ho řekneme na 605 226 781.")
 
 
 def text_html(s):
@@ -428,8 +560,9 @@ def text_html(s):
 def soup_li(soup):
     name, alg = soup
     alg = f' <span class="alg">({alg})</span>' if alg else ""
-    return (f'<li><span class="dish"><b>Polévka: {text_html(name[0].lower() + name[1:])}</b>{alg}</span>'
-            f'<span class="price price--incl">v ceně menu</span></li>')
+    soup = tx("Polévka: {nazev}", nazev=name[0].lower() + name[1:])
+    return (f'<li><span class="dish"><b>{soup}</b>{alg}</span>'
+            f'<span class="price price--incl">{tx("v ceně menu")}</span></li>')
 
 
 def dish_li(i, dish):
@@ -465,11 +598,11 @@ def today_panel():
     for d in days:
         attrs = f' data-day-block data-date="{d["date"]}"' + ("" if d is first else " hidden")
         out.append(f'<div class="menu-day"{attrs}><div class="menu-day-head"><h3>{d["name"]} {dm(d["date"])}</h3>'
-                   f'<p data-when>Polední menu, {d["week"]}. týden</p></div>{day_body(d)}</div>')
+                   f'<p data-when>{tx("Polední menu, {tyden}. týden", tyden=d["week"])}</p></div>{day_body(d)}</div>')
     hidden = " hidden" if first else ""
-    out.append(f'<div class="menu-day" data-day-fallback{hidden}><div class="menu-day-head"><h3>Polední menu</h3></div>'
-               '<p class="menu-note">Menu na další dny právě připravujeme. Rádi vám ho řekneme na '
-               f'<a href="tel:{TEL}">{TEL_H}</a>.</p></div>')
+    out.append(f'<div class="menu-day" data-day-fallback{hidden}><div class="menu-day-head"><h3>{tx("Polední menu")}</h3>'
+               f'</div><p class="menu-note">{th("Menu na další dny právě připravujeme. Rádi vám ho řekneme na 605 226 781.")}'
+               '</p></div>')
     return "\n".join(out)
 
 
@@ -479,7 +612,7 @@ def week_menu(week, suffix=""):
         sid = DAY_IDS[d["name"]][0] + suffix
         out.append(f'<section class="menu-day" id="{sid}" data-menu-date="{d["date"]}" aria-labelledby="h-{sid}">'
                    f'<div class="menu-day-head"><h3 id="h-{sid}">{d["name"]} {dm(d["date"])}</h3>'
-                   f'<span class="today-badge" hidden>Dnes</span></div>{day_body(d)}</section>')
+                   f'<span class="today-badge" hidden>{tx("Dnes")}</span></div>{day_body(d)}</section>')
     return '<div class="week">\n' + "\n".join(out) + '\n</div>'
 
 
@@ -492,16 +625,15 @@ def weeks_html():
     """Stránka Polední menu: každý týden ve vlastní sekci; site.js skryje týdny, které už skončily."""
     if not WEEKS:
         return ('<section class="sec sec--paper" aria-label="Polední menu">\n<div class="wrap">\n'
-                '<p class="menu-note">Menu na tento týden právě připravujeme. Rádi vám ho řekneme na '
-                f'<a href="tel:{TEL}">{TEL_H}</a>.</p>\n</div>\n</section>')
+                f'<p class="menu-note">{MENU_EMPTY}</p>\n</div>\n</section>')
     out = []
     for i, w in enumerate(WEEKS):
         suffix = "" if i == 0 else f"-{w['week']}"
         old = ""
         if i == len(WEEKS) - 1:
-            old = ('\n<p class="menu-note" data-menu-old hidden>Menu na další týden právě připravujeme. '
-                   f'Níže je menu, které platilo do {dm(w["end"])} Rádi vám nové menu řekneme na '
-                   f'<a href="tel:{TEL}">{TEL_H}</a>.</p>')
+            note = th("Menu na další týden právě připravujeme. Níže je menu, které platilo do {datum} "
+                      "Rádi vám nové menu řekneme na 605 226 781.", datum=dm(w["end"]))
+            old = f'\n<p class="menu-note" data-menu-old hidden>{note}</p>'
         out.append(f'''<section class="sec sec--paper" aria-labelledby="h-tyden{suffix}" data-week-end="{w["end"]}">
 <div class="wrap">
 <div class="week-head">
@@ -515,14 +647,15 @@ def weeks_html():
 
 
 def k_menu():
-    return "".join(f"<li><span>{a}</span><span>{b.replace(' Kč', NB + 'Kč')}</span></li>" for a, b in K_MENU)
+    return "".join(f"<li><span>{html.escape(a, quote=False)}</span><span>{b.replace(' Kč', NB + 'Kč')}</span></li>"
+                   for a, b in K_MENU)
 
 
 def platters():
     cards = []
     for name, sizes in PLATTERS:
         rows = "".join(f"<div><dt>{w}</dt><dd>{kc(p)}</dd></div>" for w, p in sizes)
-        cards.append(f'<div class="platter"><h3>{name}</h3><dl>{rows}</dl></div>')
+        cards.append(f'<div class="platter"><h3>{html.escape(name, quote=False)}</h3><dl>{rows}</dl></div>')
     return '<div class="platters">' + "".join(cards) + "</div>"
 
 
@@ -534,37 +667,27 @@ def faq_html(items):
     out = []
     for i, (q, a) in enumerate(items):
         opened = " open" if i == 0 else ""
-        out.append(f"<details{opened}><summary>{q}{PLUS}</summary><p>{tel_links(links_html(a))}</p></details>")
+        q = html.escape(q, quote=False)
+        out.append(f"<details{opened}><summary>{q}{PLUS}</summary><p>{md_html(a)}</p></details>")
     return '<div class="faq">' + "".join(out) + "</div>"
 
 
-def faq_section(sid, items, title="Časté dotazy"):
+def faq_section(sid, items):
     return (f'<section class="sec sec--paper sec--tight" aria-labelledby="{sid}">\n<div class="wrap">\n'
-            f'<h2 id="{sid}">{title}</h2>\n{faq_html(items)}\n</div>\n</section>')
+            f'<h2 id="{sid}">{tx("Časté dotazy")}</h2>\n{faq_html(items)}\n</div>\n</section>')
 
 
 # ---------------------------------------------------------------- texty pro vyhledávače a AI
 # Jedna věta, která přesně říká, kdo jsme, co děláme a kde. Stejné údaje jsou na stránkách,
 # ve strukturovaných datech i v llms.txt, aby vyhledávače i AI asistenti dostávali všude totéž.
-BUSINESS_DESC = ("Cafe Moya je rodinná kavárna a cukrárna na Sušilově náměstí 61/39 v Rousínově "
-                 "(okres Vyškov). Pečeme dorty na objednávku a zákusky, připravujeme obložené mísy "
-                 "a catering a ve všední dny vaříme polední menu s rozvozem zdarma do Rousínova, "
-                 "Vyškova a okolních obcí.")
+BUSINESS_DESC = t_seo("Cafe Moya je rodinná kavárna a cukrárna na Sušilově náměstí 61/39 v Rousínově "
+                      "(okres Vyškov). Pečeme dorty na objednávku a zákusky, připravujeme obložené mísy "
+                      "a catering a ve všední dny vaříme polední menu s rozvozem zdarma do Rousínova, "
+                      "Vyškova a okolních obcí.")
 
 LUNCH_PRICES = [x[3] for d in cooking_days() for x in d["dishes"] if x[3]] or LUNCH_PRICE_DEFAULT
 LUNCH_MIN, LUNCH_MAX = min(LUNCH_PRICES), max(LUNCH_PRICES)
 PLATTER_MIN = min(p for _, sizes in PLATTERS for w, p in sizes if w == "1 kg")
-MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-
-
-def links_html(text):
-    """Odkazy zapsané jako [text](adresa) převede na HTML odkazy."""
-    return MD_LINK.sub(lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', text)
-
-
-def plain(text):
-    """Text bez odkazů a pevných mezer, pro strukturovaná data a llms.txt."""
-    return MD_LINK.sub(lambda m: m.group(1), text).replace(NB, " ")
 
 
 def villages_text():
@@ -588,102 +711,106 @@ def platter_sentence():
 
 # Vybavení a služby kavárny (potvrzené majitelem). Používá se ve výpisu „Dobré vědět“,
 # v častých dotazech, ve strukturovaných datech i v llms.txt.
-PAYMENT_TEXT = "Platit můžete kartou i stravenkami Edenred, Up (dříve Chèque Déjeuner) a Pluxee (dříve Sodexo)."
-PARKING_TEXT = "Parkovat můžete přímo před kavárnou na Sušilově náměstí, hodina parkování je zdarma."
-GLUTEN_TEXT = "Vaříme i bezlepková jídla a některá další jídla můžeme připravit bez lepku změnou přílohy."
-AMENITIES = [("Platba kartou", " i stravenkami Edenred, Up a Pluxee"), ("Wi-Fi", " pro hosty"),
-             ("Bezbariérový přístup", ""), ("Pejsci vítáni", ""),
-             ("Parkování přímo před kavárnou", ", hodina zdarma"),
-             ("Bezlepková jídla", " a úprava dalších jídel bez lepku změnou přílohy")]
-AMENITY_FEATURES = ["Platba kartou", "Wi-Fi", "Bezbariérový přístup", "Psi vítáni",
-                    "Parkování před kavárnou, hodina zdarma", "Venkovní zahrádka", "Bezlepková jídla"]
+PAYMENT_TEXT = t("Platit můžete kartou i stravenkami Edenred, Up (dříve Chèque Déjeuner) a Pluxee (dříve Sodexo).")
+PARKING_TEXT = t("Parkovat můžete přímo před kavárnou na Sušilově náměstí, hodina parkování je zdarma.")
+GLUTEN_TEXT = t("Vaříme i bezlepková jídla a některá další jídla můžeme připravit bez lepku změnou přílohy.")
+AMENITIES = [t("**Platba kartou** i stravenkami Edenred, Up a Pluxee"), t("**Wi-Fi** pro hosty"),
+             t("**Bezbariérový přístup**"), t("**Pejsci vítáni**"),
+             t("**Parkování přímo před kavárnou**, hodina zdarma"),
+             t("**Bezlepková jídla** a úprava dalších jídel bez lepku změnou přílohy")]
+AMENITY_FEATURES = [t_seo(a) for a in ("Platba kartou", "Wi-Fi", "Bezbariérový přístup", "Psi vítáni",
+                                       "Parkování před kavárnou, hodina zdarma", "Venkovní zahrádka",
+                                       "Bezlepková jídla")]
 
 
 def perks():
-    items = "".join(f"<li><b>{name}</b>{rest}</li>" for name, rest in AMENITIES)
+    items = "".join(f"<li>{md_html(x)}</li>" for x in AMENITIES)
     return f'<ul class="perks">{items}</ul>'
 
 
 FAQ_HOME = [
-    ("Kde Cafe Moya najdu?",
-     "Na Sušilově náměstí 61/39 v centru Rousínova (okres Vyškov), mezi Brnem a Vyškovem. "
-     "Mapu a navigaci najdete na stránce [Kontakt](/kontakt/)."),
-    ("Kde u vás zaparkuji?",
-     "Přímo před kavárnou na Sušilově náměstí, hodina parkování je zdarma. Do kavárny vede bezbariérový přístup."),
-    ("Jakou máte otevírací dobu?",
-     "Kavárna je otevřená v pondělí až pátek od 8 do 19 hodin a v sobotu a neděli od 9 do 19 hodin. "
-     "Polední menu vydáváme ve všední dny od 11 do 14 hodin."),
-    ("Vaříte polední menu s rozvozem?",
-     f"Ano. Ve všední dny vaříme polévku a pět hlavních jídel, v aktuálním menu {lunch_price_text()} "
-     "a polévka je v ceně. Rozvoz je zdarma po Rousínově, do Vyškova a okolních obcí. "
-     "Podrobnosti najdete na stránce [Rozvoz obědů](/rozvoz-obedu/)."),
-    ("Upečete dort na objednávku?",
-     "Ano. Dorty pečeme na narozeniny, výročí, křtiny i firemní akce podle vašeho přání. Poptávku pošlete "
-     "přes stránku [Dorty a zákusky](/dorty-na-objednavku/) nebo zavolejte na 605 226 781."),
-    ("Připravujete obložené mísy?",
-     f"Ano. Kilogramová mísa stojí od {kc(PLATTER_MIN)}, vybrat si můžete salámovou, sýrovou nebo mix mísu "
-     "a kilogram obvykle stačí pro 5–6 osob. Mísy objednávejte nejméně jeden pracovní den předem. "
-     "Celý ceník je na stránce [Catering](/catering/)."),
-    ("Můžu platit kartou nebo stravenkami?",
+    (t("Kde Cafe Moya najdu?"),
+     t("Na Sušilově náměstí 61/39 v centru Rousínova (okres Vyškov), mezi Brnem a Vyškovem. "
+       "Mapu a navigaci najdete na stránce [Kontakt](/kontakt/).")),
+    (t("Kde u vás zaparkuji?"),
+     t("Přímo před kavárnou na Sušilově náměstí, hodina parkování je zdarma. "
+       "Do kavárny vede bezbariérový přístup.")),
+    (t("Jakou máte otevírací dobu?"),
+     t("Kavárna je otevřená v pondělí až pátek od 8 do 19 hodin a v sobotu a neděli od 9 do 19 hodin. "
+       "Polední menu vydáváme ve všední dny od 11 do 14 hodin.")),
+    (t("Vaříte polední menu s rozvozem?"),
+     t("Ano. Ve všední dny vaříme polévku a pět hlavních jídel, v aktuálním menu {ceny} "
+       "a polévka je v ceně. Rozvoz je zdarma po Rousínově, do Vyškova a okolních obcí. "
+       "Podrobnosti najdete na stránce [Rozvoz obědů](/rozvoz-obedu/).", ceny=lunch_price_text())),
+    (t("Upečete dort na objednávku?"),
+     t("Ano. Dorty pečeme na narozeniny, výročí, křtiny i firemní akce podle vašeho přání. Poptávku pošlete "
+       "přes stránku [Dorty a zákusky](/dorty-na-objednavku/) nebo zavolejte na 605 226 781.")),
+    (t("Připravujete obložené mísy?"),
+     t("Ano. Kilogramová mísa stojí od {cena}, vybrat si můžete salámovou, sýrovou nebo mix mísu "
+       "a kilogram obvykle stačí pro 5–6 osob. Mísy objednávejte nejméně jeden pracovní den předem. "
+       "Celý ceník je na stránce [Catering](/catering/).", cena=kc(PLATTER_MIN))),
+    (t("Můžu platit kartou nebo stravenkami?"),
      "Ano. " + PAYMENT_TEXT),
 ]
 
 FAQ_MENU = [
-    ("Kolik stojí polední menu?",
-     f"V aktuálním menu {lunch_price_text()}. Polévka je v ceně menu."),
-    ("Kdy polední menu vydáváte?",
-     "Ve všední dny od 11:00 do 14:00 v kavárně na Sušilově náměstí v Rousínově. O víkendu polední menu nevaříme."),
-    ("Jak si oběd objednám s rozvozem?",
-     f"Online přes [objednávkový systém]({ORDER}), na daný den do 9:00, pro Vyškov do 10:30. "
-     "Rozvoz je zdarma. Později nám prosím zavolejte na 702 360 519."),
-    ("Máte bezlepková jídla?",
-     "Ano. " + GLUTEN_TEXT + " Zeptejte se nás při objednávce."),
-    ("Kde najdu alergeny?",
-     "Čísla v závorkách u každého jídla označují alergeny. Jejich seznam najdete pod menu."),
+    (t("Kolik stojí polední menu?"),
+     t("V aktuálním menu {ceny}. Polévka je v ceně menu.", ceny=lunch_price_text())),
+    (t("Kdy polední menu vydáváte?"),
+     t("Ve všední dny od 11:00 do 14:00 v kavárně na Sušilově náměstí v Rousínově. "
+       "O víkendu polední menu nevaříme.")),
+    (t("Jak si oběd objednám s rozvozem?"),
+     t("Online přes [objednávkový systém]({objednavky}), na daný den do 9:00, pro Vyškov do 10:30. "
+       "Rozvoz je zdarma. Později nám prosím zavolejte na 702 360 519.", objednavky=ORDER)),
+    (t("Máte bezlepková jídla?"),
+     "Ano. " + GLUTEN_TEXT + " " + t("Zeptejte se nás při objednávce.")),
+    (t("Kde najdu alergeny?"),
+     t("Čísla v závorkách u každého jídla označují alergeny. Jejich seznam najdete pod menu.")),
 ]
 
-FAQ_ROZVOZ = [("Kam obědy rozvážíte?",
-               f"Po Rousínově, do Vyškova a do obcí {villages_text()}. "
-               "Nevíte, jestli vozíme i k vám? Zavolejte na 605 226 781.")] + FAQ_ROZVOZ
+FAQ_ROZVOZ = [(t("Kam obědy rozvážíte?"),
+               t("Po Rousínově, do Vyškova a do obcí {obce}. Nevíte, jestli vozíme i k vám? "
+                 "Zavolejte na 605 226 781.", obce=villages_text()))] + FAQ_ROZVOZ
 
 FAQ_DORTY = [
-    ("Jak si u vás objednám dort?",
-     "Vyplňte poptávku níže na této stránce nebo zavolejte na 605 226 781. Napište, kdy dort potřebujete, "
-     "pro kolik osob má být a jakou příchuť a zdobení si přejete. Ozveme se vám a potvrdíme cenu i termín."),
-    ("Na jaké příležitosti dorty pečete?",
-     "Na narozeniny, výročí, křtiny, firemní akce i další oslavy. Každý dort pečeme podle domluvy s vámi."),
-    ("Prodáváte zákusky i bez objednávky?",
-     "Ano. Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dáte si je u nás ke kávě, "
-     "nebo si je odnesete domů."),
+    (t("Jak si u vás objednám dort?"),
+     t("Vyplňte poptávku níže na této stránce nebo zavolejte na 605 226 781. Napište, kdy dort potřebujete, "
+       "pro kolik osob má být a jakou příchuť a zdobení si přejete. Ozveme se vám a potvrdíme cenu i termín.")),
+    (t("Na jaké příležitosti dorty pečete?"),
+     t("Na narozeniny, výročí, křtiny, firemní akce i další oslavy. Každý dort pečeme podle domluvy s vámi.")),
+    (t("Prodáváte zákusky i bez objednávky?"),
+     t("Ano. Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dáte si je u nás ke kávě, "
+       "nebo si je odnesete domů.")),
 ]
 
 FAQ_CATERING = [
-    ("Kolik stojí obložené mísy?", platter_sentence()),
-    ("Pro kolik lidí stačí jedna mísa?", "Kilogram mísy obvykle stačí pro 5–6 osob."),
-    ("Jak dlouho předem musím mísu objednat?",
-     "Nejméně jeden pracovní den předem, a to i na víkend. Mísy připravujeme z čerstvých surovin."),
-    ("Jak objednávka mísy probíhá?",
-     "Vyberte mísu a termín ve formuláři níže nebo zavolejte na 605 226 781. Po objednání vám zavoláme, "
-     "objednávku zkontrolujeme a doptáme se na podrobnosti."),
-    ("Připravíte i chlebíčky a pohoštění na akci?",
-     "Ano. Chlebíčky, zákusky z naší cukrárny a další pohoštění připravíme na rodinné oslavy, porady i firemní "
-     "akce. Napište nám na info@cafemoya.cz, na kdy a pro kolik hostů pohoštění potřebujete, a připravíme vám nabídku."),
+    (t("Kolik stojí obložené mísy?"), platter_sentence()),
+    (t("Pro kolik lidí stačí jedna mísa?"), t("Kilogram mísy obvykle stačí pro 5–6 osob.")),
+    (t("Jak dlouho předem musím mísu objednat?"),
+     t("Nejméně jeden pracovní den předem, a to i na víkend. Mísy připravujeme z čerstvých surovin.")),
+    (t("Jak objednávka mísy probíhá?"),
+     t("Vyberte mísy a termín ve formuláři níže nebo zavolejte na 605 226 781. Po objednání vám zavoláme, "
+       "objednávku zkontrolujeme a doptáme se na podrobnosti.")),
+    (t("Připravíte i chlebíčky a pohoštění na akci?"),
+     t("Ano. Chlebíčky, zákusky z naší cukrárny a další pohoštění připravíme na rodinné oslavy, porady i firemní "
+       "akce. Napište nám na info@cafemoya.cz, na kdy a pro kolik hostů pohoštění potřebujete, "
+       "a připravíme vám nabídku.")),
 ]
 
 FAQ_KAVARNA = [
-    ("Co si u vás můžu dát?",
-     "Kávu a kávové speciality, ledové kávy, domácí limonády, čaj, horkou čokoládu, víno, koktejly a čepovanou "
-     "Plzeň. K jídlu snídaně, panini, palačinky, zmrzlinové poháry a zákusky z naší cukrárny."),
-    ("Máte venkovní zahrádku?",
-     "Ano. Za hezkého počasí můžete sedět venku na zahrádce pod slunečníky."),
-    ("Můžu k vám přijít se psem?",
-     "Ano, pejsci jsou u nás vítáni."),
-    ("Je kavárna bezbariérová?",
-     "Ano, do kavárny vede bezbariérový přístup."),
-    ("Máte Wi-Fi?",
-     "Ano, pro hosty máme Wi-Fi."),
-    ("Můžu si rezervovat stůl?",
-     "Ano, přes formulář níže nebo telefonicky na 605 226 781. Rezervaci vám potvrdíme telefonicky."),
+    (t("Co si u vás můžu dát?"),
+     t("Kávu a kávové speciality, ledové kávy, domácí limonády, čaj, horkou čokoládu, víno, koktejly a čepovanou "
+       "Plzeň. K jídlu snídaně, panini, palačinky, zmrzlinové poháry a zákusky z naší cukrárny.")),
+    (t("Máte venkovní zahrádku?"),
+     t("Ano. Za hezkého počasí můžete sedět venku na zahrádce pod slunečníky.")),
+    (t("Můžu k vám přijít se psem?"),
+     t("Ano, pejsci jsou u nás vítáni.")),
+    (t("Je kavárna bezbariérová?"),
+     t("Ano, do kavárny vede bezbariérový přístup.")),
+    (t("Máte Wi-Fi?"),
+     t("Ano, pro hosty máme Wi-Fi.")),
+    (t("Můžu si rezervovat stůl?"),
+     t("Ano, přes formulář níže nebo telefonicky na 605 226 781. Rezervaci vám potvrdíme telefonicky.")),
 ]
 
 # ---------------------------------------------------------------- formuláře
@@ -708,60 +835,89 @@ def row(*fields):
 def form(subject, parts, submit):
     if WEB3FORMS_KEY:
         endpoint = "https://api.web3forms.com/submit"
-        head = (f'<form class="form" data-form data-subject="{subject}" data-endpoint="{endpoint}" '
+        head = (f'<form class="form" data-form data-subject="{esc(subject)}" data-endpoint="{endpoint}" '
                 f'action="{endpoint}" method="post">'
                 f'<input type="hidden" name="access_key" value="{esc(WEB3FORMS_KEY)}">'
-                f'<input type="hidden" name="subject" value="{subject}">'
+                f'<input type="hidden" name="subject" value="{esc(subject)}">'
                 '<input type="hidden" name="from_name" value="Web Cafe Moya">'
                 '<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>')
     else:
-        head = (f'<form class="form" data-form data-subject="{subject}" '
+        head = (f'<form class="form" data-form data-subject="{esc(subject)}" '
                 f'action="mailto:{EMAIL}" method="post" enctype="text/plain">')
     return (head + "".join(parts) +
-            '<p class="form-note">Položky označené * jsou povinné. Údaje použijeme jen k vyřízení vaší žádosti, '
-            'více v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>'
+            f'<p class="form-note">{FORM_NOTE}</p>'
             f'<div><button class="btn btn-ink" type="submit">{submit}</button></div>'
             '<p class="form-msg" role="status"></p></form>')
 
 
+FORM_NOTE = th("Položky označené * jsou povinné. Údaje použijeme jen k vyřízení vaší žádosti, "
+               "více v [zásadách ochrany osobních údajů](/ochrana-osobnich-udaju/).")
 NAME = ' autocomplete="name"'
 PHONE = ' autocomplete="tel"'
 MAIL = ' autocomplete="email"'
 
-CAKE_FORM = form("Poptávka dortu z webu", [
-    row(field("d-jmeno", "Jméno a příjmení", required=True, attrs=NAME),
-        field("d-telefon", "Telefon", "tel", True, PHONE)),
-    row(field("d-email", "E-mail", "email", attrs=MAIL),
-        field("d-datum", "Kdy dort potřebujete", "date", True)),
-    row(field("d-porce", "Počet porcí", "number", attrs=' min="1" inputmode="numeric"'),
-        field("d-prilezitost", "Příležitost", "select",
-              options=["Narozeniny", "Výročí", "Křtiny", "Firemní akce", "Jiná příležitost"])),
-    field("d-predstava", "Vaše představa", "textarea", attrs=' placeholder="Příchuť, zdobení, nápis, alergie…"'),
-], "Odeslat poptávku")
+CAKE_FORM = form(t("Poptávka dortu z webu"), [
+    row(field("d-jmeno", tx("Jméno a příjmení"), required=True, attrs=NAME),
+        field("d-telefon", tx("Telefon"), "tel", True, PHONE)),
+    row(field("d-email", tx("E-mail"), "email", attrs=MAIL),
+        field("d-datum", tx("Kdy dort potřebujete"), "date", True)),
+    row(field("d-porce", tx("Počet porcí"), "number", attrs=' min="1" inputmode="numeric"'),
+        field("d-prilezitost", tx("Příležitost"), "select",
+              options=[tx(o) for o in ("Narozeniny", "Výročí", "Křtiny", "Firemní akce", "Jiná příležitost")])),
+    field("d-predstava", tx("Vaše představa"), "textarea",
+          attrs=f' placeholder="{ta("Příchuť, zdobení, nápis, alergie…")}"'),
+], tx("Odeslat poptávku"))
 
-PLATTER_FORM = form("Objednávka obložené mísy z webu", [
-    row(field("m-jmeno", "Jméno a příjmení", required=True, attrs=NAME),
-        field("m-telefon", "Telefon", "tel", True, PHONE)),
-    row(field("m-misa", "Mísa", "select", True, options=["Salámová", "Sýrová", "Mix (salámy i sýry)"]),
-        field("m-velikost", "Velikost", "select", True, options=["1 kg", "1,5 kg", "2 kg"]),
-        field("m-pocet", "Počet kusů", "number", True, ' min="1" value="1" inputmode="numeric"')),
-    row(field("m-datum", "Na kdy mísu potřebujete", "date", True),
-        field("m-cas", "V kolik hodin", "time")),
-    field("m-email", "E-mail", "email", attrs=MAIL),
-    field("m-poznamka", "Poznámka", "textarea"),
-], "Odeslat objednávku")
+def platter_picker():
+    """Výběr mís do objednávky: každý druh v každé velikosti má svůj počet kusů, takže jde
+    objednat víc mís najednou (třeba salámovou i sýrovou). Tlačítka −/+, souhrn a cenu
+    celkem doplní site.js; bez JavaScriptu jdou počty napsat rovnou do políček."""
+    cards = []
+    for name, sizes in PLATTERS:
+        slug = re.sub(r"[^a-z0-9]+", "-", ascii_key(name)).strip("-")
+        rows = []
+        for w, price in sizes:
+            fid = "m-" + slug + "-" + re.sub(r"[^a-z0-9]+", "-", ascii_key(w)).strip("-")
+            item = esc(f"{name} {w}")
+            rows.append(
+                f'<div class="picker-row"><label for="{fid}">{w}<span class="picker-price">{kc(price)}</span></label>'
+                f'<div class="stepper"><button type="button" data-step="-1" aria-label="Ubrat: {item}" hidden>−</button>'
+                f'<input id="{fid}" name="{fid[2:]}" type="number" min="0" max="50" step="1" value="0" '
+                f'inputmode="numeric" data-price="{price}" data-name="{item}" aria-label="{item}, počet kusů">'
+                f'<button type="button" data-step="1" aria-label="Přidat: {item}" hidden>+</button></div></div>')
+        cards.append(f'<div class="picker-type"><p class="picker-name">{html.escape(name, quote=False)}</p>'
+                     + "".join(rows) + "</div>")
+    return (f'<fieldset class="picker" data-platter-picker data-label="{ta("Objednané mísy")}" '
+            f'data-total="{ta("Celkem")}" data-required="{ta("Vyberte prosím aspoň jednu mísu.")}">'
+            f'<legend>{tx("Mísy a počet kusů")} *</legend>'
+            f'<div class="picker-grid">{"".join(cards)}</div>'
+            f'<p class="picker-sum" data-picker-sum aria-live="polite">{tx("Zatím nemáte vybranou žádnou mísu.")}</p>'
+            '</fieldset>')
 
-TABLE_FORM = form("Rezervace stolu z webu", [
-    row(field("r-jmeno", "Jméno a příjmení", required=True, attrs=NAME),
-        field("r-telefon", "Telefon", "tel", True, PHONE)),
-    row(field("r-datum", "Datum", "date", True), field("r-cas", "Čas", "time", True),
-        field("r-osob", "Počet osob", "number", True, ' min="1" inputmode="numeric"')),
-    field("r-poznamka", "Poznámka", "textarea", attrs=' placeholder="Například oslava nebo místo na zahrádce"'),
-], "Odeslat rezervaci")
+
+PLATTER_FORM = form(t("Objednávka obložených mís z webu"), [
+    row(field("m-jmeno", tx("Jméno a příjmení"), required=True, attrs=NAME),
+        field("m-telefon", tx("Telefon"), "tel", True, PHONE)),
+    platter_picker(),
+    row(field("m-datum", tx("Na kdy mísy potřebujete"), "date", True),
+        field("m-cas", tx("V kolik hodin"), "time")),
+    field("m-email", tx("E-mail"), "email", attrs=MAIL),
+    field("m-poznamka", tx("Poznámka"), "textarea"),
+], tx("Odeslat objednávku"))
+
+TABLE_FORM = form(t("Rezervace stolu z webu"), [
+    row(field("r-jmeno", tx("Jméno a příjmení"), required=True, attrs=NAME),
+        field("r-telefon", tx("Telefon"), "tel", True, PHONE)),
+    row(field("r-datum", tx("Datum"), "date", True), field("r-cas", tx("Čas"), "time", True),
+        field("r-osob", tx("Počet osob"), "number", True, ' min="1" inputmode="numeric"')),
+    field("r-poznamka", tx("Poznámka"), "textarea",
+          attrs=f' placeholder="{ta("Například oslava nebo místo na zahrádce")}"'),
+], tx("Odeslat rezervaci"))
 
 # ---------------------------------------------------------------- hlavička a patička
-NAV = [("/kavarna/", "Kavárna"), ("/dorty-na-objednavku/", "Dorty a zákusky"), ("/catering/", "Catering"),
-       ("/obedove-menu/", "Polední menu"), ("/rozvoz-obedu/", "Rozvoz"), ("/kontakt/", "Kontakt")]
+NAV = [("/kavarna/", tx("Kavárna")), ("/dorty-na-objednavku/", tx("Dorty a zákusky")),
+       ("/catering/", tx("Catering")), ("/obedove-menu/", tx("Polední menu")), ("/rozvoz-obedu/", tx("Rozvoz")),
+       ("/kontakt/", tx("Kontakt"))]
 
 
 def header(active):
@@ -769,40 +925,42 @@ def header(active):
     for path, label in NAV:
         cur = ' aria-current="page"' if path == active else ""
         items.append(f'<li><a href="{path}"{cur}>{label}</a></li>')
-    return ('<a class="skip" href="#obsah">Přeskočit na obsah</a>\n'
+    return (f'<a class="skip" href="#obsah">{tx("Přeskočit na obsah")}</a>\n'
             '<header class="site-header"><div class="wrap header-in">'
             f'<a class="logo" href="/" aria-label="Cafe Moya, úvodní stránka">{LOGO}</a>'
             '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu">'
-            f'{BURGER}<span>Menu</span></button>'
+            f'{BURGER}<span>{tx("Menu")}</span></button>'
             '<nav class="nav" id="hlavni-menu" aria-label="Hlavní menu"><ul>' + "".join(items) + '</ul>'
-            f'<a class="btn btn-gold-line" href="{ORDER}">Objednat oběd</a></nav>'
+            f'<a class="btn btn-gold-line" href="{ORDER}">{tx("Objednat oběd")}</a></nav>'
             '</div></header>')
 
 
 def footer():
-    services = [("/kavarna/", "Kavárna Rousínov"), ("/dorty-na-objednavku/", "Dorty na objednávku"),
-                ("/catering/", "Obložené mísy a catering"), ("/obedove-menu/", "Obědové menu Rousínov"),
-                ("/rozvoz-obedu/", "Rozvoz obědů Vyškov a okolí"), ("/kontakt/", "Kontakt a otevírací doba")]
+    services = [("/kavarna/", tx("Kavárna Rousínov")), ("/dorty-na-objednavku/", tx("Dorty na objednávku")),
+                ("/catering/", tx("Obložené mísy a catering")), ("/obedove-menu/", tx("Obědové menu Rousínov")),
+                ("/rozvoz-obedu/", tx("Rozvoz obědů Vyškov a okolí")),
+                ("/kontakt/", tx("Kontakt a otevírací doba"))]
     links = "".join(f'<li><a href="{p}">{t}</a></li>' for p, t in services)
     return ('<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
-            f'<div class="footer-brand">{FOOTER_LOGO}<p>Rodinná kavárna a cukrárna na Sušilově náměstí v Rousínově. '
-            'Catering na oslavy a obědy s rozvozem zdarma.</p></div>'
-            f'<nav aria-label="Služby"><h2>Služby</h2><ul>{links}</ul></nav>'
-            f'<div><h2>Kontakt</h2><p>Sušilovo náměstí 61/39<br>683 01 Rousínov<br>'
+            f'<div class="footer-brand">{FOOTER_LOGO}<p>'
+            f'{th("Rodinná kavárna a cukrárna na Sušilově náměstí v Rousínově. Catering na oslavy a obědy s rozvozem zdarma.")}'
+            '</p></div>'
+            f'<nav aria-label="Služby"><h2>{tx("Služby")}</h2><ul>{links}</ul></nav>'
+            f'<div><h2>{tx("Kontakt")}</h2><p>Sušilovo náměstí 61/39<br>683 01 Rousínov<br>'
             f'<a href="tel:{TEL}">{TEL_H}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'
-            '<div><h2>Otevírací doba</h2><p>Po–Pá 8:00–19:00<br>So–Ne 9:00–19:00</p>'
-            f'<h2>Sledujte nás</h2><ul><li><a href="{FACEBOOK}">Facebook</a></li>'
+            f'<div><h2>{tx("Otevírací doba")}</h2><p>Po–Pá 8:00–19:00<br>So–Ne 9:00–19:00</p>'
+            f'<h2>{tx("Sledujte nás")}</h2><ul><li><a href="{FACEBOOK}">Facebook</a></li>'
             f'<li><a href="{INSTAGRAM}">Instagram</a></li></ul></div>'
             f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya</p>'
-            '<ul><li><a href="/kontakt/#prace">Práce u nás</a></li>'
-            '<li><a href="/ochrana-osobnich-udaju/">Ochrana osobních údajů</a></li></ul>'
+            f'<ul><li><a href="/kontakt/#prace">{tx("Práce u nás")}</a></li>'
+            f'<li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li></ul>'
             '</div></div></footer>')
 
 
 def page_hero(crumb, title, lead, buttons=""):
     btns = f'<div class="btns">{buttons}</div>' if buttons else ""
     return ('<section class="page-hero"><div class="wrap">'
-            '<nav class="crumbs" aria-label="Drobečková navigace"><ol><li><a href="/">Úvod</a></li>'
+            f'<nav class="crumbs" aria-label="Drobečková navigace"><ol><li><a href="/">{tx("Úvod")}</a></li>'
             f'<li><span aria-current="page">{crumb}</span></li></ol></nav>'
             f'<h1>{title}</h1><p class="lead">{lead}</p>{btns}</div></section>')
 
@@ -810,21 +968,21 @@ def page_hero(crumb, title, lead, buttons=""):
 HOME = f'''<section class="hero sec--night">
 <div class="wrap hero-in">
 <div class="hero-text">
-<h1>Kavárna a cukrárna na Sušilově náměstí v Rousínově</h1>
-<p class="lead">Rodinná kavárna a cukrárna v centru Rousínova u Vyškova. Pečeme dorty a zákusky, připravujeme obložené mísy a ve všední dny vaříme polední menu s rozvozem zdarma.</p>
-<div class="btns"><a class="btn btn-gold" href="/dorty-na-objednavku/">Dort na objednávku</a><a class="btn btn-line" href="/obedove-menu/">Polední menu</a></div>
-<p class="hero-note">Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h</p>
+<h1>{tx("Kavárna a cukrárna na Sušilově náměstí v Rousínově")}</h1>
+<p class="lead">{th("Rodinná kavárna a cukrárna v centru Rousínova u Vyškova. Pečeme dorty a zákusky, připravujeme obložené mísy a ve všední dny vaříme polední menu s rozvozem zdarma.")}</p>
+<div class="btns"><a class="btn btn-gold" href="/dorty-na-objednavku/">{tx("Dort na objednávku")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Polední menu")}</a></div>
+<p class="hero-note">{th("Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h")}</p>
 </div>
-<div class="hero-media"><div class="ring"><img src="/assets/foto/uvod-kava-1000.webp" srcset="/assets/foto/uvod-kava-600.webp 600w, /assets/foto/uvod-kava-1000.webp 1000w" sizes="(max-width: 720px) 270px, 470px" width="1000" height="1000" alt="Cappuccino s latte art na dřevěném baru kavárny" fetchpriority="high"></div></div>
+<div class="hero-media"><div class="ring"><img src="/assets/foto/uvod-kava-1000.webp" srcset="/assets/foto/uvod-kava-600.webp 600w, /assets/foto/uvod-kava-1000.webp 1000w" sizes="(max-width: 720px) 270px, 470px" width="1000" height="1000" alt="{ta("Cappuccino s latte art na dřevěném baru kavárny")}" fetchpriority="high"></div></div>
 </div>
 </section>
 <section class="sec sec--paper" aria-labelledby="home-poledne" data-lunch-section="weekday" data-lunch-end="{LUNCH_END}">
 <div class="wrap lunch">
 <div class="lunch-text">
-<h2 id="home-poledne">Polední menu s rozvozem zdarma</h2>
-<p class="muted">Ve všední dny od 11 do 14 h vaříme polévku a pět jídel. Polévka je v ceně menu. Rozvážíme po Rousínově, do Vyškova a <a href="/rozvoz-obedu/">dalších obcí v okolí</a>.</p>
-<div class="btns"><a class="btn btn-ink" href="{ORDER}">Objednat oběd</a><a class="btn btn-line" href="/obedove-menu/">Menu na celý týden</a></div>
-<p class="small muted">Platit můžete kartou i stravenkami Edenred, Up a Pluxee.</p>
+<h2 id="home-poledne">{tx("Polední menu s rozvozem zdarma")}</h2>
+<p class="muted">{th("Ve všední dny od 11 do 14 h vaříme polévku a pět jídel. Polévka je v ceně menu. Rozvážíme po Rousínově, do Vyškova a [dalších obcí v okolí](/rozvoz-obedu/).")}</p>
+<div class="btns"><a class="btn btn-ink" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na celý týden")}</a></div>
+<p class="small muted">{th("Platit můžete kartou i stravenkami Edenred, Up a Pluxee.")}</p>
 </div>
 <div class="lunch-menu" data-menu-slot>
 {today_panel()}
@@ -834,234 +992,234 @@ HOME = f'''<section class="hero sec--night">
 <section class="sec sec--paper" aria-labelledby="home-vikend" data-lunch-section="weekend" hidden>
 <div class="wrap lunch">
 <div class="lunch-text">
-<h2 id="home-vikend">O víkendu vás čekáme u kávy a dortu</h2>
-<p class="muted">V sobotu a v neděli máme otevřeno od 9 do 19 h. Polední menu vaříme zase od pondělí.</p>
-<div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">Dort na objednávku</a><a class="btn btn-line" href="/catering/">Nabídka mís</a></div>
-<p class="small muted">Obložené mísy na oslavu objednávejte nejméně jeden pracovní den předem, i na víkend.</p>
+<h2 id="home-vikend">{tx("O víkendu vás čekáme u kávy a dortu")}</h2>
+<p class="muted">{th("V sobotu a v neděli máme otevřeno od 9 do 19 h. Polední menu vaříme zase od pondělí.")}</p>
+<div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">{tx("Dort na objednávku")}</a><a class="btn btn-line" href="/catering/">{tx("Nabídka mís")}</a></div>
+<p class="small muted">{th("Obložené mísy na oslavu objednávejte nejméně jeden pracovní den předem, i na víkend.")}</p>
 </div>
 <div class="lunch-menu" data-menu-slot>
-<img class="weekend-photo" data-weekend-photo src="/assets/foto/dorty-960.webp" srcset="/assets/foto/dorty-480.webp 480w, /assets/foto/dorty-720.webp 720w, /assets/foto/dorty-960.webp 960w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="960" height="1286" alt="Dort a zákusky z naší cukrárny" loading="lazy" decoding="async">
+<img class="weekend-photo" data-weekend-photo src="/assets/foto/dorty-960.webp" srcset="/assets/foto/dorty-480.webp 480w, /assets/foto/dorty-720.webp 720w, /assets/foto/dorty-960.webp 960w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="960" height="1286" alt="{ta("Dort a zákusky z naší cukrárny")}" loading="lazy" decoding="async">
 </div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="home-dorty">
 <div class="wrap split">
-{photo("dorty", "Čokoládový dort se zdobením a další zákusky na stole")}
+{photo("dorty", ta("Čokoládový dort se zdobením a další zákusky na stole"))}
 <div class="prose">
-<h2 id="home-dorty">Dorty a zákusky z naší cukrárny</h2>
-<p>Zákusky a dezerty vyrábíme sami. Na objednávku upečeme dort na narozeniny, výročí nebo firemní oslavu podle vašeho přání a počtu hostů.</p>
-<p class="muted">Objednávky přijímáme telefonicky, e-mailem nebo přímo v kavárně.</p>
-<div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">Poptat dort</a></div>
+<h2 id="home-dorty">{tx("Dorty a zákusky z naší cukrárny")}</h2>
+<p>{th("Zákusky a dezerty vyrábíme sami. Na objednávku upečeme dort na narozeniny, výročí nebo firemní oslavu podle vašeho přání a počtu hostů.")}</p>
+<p class="muted">{th("Objednávky přijímáme telefonicky, e-mailem nebo přímo v kavárně.")}</p>
+<div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">{tx("Poptat dort")}</a></div>
 </div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="home-catering">
 <div class="wrap split split--rev">
 <div class="prose">
-<h2 id="home-catering">Obložené mísy a catering</h2>
-<p>Salámové, sýrové i kombinované mísy z čerstvých surovin, chlebíčky a pohoštění na oslavy i firemní akce. Kilogram mísy obvykle stačí pro 5–6 osob.</p>
-<p class="muted">Mísy od {kc(PLATTER_MIN)} za kilogram. Objednávejte nejméně jeden pracovní den předem.</p>
-<div class="btns"><a class="btn btn-ink" href="/catering/">Nabídka mís</a></div>
+<h2 id="home-catering">{tx("Obložené mísy a catering")}</h2>
+<p>{th("Salámové, sýrové i kombinované mísy z čerstvých surovin, chlebíčky a pohoštění na oslavy i firemní akce. Kilogram mísy obvykle stačí pro 5–6 osob.")}</p>
+<p class="muted">{th("Mísy od {cena} za kilogram. Objednávejte nejméně jeden pracovní den předem.", cena=kc(PLATTER_MIN))}</p>
+<div class="btns"><a class="btn btn-ink" href="/catering/">{tx("Nabídka mís")}</a></div>
 </div>
-{photo("misy", "Tři obložené mísy se salámy, sýry a zeleninou")}
+{photo("misy", ta("Tři obložené mísy se salámy, sýry a zeleninou"))}
 </div>
 </section>
 <section class="sec sec--night" aria-labelledby="home-kavarna">
 <div class="wrap">
 <div class="sec-head">
-<h2 id="home-kavarna">Kavárna otevřená každý den</h2>
-<p class="muted">Ve všední dny od 8 do 19 h, o víkendu od 9. Za hezkého počasí můžete sedět venku na zahrádce.</p>
+<h2 id="home-kavarna">{tx("Kavárna otevřená každý den")}</h2>
+<p class="muted">{th("Ve všední dny od 8 do 19 h, o víkendu od 9. Za hezkého počasí můžete sedět venku na zahrádce.")}</p>
 </div>
 {COLS}
-<div class="btns sec-foot"><a class="btn btn-gold-line" href="/kavarna/">O kavárně</a></div>
+<div class="btns sec-foot"><a class="btn btn-gold-line" href="/kavarna/">{tx("O kavárně")}</a></div>
 </div>
 </section>
 {faq_section("home-faq", FAQ_HOME)}
 <section class="sec sec--paper" aria-labelledby="home-kontakt">
 <div class="wrap contact">
 <div class="contact-info prose">
-<h2 id="home-kontakt">Přijďte k nám</h2>
+<h2 id="home-kontakt">{tx("Přijďte k nám")}</h2>
 {ADDRESS}
 {hours()}
-<p class="muted">{PARKING_TEXT} Do kavárny vede bezbariérový přístup.</p>
+<p class="muted">{md_html(PARKING_TEXT)} {th("Do kavárny vede bezbariérový přístup.")}</p>
 <p><a href="tel:{TEL}"><b>+420 {TEL_H}</b></a><br><a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p>
-<div class="btns"><a class="btn btn-ink" href="{MAPY}">Navigovat k nám</a></div>
+<div class="btns"><a class="btn btn-ink" href="{MAPY}">{tx("Navigovat k nám")}</a></div>
 </div>
 {MAP}
 </div>
 </section>'''
 
 MENU_PAGE = page_hero(
-    "Polední menu", "Obědové menu v Rousínově",
-    "Každý všední den vaříme polévku a pět jídel. Výdej Po–Pá 11–14 h, polévka je v ceně menu. "
-    "Oběd vám přivezeme zdarma, nebo si ho vyzvedněte u nás.",
-    f'<a class="btn btn-gold" href="{ORDER}">Objednat online</a><a class="btn btn-line" href="/rozvoz-obedu/">Jak funguje rozvoz</a>'
+    tx("Polední menu"), tx("Obědové menu v Rousínově"),
+    th("Každý všední den vaříme polévku a pět jídel. Výdej Po–Pá 11–14 h, polévka je v ceně menu. "
+       "Oběd vám přivezeme zdarma, nebo si ho vyzvedněte u nás."),
+    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>'
 ) + f'''
 {weeks_html()}
 <section class="sec sec--paper sec--tight" aria-label="Nápoje, stravenky a objednávky">
 <div class="wrap info-row">
-<div><h3>K menu</h3><ul class="price-list">{k_menu()}</ul></div>
-<div><h3>Platba</h3><p class="muted">{PAYMENT_TEXT}</p></div>
-<div><h3>Bez lepku</h3><p class="muted">{GLUTEN_TEXT}</p></div>
-<div><h3>Objednávky na rozvoz</h3><p class="muted">Online na daný den do 9:00, pro Vyškov do 10:30. Později volejte na <a href="tel:{TEL2}">{TEL2_H}</a>.</p></div>
+<div><h3>{tx("K menu")}</h3><ul class="price-list">{k_menu()}</ul></div>
+<div><h3>{tx("Platba")}</h3><p class="muted">{md_html(PAYMENT_TEXT)}</p></div>
+<div><h3>{tx("Bez lepku")}</h3><p class="muted">{md_html(GLUTEN_TEXT)}</p></div>
+<div><h3>{tx("Objednávky na rozvoz")}</h3><p class="muted">{th("Online na daný den do 9:00, pro Vyškov do 10:30. Později volejte na 702 360 519.")}</p></div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" id="alergeny" aria-labelledby="h-alergeny">
 <div class="wrap">
-<h2 class="h3" id="h-alergeny">Seznam alergenů</h2>
-<p class="muted">Čísla v závorkách u jídel označují alergeny.</p>
-<ol class="allergens">{"".join(f"<li>{a}</li>" for a in ALLERGENS)}</ol>
+<h2 class="h3" id="h-alergeny">{tx("Seznam alergenů")}</h2>
+<p class="muted">{th("Čísla v závorkách u jídel označují alergeny.")}</p>
+<ol class="allergens">{"".join(f"<li>{html.escape(a, quote=False)}</li>" for a in ALLERGENS)}</ol>
 </div>
 </section>
 {faq_section("h-faq-menu", FAQ_MENU)}'''
 
 ROZVOZ_PAGE = page_hero(
-    "Rozvoz obědů", "Rozvoz obědů zdarma v Rousínově, Vyškově a okolí",
-    "Polední menu vám přivezeme domů i do kanceláře. Rozvoz je zdarma a polévka je v ceně menu.",
-    f'<a class="btn btn-gold" href="{ORDER}">Objednat oběd</a><a class="btn btn-line" href="/obedove-menu/">Menu na tento týden</a>'
+    tx("Rozvoz obědů"), tx("Rozvoz obědů zdarma v Rousínově, Vyškově a okolí"),
+    th("Polední menu vám přivezeme domů i do kanceláře. Rozvoz je zdarma a polévka je v ceně menu."),
+    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na tento týden")}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-jak">
 <div class="wrap">
-<h2 id="h-jak">Jak to funguje</h2>
+<h2 id="h-jak">{tx("Jak to funguje")}</h2>
 <ol class="steps">
-<li><span class="step-num" aria-hidden="true">1</span><h3>Vyberte si z menu</h3><p class="muted">Polévka a pět jídel. Menu zveřejňujeme vždy na celý týden dopředu.</p></li>
-<li><span class="step-num" aria-hidden="true">2</span><h3>Objednejte online</h3><p class="muted">Na daný den do 9:00, pro Vyškov do 10:30. Později nám zavolejte na <a href="tel:{TEL2}">{TEL2_H}</a>.</p></li>
-<li><span class="step-num" aria-hidden="true">3</span><h3>Přivezeme zdarma</h3><p class="muted">Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.</p></li>
+<li><span class="step-num" aria-hidden="true">1</span><h3>{tx("Vyberte si z menu")}</h3><p class="muted">{th("Polévka a pět jídel. Menu zveřejňujeme vždy na celý týden dopředu.")}</p></li>
+<li><span class="step-num" aria-hidden="true">2</span><h3>{tx("Objednejte online")}</h3><p class="muted">{th("Na daný den do 9:00, pro Vyškov do 10:30. Později nám zavolejte na 702 360 519.")}</p></li>
+<li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Přivezeme zdarma")}</h3><p class="muted">{th("Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.")}</p></li>
 </ol>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-kdy">
 <div class="wrap">
-<h2 id="h-kdy">Kdy vozíme</h2>
+<h2 id="h-kdy">{tx("Kdy vozíme")}</h2>
 <div class="routes">
-<div class="route"><p class="route-time">10:00</p><h3>Trasa směr Pozořice</h3><p class="muted">Vyjíždíme směr Pozořice a zpět.</p></div>
-<div class="route"><p class="route-time">11:00</p><h3>Trasa Rousínov – Vyškov</h3><p class="muted">Do Vyškova obvykle dorazíme mezi 12:00 a 12:30.</p></div>
+<div class="route"><p class="route-time">10:00</p><h3>{tx("Trasa směr Pozořice")}</h3><p class="muted">{th("Vyjíždíme směr Pozořice a zpět.")}</p></div>
+<div class="route"><p class="route-time">11:00</p><h3>{tx("Trasa Rousínov – Vyškov")}</h3><p class="muted">{th("Do Vyškova obvykle dorazíme mezi 12:00 a 12:30.")}</p></div>
 </div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-kam">
 <div class="wrap">
-<h2 id="h-kam">Kam vozíme</h2>
-<p class="muted">Rozvážíme po Rousínově a do okolních obcí:</p>
+<h2 id="h-kam">{tx("Kam vozíme")}</h2>
+<p class="muted">{th("Rozvážíme po Rousínově a do okolních obcí:")}</p>
 {villages()}
-<p class="muted">Vozíme i do dalších obcí v okolí. Nevíte, jestli i k vám? Zavolejte na <a href="tel:{TEL}">{TEL_H}</a>.</p>
+<p class="muted">{th("Vozíme i do dalších obcí v okolí. Nevíte, jestli i k vám? Zavolejte na 605 226 781.")}</p>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-faq">
 <div class="wrap">
-<h2 id="h-faq">Časté dotazy</h2>
+<h2 id="h-faq">{tx("Časté dotazy")}</h2>
 {faq_html(FAQ_ROZVOZ)}
 </div>
 </section>
 <section class="sec sec--night">
 <div class="wrap band-in">
-<h2>Objednejte si oběd na dnešek</h2>
-<a class="btn btn-gold" href="{ORDER}">Objednat online</a>
+<h2>{tx("Objednejte si oběd na dnešek")}</h2>
+<a class="btn btn-gold" href="{ORDER}">{tx("Objednat online")}</a>
 </div>
 </section>'''
 
 DORTY_PAGE = page_hero(
-    "Dorty a zákusky", "Dorty na objednávku a zákusky z naší cukrárny",
-    "Zákusky a dezerty vyrábíme sami v naší cukrárně v Rousínově. Na objednávku upečeme dort na narozeniny, "
-    "výročí i firemní oslavu.",
-    f'<a class="btn btn-gold" href="#poptavka-dortu">Poptat dort</a><a class="btn btn-line" href="tel:{TEL}">Zavolat {TEL_H}</a>'
+    tx("Dorty a zákusky"), tx("Dorty na objednávku a zákusky z naší cukrárny"),
+    th("Zákusky a dezerty vyrábíme sami v naší cukrárně v Rousínově. Na objednávku upečeme dort na narozeniny, "
+       "výročí i firemní oslavu."),
+    f'<a class="btn btn-gold" href="#poptavka-dortu">{tx("Poptat dort")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-dort">
 <div class="wrap split">
-{wide("dort-na-objednavku", "Dětský dort na objednávku v mořském stylu s mušlemi, korálem a narvalem")}
+{wide("dort-na-objednavku", ta("Dětský dort na objednávku v mořském stylu s mušlemi, korálem a narvalem"))}
 <div class="prose">
-<h2 id="h-dort">Dort podle vašeho přání</h2>
-<p>Řekněte nám, pro koho dort bude, kolik hostů čekáte a jaké chutě máte rádi. Domluvíme velikost, příchuť i zdobení a termín, kdy si dort vyzvednete.</p>
-<p class="muted">Dort prosím objednávejte alespoň [doplnit: kolik dní] předem.</p>
+<h2 id="h-dort">{tx("Dort podle vašeho přání")}</h2>
+<p>{th("Řekněte nám, pro koho dort bude, kolik hostů čekáte a jaké chutě máte rádi. Domluvíme velikost, příchuť i zdobení a termín, kdy si dort vyzvednete.")}</p>
+<p class="muted">{th("Dort prosím objednávejte alespoň [doplnit: kolik dní] předem.")}</p>
 </div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-zakusky">
 <div class="wrap split split--rev">
 <div class="prose">
-<h2 id="h-zakusky">Zákusky z vitríny</h2>
-<p>Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů.</p>
-<p>Na oslavu vám zákusky rádi připravíme i na objednávku.</p>
+<h2 id="h-zakusky">{tx("Zákusky z vitríny")}</h2>
+<p>{th("Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů.")}</p>
+<p>{th("Na oslavu vám zákusky rádi připravíme i na objednávku.")}</p>
 </div>
-{wide("zakusky-vitrina", "Domácí cheesecaky zdobené malinami, borůvkami, čokoládou a preclíky")}
+{wide("zakusky-vitrina", ta("Domácí cheesecaky zdobené malinami, borůvkami, čokoládou a preclíky"))}
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-ukazky">
 <div class="wrap">
-<h2 class="h3" id="h-ukazky">Ukázky naší práce</h2>
-<div class="gallery">{shot("ukazka-zakusky", "Větrník a další zákusky", "Čokoládový zákusek s pipetou, choux s čokoládovým krémem a malinou a karamelový větrník")}{shot("ukazka-pavlovy", "Pavlovy s ovocem", "Tři pavlovy se šlehačkou, jahodami a borůvkami a šálek espressa")}{shot("ukazka-panna-cotta", "Panna cotta s ovocem", "Panna cotta s červenou a žlutou ovocnou vrstvou ve třech kelímcích")}</div>
+<h2 class="h3" id="h-ukazky">{tx("Ukázky naší práce")}</h2>
+<div class="gallery">{shot("ukazka-zakusky", tx("Větrník a další zákusky"), ta("Čokoládový zákusek s pipetou, choux s čokoládovým krémem a malinou a karamelový větrník"))}{shot("ukazka-pavlovy", tx("Pavlovy s ovocem"), ta("Tři pavlovy se šlehačkou, jahodami a borůvkami a šálek espressa"))}{shot("ukazka-panna-cotta", tx("Panna cotta s ovocem"), ta("Panna cotta s červenou a žlutou ovocnou vrstvou ve třech kelímcích"))}</div>
 </div>
 </section>
 {faq_section("h-faq-dorty", FAQ_DORTY)}
 <section class="sec sec--paper sec--tight" id="poptavka-dortu" aria-labelledby="h-poptavka-dortu">
 <div class="wrap form-wrap">
 <div class="form-intro prose">
-<h2 id="h-poptavka-dortu">Poptávka dortu</h2>
-<p class="muted">Vyplňte, co o dortu zatím víte. Ozveme se vám, doladíme podrobnosti a potvrdíme cenu i termín.</p>
-<p class="muted">Raději voláte? <a href="tel:{TEL}">{TEL_H}</a></p>
+<h2 id="h-poptavka-dortu">{tx("Poptávka dortu")}</h2>
+<p class="muted">{th("Vyplňte, co o dortu zatím víte. Ozveme se vám, doladíme podrobnosti a potvrdíme cenu i termín.")}</p>
+<p class="muted">{th("Raději voláte? 605 226 781")}</p>
 </div>
 {CAKE_FORM}
 </div>
 </section>'''
 
 CATERING_PAGE = page_hero(
-    "Catering", "Obložené mísy a catering na oslavy",
-    "Plánujete oslavu, posezení s přáteli nebo firemní akci? V Rousínově vám připravíme obložené mísy "
-    "z čerstvých surovin, chlebíčky i další pohoštění.",
-    f'<a class="btn btn-gold" href="#objednavka-misy">Objednat mísu</a><a class="btn btn-line" href="tel:{TEL}">Zavolat {TEL_H}</a>'
+    tx("Catering"), tx("Obložené mísy a catering na oslavy"),
+    th("Plánujete oslavu, posezení s přáteli nebo firemní akci? V Rousínově vám připravíme obložené mísy "
+       "z čerstvých surovin, chlebíčky i další pohoštění."),
+    f'<a class="btn btn-gold" href="#objednavka-misy">{tx("Objednat mísu")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-misy">
 <div class="wrap">
 <div class="sec-head">
-<h2 id="h-misy">Obložené mísy</h2>
-<p class="muted">Vybrat si můžete salámovou, sýrovou nebo kombinovanou mísu. Kilogram mísy obvykle stačí pro 5–6 osob. Mísa je i originální dárek.</p>
+<h2 id="h-misy">{tx("Obložené mísy")}</h2>
+<p class="muted">{th("Vybrat si můžete salámovou, sýrovou nebo kombinovanou mísu. Kilogram mísy obvykle stačí pro 5–6 osob. Mísa je i originální dárek.")}</p>
 </div>
 {platters()}
-<p class="note-box">Mísy připravujeme z čerstvých surovin, proto je prosím objednávejte nejméně 1 pracovní den předem, i na víkend. Po objednání vám zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.</p>
+<p class="note-box">{th("Mísy připravujeme z čerstvých surovin, proto je prosím objednávejte nejméně 1 pracovní den předem, i na víkend. Po objednání vám zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.")}</p>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-pohosteni">
 <div class="wrap split">
-{wide("chlebicky-pohosteni", "Pohoštění na akci: paštika s brusinkami, tatarák na topinkách a chlebíčky se salámem v krabici")}
+{wide("chlebicky-pohosteni", ta("Pohoštění na akci: paštika s brusinkami, tatarák na topinkách a chlebíčky se salámem v krabici"))}
 <div class="prose">
-<h2 id="h-pohosteni">Chlebíčky a pohoštění na akce</h2>
-<p>Chlebíčky, zákusky z naší cukrárny a další pohoštění připravíme na rodinné oslavy, porady i firemní akce.</p>
-<p>Napište nám, na kdy a pro kolik hostů pohoštění potřebujete, a připravíme vám nabídku.</p>
-<div class="btns"><a class="btn btn-ink" href="mailto:{EMAIL}?subject={quote("Pohoštění na akci")}">Napsat poptávku</a></div>
+<h2 id="h-pohosteni">{tx("Chlebíčky a pohoštění na akce")}</h2>
+<p>{th("Chlebíčky, zákusky z naší cukrárny a další pohoštění připravíme na rodinné oslavy, porady i firemní akce.")}</p>
+<p>{th("Napište nám, na kdy a pro kolik hostů pohoštění potřebujete, a připravíme vám nabídku.")}</p>
+<div class="btns"><a class="btn btn-ink" href="mailto:{EMAIL}?subject={quote(t("Pohoštění na akci"))}">{tx("Napsat poptávku")}</a></div>
 </div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-misy-foto">
 <div class="wrap">
-<h2 class="h3" id="h-misy-foto">Jak mísy vypadají</h2>
-<div class="gallery">{shot("misa-salamova", "Salámová mísa", "Salámová mísa se šunkou, salámy a klobáskami")}{shot("misa-syrova", "Sýrová mísa", "Sýrová mísa s plísňovými sýry, mozzarellou a zeleninou")}{shot("misa-mix", "Mix mísa", "Mix mísa se šunkou, salámem, sýry a mozzarellou")}</div>
+<h2 class="h3" id="h-misy-foto">{tx("Jak mísy vypadají")}</h2>
+<div class="gallery">{shot("misa-salamova", tx("Salámová mísa"), ta("Salámová mísa se šunkou, salámy a klobáskami"))}{shot("misa-syrova", tx("Sýrová mísa"), ta("Sýrová mísa s plísňovými sýry, mozzarellou a zeleninou"))}{shot("misa-mix", tx("Mix mísa"), ta("Mix mísa se šunkou, salámem, sýry a mozzarellou"))}</div>
 </div>
 </section>
 {faq_section("h-faq-catering", FAQ_CATERING)}
 <section class="sec sec--paper sec--tight" id="objednavka-misy" aria-labelledby="h-objednavka-misy">
 <div class="wrap form-wrap">
 <div class="form-intro prose">
-<h2 id="h-objednavka-misy">Objednávka mísy</h2>
-<p class="muted">Vyberte mísu a termín. Objednávku vám potvrdíme telefonicky.</p>
-<p class="muted">Raději voláte? <a href="tel:{TEL}">{TEL_H}</a></p>
+<h2 id="h-objednavka-misy">{tx("Objednávka mísy")}</h2>
+<p class="muted">{th("Vyberte mísy a termín. Objednávku vám potvrdíme telefonicky.")}</p>
+<p class="muted">{th("Raději voláte? 605 226 781")}</p>
 </div>
 {PLATTER_FORM}
 </div>
 </section>'''
 
 KAVARNA_PAGE = page_hero(
-    "Kavárna", "Rodinná kavárna na Sušilově náměstí v Rousínově",
-    "Dobrá káva, zákusky z naší cukrárny, snídaně i sklenka vína. Otevřeno každý den, za hezkého počasí i na zahrádce.",
-    '<a class="btn btn-gold" href="#rezervace">Rezervovat stůl</a><a class="btn btn-line" href="/kontakt/">Otevírací doba</a>'
+    tx("Kavárna"), tx("Rodinná kavárna na Sušilově náměstí v Rousínově"),
+    th("Dobrá káva, zákusky z naší cukrárny, snídaně i sklenka vína. Otevřeno každý den, za hezkého počasí i na zahrádce."),
+    f'<a class="btn btn-gold" href="#rezervace">{tx("Rezervovat stůl")}</a><a class="btn btn-line" href="/kontakt/">{tx("Otevírací doba")}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-onas">
 <div class="wrap split">
-{wide("kavarna-interier", "Interiér kavárny Cafe Moya s dřevěnými stoly, zelenými obrazy z mechu a barem")}
+{wide("kavarna-interier", ta("Interiér kavárny Cafe Moya s dřevěnými stoly, zelenými obrazy z mechu a barem"))}
 <div class="prose">
-<h2 id="h-onas">Místo pro setkání</h2>
-<p>Cafe Moya je rodinná kavárna v centru Rousínova. Kávu připravujeme s péčí, dezerty vyrábíme sami a dbáme na kvalitní suroviny.</p>
-<p>Přijďte se potkat s přáteli, s rodinou nebo na pracovní schůzku. Rádi vám vyjdeme vstříc.</p>
-<h3>Dobré vědět</h3>
+<h2 id="h-onas">{tx("Místo pro setkání")}</h2>
+<p>{th("Cafe Moya je rodinná kavárna v centru Rousínova. Kávu připravujeme s péčí, dezerty vyrábíme sami a dbáme na kvalitní suroviny.")}</p>
+<p>{th("Přijďte se potkat s přáteli, s rodinou nebo na pracovní schůzku. Rádi vám vyjdeme vstříc.")}</p>
+<h3>{tx("Dobré vědět")}</h3>
 {perks()}
 </div>
 </div>
@@ -1069,93 +1227,93 @@ KAVARNA_PAGE = page_hero(
 <section class="sec sec--night" id="napojovy-listek" aria-labelledby="h-nabidka">
 <div class="wrap">
 <div class="sec-head">
-<h2 id="h-nabidka">Co u nás ochutnáte</h2>
-<p class="muted">Ve všední dny od 8 do 19 h, o víkendu od 9 do 19 h.</p>
+<h2 id="h-nabidka">{tx("Co u nás ochutnáte")}</h2>
+<p class="muted">{th("Ve všední dny od 8 do 19 h, o víkendu od 9 do 19 h.")}</p>
 </div>
 {COLS}
-<p class="sec-foot muted">[Sem vložíme celý nápojový lístek s cenami.]</p>
+<p class="sec-foot muted">{th("[Sem vložíme celý nápojový lístek s cenami.]")}</p>
 </div>
 </section>
 <section class="sec sec--paper" aria-labelledby="h-zahradka">
 <div class="wrap split split--rev">
 <div class="prose">
-<h2 id="h-zahradka">Klidná zahrádka</h2>
-<p>Za hezkého počasí můžete sedět venku na zahrádce pod slunečníky. Hodí se na kávu, zmrzlinový pohár i sklenku vína.</p>
+<h2 id="h-zahradka">{tx("Klidná zahrádka")}</h2>
+<p>{th("Za hezkého počasí můžete sedět venku na zahrádce pod slunečníky. Hodí se na kávu, zmrzlinový pohár i sklenku vína.")}</p>
 </div>
-{wide("kavarna-zahradka", "Zahrádka kavárny Cafe Moya se slunečníky, stolky a květinami")}
+{wide("kavarna-zahradka", ta("Zahrádka kavárny Cafe Moya se slunečníky, stolky a květinami"))}
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-kavarna-foto">
 <div class="wrap">
-<h2 class="h3" id="h-kavarna-foto">Z naší kavárny</h2>
-<div class="gallery">{shot("kavarna-kava", "Káva a zákusky", "Cappuccino, ovocný dortík a letní drink s jahodou na stolku na zahrádce", tall=True)}{shot("kavarna-napoje", "Nápoje a dezerty", "Matcha latte, ledový nápoj a dezert z pusinek s jahodami", tall=True)}{shot("kavarna-snidane", "Snídaně", "Snídaně: míchaná vajíčka na toastu, palačinky s jahodami, cappuccino a čaj", tall=True)}</div>
+<h2 class="h3" id="h-kavarna-foto">{tx("Z naší kavárny")}</h2>
+<div class="gallery">{shot("kavarna-kava", tx("Káva a zákusky"), ta("Cappuccino, ovocný dortík a letní drink s jahodou na stolku na zahrádce"), tall=True)}{shot("kavarna-napoje", tx("Nápoje a dezerty"), ta("Matcha latte, ledový nápoj a dezert z pusinek s jahodami"), tall=True)}{shot("kavarna-snidane", tx("Snídaně"), ta("Snídaně: míchaná vajíčka na toastu, palačinky s jahodami, cappuccino a čaj"), tall=True)}</div>
 </div>
 </section>
 {faq_section("h-faq-kavarna", FAQ_KAVARNA)}
 <section class="sec sec--paper sec--tight" id="rezervace" aria-labelledby="h-rezervace">
 <div class="wrap form-wrap">
 <div class="form-intro prose">
-<h2 id="h-rezervace">Rezervace stolu</h2>
-<p class="muted">Napište nám, kdy a kolik vás přijde. Rezervaci vám potvrdíme telefonicky.</p>
-<p class="muted">Raději voláte? <a href="tel:{TEL}">{TEL_H}</a></p>
+<h2 id="h-rezervace">{tx("Rezervace stolu")}</h2>
+<p class="muted">{th("Napište nám, kdy a kolik vás přijde. Rezervaci vám potvrdíme telefonicky.")}</p>
+<p class="muted">{th("Raději voláte? 605 226 781")}</p>
 </div>
 {TABLE_FORM}
 </div>
 </section>'''
 
 KONTAKT_PAGE = page_hero(
-    "Kontakt", "Kontakt a otevírací doba",
-    "Najdete nás v centru Rousínova na Sušilově náměstí. Rádi vám poradíme s objednávkou i rezervací.",
-    f'<a class="btn btn-gold" href="tel:{TEL}">Zavolat {TEL_H}</a><a class="btn btn-line" href="mailto:{EMAIL}">Napsat e-mail</a>'
+    tx("Kontakt"), tx("Kontakt a otevírací doba"),
+    th("Najdete nás v centru Rousínova na Sušilově náměstí. Rádi vám poradíme s objednávkou i rezervací."),
+    f'<a class="btn btn-gold" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a><a class="btn btn-line" href="mailto:{EMAIL}">{tx("Napsat e-mail")}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-adresa">
 <div class="wrap contact">
 <div class="contact-info prose">
-<h2 id="h-adresa">Adresa a otevírací doba</h2>
+<h2 id="h-adresa">{tx("Adresa a otevírací doba")}</h2>
 {ADDRESS}
-{hours([("Osobní odběr obědů", "11:00–14:00")])}
-<h3>Telefon a e-mail</h3>
+{hours([(tx("Osobní odběr obědů"), "11:00–14:00")])}
+<h3>{tx("Telefon a e-mail")}</h3>
 <dl class="hours">
-<div><dt>Kavárna, dorty, catering</dt><dd><a href="tel:{TEL}">{TEL_H}</a></dd></div>
-<div><dt>Rozvoz obědů po 9:00</dt><dd><a href="tel:{TEL2}">{TEL2_H}</a></dd></div>
-<div><dt>E-mail</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
+<div><dt>{tx("Kavárna, dorty, catering")}</dt><dd><a href="tel:{TEL}">{TEL_H}</a></dd></div>
+<div><dt>{tx("Rozvoz obědů po 9:00")}</dt><dd><a href="tel:{TEL2}">{TEL2_H}</a></dd></div>
+<div><dt>{tx("E-mail")}</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
 </dl>
-<h3>Parkování a přístup</h3>
-<p>{PARKING_TEXT} Do kavárny vede bezbariérový přístup a pejsci jsou u nás vítáni.</p>
-<div class="btns"><a class="btn btn-ink" href="{MAPY}">Navigovat přes Mapy.com</a><a class="btn btn-line" href="{GMAPS}">Google Maps</a></div>
+<h3>{tx("Parkování a přístup")}</h3>
+<p>{md_html(PARKING_TEXT)} {th("Do kavárny vede bezbariérový přístup a pejsci jsou u nás vítáni.")}</p>
+<div class="btns"><a class="btn btn-ink" href="{MAPY}">{tx("Navigovat přes Mapy.com")}</a><a class="btn btn-line" href="{GMAPS}">{tx("Google Maps")}</a></div>
 </div>
 {MAP}
 </div>
 </section>
 <section class="sec sec--paper sec--tight" id="prace" aria-labelledby="h-prace">
 <div class="wrap prose">
-<h2 id="h-prace">Práce u nás</h2>
-<p>Hledáme číšníka nebo servírku do kavárny, na hlavní pracovní poměr i na dohodu. Vyučení v oboru je výhodou, ale není podmínkou.</p>
-<p>Ozvěte se na <a href="tel:{TEL}">{TEL_H}</a> nebo na <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<h2 id="h-prace">{tx("Práce u nás")}</h2>
+<p>{th("Hledáme číšníka nebo servírku do kavárny, na hlavní pracovní poměr i na dohodu. Vyučení v oboru je výhodou, ale není podmínkou.")}</p>
+<p>{th("Ozvěte se na 605 226 781 nebo na info@cafemoya.cz.")}</p>
 </div>
 </section>'''
 
 PRIVACY_PAGE = page_hero(
-    "Ochrana osobních údajů", "Ochrana osobních údajů",
-    "Jak nakládáme s údaji, které nám pošlete přes formuláře na webu."
+    tx("Ochrana osobních údajů"), tx("Ochrana osobních údajů"),
+    th("Jak nakládáme s údaji, které nám pošlete přes formuláře na webu.")
 ) + f'''
 <section class="sec sec--paper">
 <div class="wrap prose">
-<p>Správcem osobních údajů je [doplnit: obchodní firma, IČO a sídlo provozovatele] (dále jen „Cafe Moya“).</p>
-<h2 class="h3">Jaké údaje zpracováváme a proč</h2>
-<p>Když nám přes web pošlete poptávku dortu, objednávku mísy nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.</p>
-<h2 class="h3">Cookies</h2>
-<p>Web nepoužívá analytické ani reklamní cookies. Mapa na stránkách pochází z OpenStreetMap; při jejím zobrazení se váš prohlížeč připojí k jejich serverům, které návštěvníky nesledují.</p>
-<h2 class="h3">Vaše práva</h2>
-<p>Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz a právo vznést námitku. Stačí napsat na <a href="mailto:{EMAIL}">{EMAIL}</a>. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz">www.uoou.cz</a>).</p>
+<p>{th("Správcem osobních údajů je [doplnit: obchodní firma, IČO a sídlo provozovatele] (dále jen „Cafe Moya“).")}</p>
+<h2 class="h3">{tx("Jaké údaje zpracováváme a proč")}</h2>
+<p>{th("Když nám přes web pošlete poptávku dortu, objednávku mísy nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.")}</p>
+<h2 class="h3">{tx("Cookies")}</h2>
+<p>{th("Web nepoužívá analytické ani reklamní cookies. Mapa na stránkách pochází z OpenStreetMap; při jejím zobrazení se váš prohlížeč připojí k jejich serverům, které návštěvníky nesledují.")}</p>
+<h2 class="h3">{tx("Vaše práva")}</h2>
+<p>{th("Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz a právo vznést námitku. Stačí napsat na info@cafemoya.cz. Stížnost můžete podat u Úřadu pro ochranu osobních údajů ([www.uoou.cz](https://www.uoou.cz)).")}</p>
 </div>
 </section>'''
 
-NOTFOUND_PAGE = '''<section class="sec sec--night">
+NOTFOUND_PAGE = f'''<section class="sec sec--night">
 <div class="wrap prose">
-<h1>Tuhle stránku jsme nenašli</h1>
-<p class="lead muted">Možná se změnila adresa. Zkuste polední menu nebo úvodní stránku.</p>
-<div class="btns"><a class="btn btn-gold" href="/obedove-menu/">Polední menu</a><a class="btn btn-line" href="/">Úvodní stránka</a></div>
+<h1>{tx("Tuhle stránku jsme nenašli")}</h1>
+<p class="lead muted">{th("Možná se změnila adresa. Zkuste polední menu nebo úvodní stránku.")}</p>
+<div class="btns"><a class="btn btn-gold" href="/obedove-menu/">{tx("Polední menu")}</a><a class="btn btn-line" href="/">{tx("Úvodní stránka")}</a></div>
 </div>
 </section>'''
 
@@ -1165,8 +1323,9 @@ NOTFOUND_PAGE = '''<section class="sec sec--night">
 BIZ_ID = SITE + "/#kavarna"
 WEB_ID = SITE + "/#web"
 CITIES = ["Rousínov"] + VILLAGES
-SERVICES = [("/rozvoz-obedu/", "Rozvoz obědů zdarma"), ("/dorty-na-objednavku/", "Dorty na objednávku a zákusky"),
-            ("/catering/", "Obložené mísy a catering")]
+SERVICES = [("/rozvoz-obedu/", t_seo("Rozvoz obědů zdarma")),
+            ("/dorty-na-objednavku/", t_seo("Dorty na objednávku a zákusky")),
+            ("/catering/", t_seo("Obložené mísy a catering"))]
 
 
 def cities():
@@ -1229,24 +1388,24 @@ def service_node(path, name, service_type, description, **extra):
 
 
 ROZVOZ_SERVICE = service_node(
-    "/rozvoz-obedu/", "Rozvoz obědů zdarma", "Rozvoz poledního menu",
-    f"Rozvoz poledního menu zdarma po Rousínově, do Vyškova a do obcí {villages_text()}. "
-    "Objednávky na daný den online do 9:00, pro Vyškov do 10:30.",
+    "/rozvoz-obedu/", t_seo("Rozvoz obědů zdarma"), "Rozvoz poledního menu",
+    t_seo("Rozvoz poledního menu zdarma po Rousínově, do Vyškova a do obcí {obce}. "
+          "Objednávky na daný den online do 9:00, pro Vyškov do 10:30.", obce=villages_text()),
     areaServed=cities(),
     offers={"@type": "Offer", "price": "0", "priceCurrency": "CZK",
-            "description": "Rozvoz je zdarma, platí se jen jídlo."},
+            "description": t_seo("Rozvoz je zdarma, platí se jen jídlo.")},
     availableChannel={"@type": "ServiceChannel", "serviceUrl": ORDER,
                       "servicePhone": {"@type": "ContactPoint", "telephone": TEL2}})
 
 DORTY_SERVICE = service_node(
-    "/dorty-na-objednavku/", "Dorty na objednávku a zákusky", "Cukrářská výroba",
-    "Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby. "
-    "Poptávka přes web nebo telefon.")
+    "/dorty-na-objednavku/", t_seo("Dorty na objednávku a zákusky"), "Cukrářská výroba",
+    t_seo("Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby. "
+          "Poptávka přes web nebo telefon."))
 
 CATERING_SERVICE = service_node(
-    "/catering/", "Obložené mísy a catering", "Catering",
-    "Obložené mísy salámové, sýrové i mix, chlebíčky a pohoštění na oslavy a firemní akce. "
-    "Objednávky nejméně 1 pracovní den předem.",
+    "/catering/", t_seo("Obložené mísy a catering"), "Catering",
+    t_seo("Obložené mísy salámové, sýrové i mix, chlebíčky a pohoštění na oslavy a firemní akce. "
+          "Objednávky nejméně 1 pracovní den předem."),
     hasOfferCatalog={"@type": "OfferCatalog", "name": "Obložené mísy", "itemListElement": [
         {"@type": "Offer", "name": f"{name} {w}", "price": str(price), "priceCurrency": "CZK",
          "itemOffered": {"@type": "MenuItem", "name": f"{name} {w}"}}
@@ -1260,7 +1419,7 @@ def menu_node():
         if d["soup"]:
             soup, alg = d["soup"]
             items.append({"@type": "MenuItem", "name": soup,
-                          "description": "Polévka v ceně menu." + (f" Alergeny: {alg}" if alg else "")})
+                          "description": t_seo("Polévka v ceně menu.") + (f" Alergeny: {alg}" if alg else "")})
         for name, garnish, alg, price in d["dishes"]:
             desc = ". ".join(x for x in (garnish, f"Alergeny: {alg}" if alg else "") if x)
             item = {"@type": "MenuItem", "name": name}
@@ -1276,8 +1435,8 @@ def menu_node():
     weeks = " a ".join(f"{w['week']}. týden ({plain(w['label'])})" for w in WEEKS)
     node = {"@type": "Menu", "@id": SITE + "/obedove-menu/#menu",
             "name": "Polední menu Cafe Moya" + (f", {weeks}" if weeks else ""),
-            "description": "Polední menu ve všední dny od 11 do 14 h: polévka a pět hlavních jídel, polévka je "
-                           "v ceně. " + GLUTEN_TEXT,
+            "description": t_seo("Polední menu ve všední dny od 11 do 14 h: polévka a pět hlavních jídel, "
+                                 "polévka je v ceně.") + " " + GLUTEN_TEXT,
             "inLanguage": "cs", "mainEntityOfPage": {"@id": SITE + "/obedove-menu/#stranka"}}
     if sections:
         node["hasMenuSection"] = sections
@@ -1308,7 +1467,7 @@ def page_node(p):
 def crumbs_node(p):
     url = SITE + p["path"]
     return {"@type": "BreadcrumbList", "@id": url + "#drobecky", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Úvod", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 1, "name": t("Úvod"), "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": p["crumb"], "item": url}]}
 
 
@@ -1321,42 +1480,57 @@ def graph(p):
 
 # ---------------------------------------------------------------- seznam stránek
 PAGES = [
-    dict(path="/", title="Cafe Moya Rousínov – kavárna, cukrárna a obědy s rozvozem",
-         desc="Rodinná kavárna a cukrárna na Sušilově náměstí v Rousínově u Vyškova. Dorty na objednávku, "
-              "zákusky, obložené mísy a polední menu s rozvozem zdarma.",
+    dict(path="/", title=t("Cafe Moya Rousínov – kavárna, cukrárna a obědy s rozvozem"),
+         desc=t("Rodinná kavárna a cukrárna na Sušilově náměstí v Rousínově u Vyškova. Dorty na objednávku, "
+                "zákusky, obložené mísy a polední menu s rozvozem zdarma."),
          body=HOME, faq=FAQ_HOME, image="/assets/foto/uvod-kava-1000.webp"),
-    dict(path="/obedove-menu/", title="Obědové menu Rousínov – denní menu na celý týden | Cafe Moya",
-         desc=plain(f"Polední menu Cafe Moya v Rousínově: polévka a pět jídel od {kc(LUNCH_MIN)}, výdej Po–Pá "
-                    "11–14 h. Rozvoz zdarma do Rousínova, Vyškova a okolních obcí."),
-         body=MENU_PAGE, crumb="Polední menu", faq=FAQ_MENU, nodes=[menu_node()]),
-    dict(path="/rozvoz-obedu/", title="Rozvoz obědů zdarma – Rousínov, Vyškov a okolí | Cafe Moya",
-         desc="Rozvážíme polední menu zdarma po Rousínově, do Vyškova, Pozořic, Holubic a dalších obcí. "
-              "Objednávky online do 9:00, pro Vyškov do 10:30.",
-         body=ROZVOZ_PAGE, crumb="Rozvoz obědů", faq=FAQ_ROZVOZ, nodes=[ROZVOZ_SERVICE]),
-    dict(path="/dorty-na-objednavku/", title="Dorty na objednávku Rousínov u Vyškova – cukrárna Cafe Moya",
-         desc="Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby. "
-              "Cukrárna Cafe Moya na Sušilově náměstí v Rousínově.",
-         body=DORTY_PAGE, crumb="Dorty a zákusky", faq=FAQ_DORTY, nodes=[DORTY_SERVICE],
+    dict(path="/obedove-menu/", title=t("Obědové menu Rousínov – denní menu na celý týden | Cafe Moya"),
+         desc=plain(t("Polední menu Cafe Moya v Rousínově: polévka a pět jídel od {cena}, výdej Po–Pá "
+                      "11–14 h. Rozvoz zdarma do Rousínova, Vyškova a okolních obcí.", cena=kc(LUNCH_MIN))),
+         body=MENU_PAGE, crumb=t("Polední menu"), faq=FAQ_MENU, nodes=[menu_node()]),
+    dict(path="/rozvoz-obedu/", title=t("Rozvoz obědů zdarma – Rousínov, Vyškov a okolí | Cafe Moya"),
+         desc=t("Rozvážíme polední menu zdarma po Rousínově, do Vyškova, Pozořic, Holubic a dalších obcí. "
+                "Objednávky online do 9:00, pro Vyškov do 10:30."),
+         body=ROZVOZ_PAGE, crumb=t("Rozvoz obědů"), faq=FAQ_ROZVOZ, nodes=[ROZVOZ_SERVICE]),
+    dict(path="/dorty-na-objednavku/", title=t("Dorty na objednávku Rousínov u Vyškova – cukrárna Cafe Moya"),
+         desc=t("Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby. "
+                "Cukrárna Cafe Moya na Sušilově náměstí v Rousínově."),
+         body=DORTY_PAGE, crumb=t("Dorty a zákusky"), faq=FAQ_DORTY, nodes=[DORTY_SERVICE],
          image="/assets/foto/dort-na-objednavku-1200.webp"),
-    dict(path="/catering/", title="Obložené mísy a catering – Rousínov u Vyškova | Cafe Moya",
-         desc=plain(f"Obložené mísy salámové, sýrové i mix od {kc(PLATTER_MIN)} za kilogram, chlebíčky a pohoštění "
-                    "na oslavy i firemní akce. Objednávky nejméně 1 pracovní den předem."),
-         body=CATERING_PAGE, crumb="Catering", faq=FAQ_CATERING, nodes=[CATERING_SERVICE],
+    dict(path="/catering/", title=t("Obložené mísy a catering – Rousínov u Vyškova | Cafe Moya"),
+         desc=plain(t("Obložené mísy salámové, sýrové i mix od {cena} za kilogram, chlebíčky a pohoštění "
+                      "na oslavy i firemní akce. Objednávky nejméně 1 pracovní den předem.", cena=kc(PLATTER_MIN))),
+         body=CATERING_PAGE, crumb=t("Catering"), faq=FAQ_CATERING, nodes=[CATERING_SERVICE],
          image="/assets/foto/chlebicky-pohosteni-1200.webp"),
-    dict(path="/kavarna/", title="Kavárna Rousínov – káva, zákusky a snídaně | Cafe Moya",
-         desc="Rodinná kavárna na Sušilově náměstí v Rousínově. Káva, domácí zákusky, snídaně, víno a koktejly. "
-              "Zahrádka, Wi-Fi, pejsci vítáni, parkování před kavárnou.",
-         body=KAVARNA_PAGE, crumb="Kavárna", faq=FAQ_KAVARNA, image="/assets/foto/kavarna-interier-1200.webp"),
-    dict(path="/kontakt/", title="Kontakt a otevírací doba – Cafe Moya Rousínov",
-         desc="Cafe Moya, Sušilovo náměstí 61/39, Rousínov. Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h. "
-              "Parkování přímo před kavárnou, hodina zdarma. Telefon 605 226 781.",
-         body=KONTAKT_PAGE, crumb="Kontakt", page_type="ContactPage"),
-    dict(path="/ochrana-osobnich-udaju/", title="Ochrana osobních údajů | Cafe Moya",
-         desc="Jak Cafe Moya nakládá s osobními údaji, které nám pošlete přes formuláře na webu.",
-         body=PRIVACY_PAGE, crumb="Ochrana osobních údajů", sitemap=False),
+    dict(path="/kavarna/", title=t("Kavárna Rousínov – káva, zákusky a snídaně | Cafe Moya"),
+         desc=t("Rodinná kavárna na Sušilově náměstí v Rousínově. Káva, domácí zákusky, snídaně, víno a koktejly. "
+                "Zahrádka, Wi-Fi, pejsci vítáni, parkování před kavárnou."),
+         body=KAVARNA_PAGE, crumb=t("Kavárna"), faq=FAQ_KAVARNA, image="/assets/foto/kavarna-interier-1200.webp"),
+    dict(path="/kontakt/", title=t("Kontakt a otevírací doba – Cafe Moya Rousínov"),
+         desc=t("Cafe Moya, Sušilovo náměstí 61/39, Rousínov. Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h. "
+                "Parkování přímo před kavárnou, hodina zdarma. Telefon 605 226 781."),
+         body=KONTAKT_PAGE, crumb=t("Kontakt"), page_type="ContactPage"),
+    dict(path="/ochrana-osobnich-udaju/", title=t("Ochrana osobních údajů | Cafe Moya"),
+         desc=t("Jak Cafe Moya nakládá s osobními údaji, které nám pošlete přes formuláře na webu."),
+         body=PRIVACY_PAGE, crumb=t("Ochrana osobních údajů"), sitemap=False),
 ]
-NOT_FOUND = dict(path="/404.html", title="Stránka nenalezena | Cafe Moya",
-                 desc="Tuto stránku jsme nenašli.", body=NOTFOUND_PAGE, noindex=True)
+NOT_FOUND = dict(path="/404.html", title=t("Stránka nenalezena | Cafe Moya"),
+                 desc=t("Tuto stránku jsme nenašli."), body=NOTFOUND_PAGE, noindex=True)
+
+# Hlášky, které ukazuje site.js (polední blok, odeslání formuláře). V site.js zůstávají původní
+# znění; opravené se do zveřejněného souboru doplní při sestavení.
+JS_TEXTS = {x: t(x) for x in (
+    "Dnes v poledne", "Zítra vaříme", "Děkujeme, máme to. Brzy se vám ozveme.",
+    "Odeslání se nepovedlo. Zavolejte nám prosím na 605 226 781.",
+    "Otevřeli jsme vám e-mail s vyplněnými údaji. Stačí ho odeslat.", "Zpráva z webu")}
+
+
+def site_js():
+    js = (SRC / "site.js").read_text(encoding="utf-8")
+    for orig, new in JS_TEXTS.items():
+        if new != orig:
+            js = js.replace(f"'{orig}'", json.dumps(new, ensure_ascii=False))
+    return js
 
 # ---------------------------------------------------------------- sestavení dokumentů
 FONT_FACES = """/* Písma Comfortaa a Nunito Sans (SIL Open Font License), uložená přímo na webu */
@@ -1618,7 +1792,7 @@ def out_path(path):
 
 def build(preview=False):
     css = (SRC / "styles.css").read_text(encoding="utf-8")
-    js = (SRC / "site.js").read_text(encoding="utf-8")
+    js = site_js()
     ver = hashlib.md5((css + js).encode("utf-8")).hexdigest()[:8]
 
     shutil.rmtree(DIST, ignore_errors=True)
@@ -1643,6 +1817,11 @@ def build(preview=False):
         (ROOT / "preview.html").write_text(preview_document(css, js, router), encoding="utf-8")
 
     forms = "Web3Forms" if WEB3FORMS_KEY else "e-mail (bez klíče Web3Forms)"
+    if TEXTS_SOURCE:
+        print(f"Opravy textů: {len(CORRECTIONS)} ze souboru {TEXTS_SOURCE}")
+        lost = [k for k in CORRECTIONS if k not in REGISTRY]
+        if lost:                # původní text se mezitím v build.py změnil, oprava nemá kam
+            print(f"VAROVÁNÍ: {len(lost)} oprav nemá na webu svůj původní text, např. „{lost[0][:60]}“.")
     menu = ", ".join(f"{w['week']}. týden ze souboru {w['source']}" for w in WEEKS) or "žádná tabulka s menu"
     print(f"Hotovo: {len(PAGES) + 1} stránek ve složce dist, verze {ver}, formuláře: {forms}")
     print(f"Polední menu: {menu}")

@@ -20,7 +20,8 @@ vznikají až při sestavení.
 ## Co kde je
 
 - `build.py` – texty všech stránek, ceny mís, kontakty, titulky a popisy pro vyhledávače
-- `*.xlsx` – týdenní jídelní lístky, ze kterých se skládá polední menu (viz níže)
+- `*.xlsx` – týdenní jídelní lístky, ze kterých se skládá polední menu, a tabulka s opravami textů (viz níže)
+- `texty_export.py` – vytvoří tabulku se všemi texty webu k opravě
 - `src/styles.css` – vzhled webu
 - `src/site.js` – mobilní menu, zobrazení dnešního menu, odesílání formulářů
 - `src/assets/` – písma, ikony a obrázek pro sdílení na sociálních sítích
@@ -37,6 +38,21 @@ Web si z ní při sestavení přečte týden, dny, jídla, alergeny i ceny. Na n
 - Menu na další týden můžete nahrát dopředu. Web ho ukáže, až skončí to současné.
 - Opravenou tabulku nahrajte se stejným názvem, GitHub ji přepíše. Staré tabulky mazat nemusíte.
 - Když nové menu chybí, úvodní stránka i stránka s menu napíšou, že ho připravujeme.
+
+## Texty webu
+
+Všechny texty webu (stránky, časté dotazy, formuláře, popisy fotek, titulky a popisy pro Google
+a hlášky) jdou opravit v Excelu:
+
+1. Tabulku vytvoří `python3 texty_export.py` (potřebuje knihovnu openpyxl), vznikne `texty-webu.xlsx`.
+2. Opravují se jen buňky ve žlutém sloupci „Text na webu“. Podle sloupce „Původní text“ web pozná,
+   který text se změnil.
+3. Opravenou tabulku stačí nahrát na hlavní stránku repozitáře (Add file → Upload files).
+   Na názvu nezáleží. Při další úpravě ji nahrajte se stejným názvem, ať je v repozitáři jen jedna.
+
+Části ve {složených závorkách} doplňuje web sám (ceny, telefon, obce…). Oprava, ve které chybí,
+se nepoužije a v záznamu sestavení na Cloudflaru je varování. Původní znění zůstává v `build.py`,
+takže když tabulku smažete, web se vrátí k původním textům.
 
 ## Formuláře
 
