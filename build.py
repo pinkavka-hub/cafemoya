@@ -542,7 +542,8 @@ MAP = ('<figure class="map">'
 
 COLS = ('<div class="cols">'
         f'<div class="col"><h3>{tx("Káva")}</h3>'
-        f'<p>{th("Espresso, doppio, cappuccino a kávové speciality – rádi vám je připravíme i z alternativních druhů mléka.")}</p></div>'
+        f'<p>{th("Na mlýnku máme vyladěnou kávovou směs i výběrovou kávu a připravujeme také filtrovanou kávu. "
+                 "Espresso, doppio, cappuccino i další speciality vám rádi uděláme i z alternativních druhů mléka.")}</p></div>'
         f'<div class="col"><h3>{tx("Ledové kávy a nealko")}</h3>'
         f'<p>{th("Ledové kávy, domácí limonády, čaj a horká čokoláda")}</p></div>'
         f'<div class="col"><h3>{tx("Víno a koktejly")}</h3>'
@@ -804,6 +805,10 @@ FAQ_KAVARNA = [
     (t("Co si u vás můžu dát?"),
      t("Kávu a kávové speciality, ledové kávy, domácí limonády, čaj, horkou čokoládu, víno, koktejly a čepovanou "
        "Plzeň. K jídlu snídaně, panini, palačinky, zmrzlinové poháry a zákusky z naší cukrárny.")),
+    (t("Jakou kávu u vás připravujete?"),
+     t("Na mlýnku máme jak klasickou vyladěnou směsnou kávu pro milovníky plné chuti, tak výběrovou kávu. "
+       "Nechybí ani čerstvě připravená filtrovaná káva. Jakýkoli kávový nápoj vám navíc rádi připravíme "
+       "i s alternativním druhem mléka.")),
     (t("Máte venkovní zahrádku?"),
      t("Ano. Za hezkého počasí můžete sedět venku na zahrádce pod slunečníky.")),
     (t("Můžu k vám přijít se psem?"),
@@ -1219,7 +1224,8 @@ CATERING_PAGE = page_hero(
 
 KAVARNA_PAGE = page_hero(
     tx("Kavárna"), tx("Rodinná kavárna na Sušilově náměstí v Rousínově"),
-    th("Dobrá káva, zákusky z naší cukrárny, snídaně i sklenka vína. Otevřeno každý den, za hezkého počasí i na zahrádce."),
+    th("Výběrová i klasická směsná káva, filtrovaná káva, zákusky z naší cukrárny, snídaně i sklenka vína. "
+       "Otevřeno každý den, za hezkého počasí i na zahrádce."),
     f'<a class="btn btn-gold" href="#rezervace">{tx("Rezervovat stůl")}</a><a class="btn btn-line" href="/kontakt/">{tx("Otevírací doba")}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-onas">
@@ -1281,7 +1287,7 @@ KONTAKT_PAGE = page_hero(
 <div class="contact-info prose">
 <h2 id="h-adresa">{tx("Adresa a otevírací doba")}</h2>
 {ADDRESS}
-{hours([(tx("Osobní odběr obědů"), "11:00–14:00")])}
+{hours()}
 <h3>{tx("Telefon a e-mail")}</h3>
 <dl class="hours">
 <div><dt>{tx("Kavárna, dorty, catering")}</dt><dd><a href="tel:{TEL}">{TEL_H}</a></dd></div>
