@@ -432,9 +432,14 @@ ORDER_INFO = t("Objednání můžete provést online přes [objednávkový syst�
                "předem, ale nejpozději do 9\u00a0hod. daného dne. Pro oblast Vyškova do 10:30\u00a0hod. "
                "V případě pozdějšího objednání volejte na tel.\u00a0702 360 519.", objednavky=ORDER)
 
+# Balení obědů – bod 3 na stránce Rozvoz a časté dotazy
+PACKAGING = t("Obědy balíme do našich menu boxů za 15\u00a0Kč/ks, nebo do vašich vlastních jídlonosičů.")
+
 FAQ_ROZVOZ = [
     (t("Kolik stojí rozvoz?"),
-     t("Rozvoz poledního menu je zdarma. Platíte jen za jídlo a polévka je v ceně menu.")),
+     t("Rozvoz poledního menu je zdarma. Platíte jídlo (polévka je v ceně menu) a menu box za 15\u00a0Kč/ks, "
+       "pokud nemáte vlastní jídlonosič.")),
+    (t("Do čeho obědy balíte?"), PACKAGING),
     (t("Do kdy musím oběd objednat?"), ORDER_DEADLINE),
     (t("Kdy oběd přivezete?"),
      t("Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme v 10:00, na trasu Rousínov – Vyškov v 11:00. "
@@ -1105,7 +1110,7 @@ ROZVOZ_PAGE = page_hero(
 <ol class="steps">
 <li><span class="step-num" aria-hidden="true">1</span><h3>{tx("Vyberte si z menu")}</h3><p class="muted">{th("Polévka a pět jídel. Menu zveřejňujeme vždy na celý týden dopředu.")}</p></li>
 <li><span class="step-num" aria-hidden="true">2</span><h3>{tx("Objednejte online")}</h3><p class="muted">{md_html(ORDER_INFO)}</p></li>
-<li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Přivezeme zdarma")}</h3><p class="muted">{th("Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.")}</p></li>
+<li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Přivezeme zdarma")}</h3><p class="muted">{th("Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.")} {md_html(PACKAGING)}</p></li>
 </ol>
 </div>
 </section>
@@ -1409,7 +1414,8 @@ ROZVOZ_SERVICE = service_node(
           obce=villages_text()),
     areaServed=cities(),
     offers={"@type": "Offer", "price": "0", "priceCurrency": "CZK",
-            "description": t_seo("Rozvoz je zdarma, platí se jen jídlo.")},
+            "description": t_seo("Rozvoz je zdarma. Platí se jídlo a menu box za 15 Kč/ks, pokud zákazník "
+                                 "nemá vlastní jídlonosič.")},
     availableChannel={"@type": "ServiceChannel", "serviceUrl": ORDER,
                       "servicePhone": {"@type": "ContactPoint", "telephone": TEL2}})
 
@@ -1779,7 +1785,8 @@ def llms_txt():
         f"- Polední menu: pondělí až pátek 11:00–14:00, polévka a pět hlavních jídel, polévka je v ceně; "
         f"v aktuálním menu {plain(lunch_price_text())}",
         f"- Rozvoz obědů: zdarma po Rousínově, do Vyškova a do obcí {villages_text()}; objednávky online předem, "
-        f"nejpozději do 9:00 daného dne, pro oblast Vyškova do 10:30, později telefonicky na +420 {TEL2_H}",
+        f"nejpozději do 9:00 daného dne, pro oblast Vyškova do 10:30, později telefonicky na +420 {TEL2_H}; "
+        f"obědy balíme do menu boxů za 15 Kč/ks nebo do vlastních jídlonosičů",
         f"- Online objednávka obědů: {ORDER}",
         f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 1 pracovní den předem",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
