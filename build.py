@@ -951,7 +951,7 @@ def footer():
     links = "".join(f'<li><a href="{p}">{t}</a></li>' for p, t in services)
     return ('<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
             f'<div class="footer-brand">{FOOTER_LOGO}<p>'
-            f'{th("Rodinná kavárna a cukrárna na Sušilově náměstí v Rousínově. Catering na oslavy a obědy s rozvozem zdarma.")}'
+            f'{th("Rodinná kavárna s vlastní cukrářskou výrobou na Sušilově náměstí v Rousínově. Catering na oslavy a obědy s rozvozem zdarma.")}'
             '</p></div>'
             f'<nav aria-label="Služby"><h2>{tx("Služby")}</h2><ul>{links}</ul></nav>'
             f'<div><h2>{tx("Kontakt")}</h2><p>Sušilovo náměstí 61/39<br>683 01 Rousínov<br>'
