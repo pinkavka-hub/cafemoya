@@ -1099,6 +1099,16 @@ MENU_PAGE = page_hero(
 </section>
 {faq_section("h-faq-menu", FAQ_MENU)}'''
 
+# Sekce „Jak to máme s dopravou a obaly?“ na stránce Rozvoz (nadpis a text každého bloku)
+DELIVERY_FREE = (tx("Doprava zdarma díky rozvozu po trasách"),
+                 th("Nejezdíme s každým obědem zvlášť jako běžní kurýři, ale rozvážíme hromadně po předem "
+                    "naplánovaných trasách. Díky tomu máte dopravu úplně ZDARMA."))
+PACKAGING_WHY = (tx("Vlastní jídlonosič zdarma, nebo menu box za 15\u00a0Kč"),
+                 th("Kvalitní zatavovací krabičky něco stojí a nechceme jejich cenu rozpouštět do ceny samotného "
+                    "jídla pro hosty v kavárně ani pro ty, kteří používají vlastní nádoby. Oběd vám proto zdarma "
+                    "nachystáme do vašich čistých jídlonosičů (při předání je jen kus za kus vyměníte s kurýrem), "
+                    "nebo ho bezpečně zatavíme do našich menu boxů za 15\u00a0Kč/ks."))
+
 ROZVOZ_PAGE = page_hero(
     tx("Rozvoz obědů"), tx("Rozvoz obědů zdarma v Rousínově, Vyškově a okolí"),
     th("Polední menu vám přivezeme domů i do kanceláře. Rozvoz je zdarma a polévka je v ceně menu."),
@@ -1110,8 +1120,17 @@ ROZVOZ_PAGE = page_hero(
 <ol class="steps">
 <li><span class="step-num" aria-hidden="true">1</span><h3>{tx("Vyberte si z menu")}</h3><p class="muted">{th("Polévka a pět jídel. Menu zveřejňujeme vždy na celý týden dopředu.")}</p></li>
 <li><span class="step-num" aria-hidden="true">2</span><h3>{tx("Objednejte online")}</h3><p class="muted">{md_html(ORDER_INFO)}</p></li>
-<li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Přivezeme zdarma")}</h3><p class="muted">{th("Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.")} {md_html(PACKAGING)}</p></li>
+<li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Jídlo přichystáme a přivezeme")}</h3><p class="muted">{th("Jídlo vám přichystáme do menu boxů anebo vlastních jídlonosičů a hromadným rozvozem rozvážíme. Před příjezdem budete informováni kurýrem formou SMS.")}</p></li>
 </ol>
+</div>
+</section>
+<section class="sec sec--paper sec--tight" aria-labelledby="h-doprava">
+<div class="wrap">
+<h2 id="h-doprava">{tx("Jak to máme s dopravou a obaly?")}</h2>
+<div class="routes">
+<div class="route"><h3>{DELIVERY_FREE[0]}</h3><p class="muted">{DELIVERY_FREE[1]}</p></div>
+<div class="route"><h3>{PACKAGING_WHY[0]}</h3><p class="muted">{PACKAGING_WHY[1]}</p></div>
+</div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-kdy">
@@ -1786,7 +1805,8 @@ def llms_txt():
         f"v aktuálním menu {plain(lunch_price_text())}",
         f"- Rozvoz obědů: zdarma po Rousínově, do Vyškova a do obcí {villages_text()}; objednávky online předem, "
         f"nejpozději do 9:00 daného dne, pro oblast Vyškova do 10:30, později telefonicky na +420 {TEL2_H}; "
-        f"obědy balíme do menu boxů za 15 Kč/ks nebo do vlastních jídlonosičů",
+        f"obědy balíme do menu boxů za 15 Kč/ks, nebo zdarma do vlastních čistých jídlonosičů "
+        f"(při předání se vymění kus za kus s kurýrem)",
         f"- Online objednávka obědů: {ORDER}",
         f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 1 pracovní den předem",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
