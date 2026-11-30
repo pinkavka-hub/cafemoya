@@ -164,6 +164,10 @@ p, ul, ol, dl, figure { margin: 0; }
 .page-hero h1 { max-width: 22ch; }
 .page-hero .lead { margin-top: 20px; max-width: 46ch; color: var(--night-2); }
 .page-hero .btns { margin-top: 32px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.facts > div { padding: 10px 16px 11px; border: 1px solid var(--night-line); border-radius: 12px; background: var(--night-ph); }
+.facts dt { font-size: 13px; font-weight: 800; letter-spacing: .06em; line-height: 1.4; text-transform: uppercase; color: var(--gold); }
+.facts dd { margin: 0; font-weight: 700; line-height: 1.4; color: var(--night-ink); }
 .crumbs ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 24px; font-size: 15px; color: var(--night-2); }
 .crumbs li + li::before { content: "/"; margin-right: 10px; }
 .crumbs a { color: var(--night-2); }
@@ -341,6 +345,9 @@ p, ul, ol, dl, figure { margin: 0; }
   .menu-list li { gap: 16px; }
   .faq details { padding: 0 18px; }
   .route, .platter { padding: 22px; }
+  .facts { flex-direction: column; gap: 8px; }
+  .facts > div { display: flex; align-items: baseline; gap: 12px; }
+  .facts dt { flex: none; width: 78px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
