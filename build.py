@@ -1118,9 +1118,9 @@ ROZVOZ_PAGE = page_hero(
 </section>'''
 
 DORTY_PAGE = page_hero(
-    tx("Dorty a zákusky"), tx("Dorty na objednávku a zákusky z naší cukrárny"),
-    th("Zákusky a dezerty vyrábíme sami v naší cukrárně v Rousínově. Na objednávku upečeme dort na narozeniny, "
-       "výročí i firemní oslavu."),
+    tx("Dorty a zákusky"), tx("Dorty na objednávku a zákusky z naší cukrářské výroby"),
+    th("Zákusky a dezerty vyrábíme sami v naší cukrářské výrobě přímo v Rousínově. Na objednávku upečeme dort "
+       "na narozeniny, výročí i firemní oslavu."),
     f'<a class="btn btn-gold" href="#poptavka-dortu">{tx("Poptat dort")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-dort">
