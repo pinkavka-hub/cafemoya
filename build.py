@@ -425,12 +425,17 @@ ALLERGENS = [t(a) for a in (
     "Skořápkové plody", "Celer", "Hořčice", "Sezamová semena", "Oxid siřičitý a siřičitany",
     "Vlčí bob (lupina)", "Měkkýši")]
 
+# Jak a do kdy objednat oběd s rozvozem – stejné znění na stránce Rozvoz, Polední menu i v častých dotazech
+ORDER_DEADLINE = t("Objednávat můžete předem, ale nejpozději do 9\u00a0hod. daného dne. Pro oblast Vyškova "
+                   "do 10:30\u00a0hod. V případě pozdějšího objednání volejte na tel.\u00a0702 360 519.")
+ORDER_INFO = t("Objednání můžete provést online přes [objednávkový systém]({objednavky}). Objednávat můžete "
+               "předem, ale nejpozději do 9\u00a0hod. daného dne. Pro oblast Vyškova do 10:30\u00a0hod. "
+               "V případě pozdějšího objednání volejte na tel.\u00a0702 360 519.", objednavky=ORDER)
+
 FAQ_ROZVOZ = [
     (t("Kolik stojí rozvoz?"),
      t("Rozvoz poledního menu je zdarma. Platíte jen za jídlo a polévka je v ceně menu.")),
-    (t("Do kdy musím oběd objednat?"),
-     t("Online objednávky na daný den přijímáme do 9:00, pro Vyškov do 10:30. "
-       "Později nám prosím zavolejte na 702 360 519.")),
+    (t("Do kdy musím oběd objednat?"), ORDER_DEADLINE),
     (t("Kdy oběd přivezete?"),
      t("Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme v 10:00, na trasu Rousínov – Vyškov v 11:00. "
        "Do Vyškova obvykle dorazíme mezi 12:00 a 12:30. Před příjezdem vám kurýr pošle SMS.")),
@@ -766,9 +771,7 @@ FAQ_MENU = [
     (t("Kdy polední menu vydáváte?"),
      t("Ve všední dny od 11:00 do 14:00 v kavárně na Sušilově náměstí v Rousínově. "
        "O víkendu polední menu nevaříme.")),
-    (t("Jak si oběd objednám s rozvozem?"),
-     t("Online přes [objednávkový systém]({objednavky}), na daný den do 9:00, pro Vyškov do 10:30. "
-       "Rozvoz je zdarma. Později nám prosím zavolejte na 702 360 519.", objednavky=ORDER)),
+    (t("Jak si oběd objednám s rozvozem?"), t("Rozvoz je zdarma.") + " " + ORDER_INFO),
     (t("Máte bezlepková jídla?"),
      "Ano. " + GLUTEN_TEXT + " " + t("Zeptejte se nás při objednávce.")),
     (t("Kde najdu alergeny?"),
@@ -1079,7 +1082,7 @@ MENU_PAGE = page_hero(
 <div><h3>{tx("K menu")}</h3><ul class="price-list">{k_menu()}</ul></div>
 <div><h3>{tx("Platba")}</h3><p class="muted">{md_html(PAYMENT_TEXT)}</p></div>
 <div><h3>{tx("Bez lepku")}</h3><p class="muted">{md_html(GLUTEN_TEXT)}</p></div>
-<div><h3>{tx("Objednávky na rozvoz")}</h3><p class="muted">{th("Online na daný den do 9:00, pro Vyškov do 10:30. Později volejte na 702 360 519.")}</p></div>
+<div><h3>{tx("Objednávky na rozvoz")}</h3><p class="muted">{md_html(ORDER_INFO)}</p></div>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" id="alergeny" aria-labelledby="h-alergeny">
@@ -1101,7 +1104,7 @@ ROZVOZ_PAGE = page_hero(
 <h2 id="h-jak">{tx("Jak to funguje")}</h2>
 <ol class="steps">
 <li><span class="step-num" aria-hidden="true">1</span><h3>{tx("Vyberte si z menu")}</h3><p class="muted">{th("Polévka a pět jídel. Menu zveřejňujeme vždy na celý týden dopředu.")}</p></li>
-<li><span class="step-num" aria-hidden="true">2</span><h3>{tx("Objednejte online")}</h3><p class="muted">{th("Na daný den do 9:00, pro Vyškov do 10:30. Později nám zavolejte na 702 360 519.")}</p></li>
+<li><span class="step-num" aria-hidden="true">2</span><h3>{tx("Objednejte online")}</h3><p class="muted">{md_html(ORDER_INFO)}</p></li>
 <li><span class="step-num" aria-hidden="true">3</span><h3>{tx("Přivezeme zdarma")}</h3><p class="muted">{th("Rozvážíme hromadně po trasách. Před příjezdem vám kurýr pošle SMS.")}</p></li>
 </ol>
 </div>
@@ -1402,7 +1405,8 @@ def service_node(path, name, service_type, description, **extra):
 ROZVOZ_SERVICE = service_node(
     "/rozvoz-obedu/", t_seo("Rozvoz obědů zdarma"), "Rozvoz poledního menu",
     t_seo("Rozvoz poledního menu zdarma po Rousínově, do Vyškova a do obcí {obce}. "
-          "Objednávky na daný den online do 9:00, pro Vyškov do 10:30.", obce=villages_text()),
+          "Objednávky online předem, nejpozději do 9:00 daného dne, pro oblast Vyškova do 10:30.",
+          obce=villages_text()),
     areaServed=cities(),
     offers={"@type": "Offer", "price": "0", "priceCurrency": "CZK",
             "description": t_seo("Rozvoz je zdarma, platí se jen jídlo.")},
@@ -1774,8 +1778,8 @@ def llms_txt():
         "- Otevírací doba kavárny: pondělí až pátek 8:00–19:00, sobota a neděle 9:00–19:00",
         f"- Polední menu: pondělí až pátek 11:00–14:00, polévka a pět hlavních jídel, polévka je v ceně; "
         f"v aktuálním menu {plain(lunch_price_text())}",
-        f"- Rozvoz obědů: zdarma po Rousínově, do Vyškova a do obcí {villages_text()}; objednávky na daný den "
-        f"online do 9:00, pro Vyškov do 10:30, později telefonicky na +420 {TEL2_H}",
+        f"- Rozvoz obědů: zdarma po Rousínově, do Vyškova a do obcí {villages_text()}; objednávky online předem, "
+        f"nejpozději do 9:00 daného dne, pro oblast Vyškova do 10:30, později telefonicky na +420 {TEL2_H}",
         f"- Online objednávka obědů: {ORDER}",
         f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 1 pracovní den předem",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
