@@ -48,8 +48,9 @@ TODAY = datetime.date.today()
 UPDATED = TODAY.isoformat()
 NB = "\u00a0"
 
-VILLAGES = ["Holubice", "Pozořice", "Viničné Šumice", "Vítovice", "Královopolské Vážany",
-            "Olšany", "Habrovany", "Nemojany", "Luleč", "Drnovice", "Vyškov"]
+VILLAGES = ["Viničné Šumice", "Kovalovice", "Pozořice", "Holubice", "Velešovice", "Slavíkovice", "Rousínovec",
+            "Vítovice", "Královopolské Vážany", "Kroužek", "Čechyně", "Komořany", "Habrovany", "Olšany", "Tučapy",
+            "Nemojany", "Luleč", "Drnovice", "Vyškov"]
 
 # ---------------------------------------------------------------- polední menu z tabulky xlsx
 # Týdenní jídelní lístek stačí nahrát na GitHub (nejlépe do hlavní složky, ale najde se kdekoli).
