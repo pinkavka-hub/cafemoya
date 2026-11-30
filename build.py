@@ -952,8 +952,7 @@ def footer():
             f'<h2>{tx("Sledujte nás")}</h2><ul><li><a href="{FACEBOOK}">Facebook</a></li>'
             f'<li><a href="{INSTAGRAM}">Instagram</a></li></ul></div>'
             f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya</p>'
-            f'<ul><li><a href="/kontakt/#prace">{tx("Práce u nás")}</a></li>'
-            f'<li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li></ul>'
+            f'<ul><li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li></ul>'
             '</div></div></footer>')
 
 
@@ -1279,17 +1278,10 @@ KONTAKT_PAGE = page_hero(
 <div><dt>{tx("E-mail")}</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
 </dl>
 <h3>{tx("Parkování a přístup")}</h3>
-<p>{md_html(PARKING_TEXT)} {th("Do kavárny vede bezbariérový přístup a pejsci jsou u nás vítáni.")}</p>
+<p>{th("Parkovat můžete přímo před kavárnou na Sušilově náměstí s hodinou parkování ZDARMA.")}<br>{th("Do kavárny vede bezbariérový přístup a pejsci jsou u nás vítáni.")}</p>
 <div class="btns"><a class="btn btn-ink" href="{MAPY}">{tx("Navigovat přes Mapy.com")}</a><a class="btn btn-line" href="{GMAPS}">{tx("Google Maps")}</a></div>
 </div>
 {MAP}
-</div>
-</section>
-<section class="sec sec--paper sec--tight" id="prace" aria-labelledby="h-prace">
-<div class="wrap prose">
-<h2 id="h-prace">{tx("Práce u nás")}</h2>
-<p>{th("Hledáme číšníka nebo servírku do kavárny, na hlavní pracovní poměr i na dohodu. Vyučení v oboru je výhodou, ale není podmínkou.")}</p>
-<p>{th("Ozvěte se na 605 226 781 nebo na info@cafemoya.cz.")}</p>
 </div>
 </section>'''
 
