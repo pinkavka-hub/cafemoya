@@ -1041,7 +1041,7 @@ HOME = f'''<section class="hero sec--night">
 <div class="wrap">
 <div class="sec-head">
 <h2 id="home-kavarna">{tx("Kavárna otevřená každý den")}</h2>
-<p class="muted">{th("Ve všední dny od 8 do 19 h, o víkendu od 9. Za hezkého počasí můžete sedět venku na zahrádce.")}</p>
+<p class="muted">{th("Místo, kde se v Rousínově budete cítit jako doma. Ráno vám připravíme poctivou snídani, přes den výběrovou, směsnou i filtrovanou kávu se zákuskem z naší vlastní cukrářské výroby, pečeným nejen s láskou, ale i z poctivých a kvalitních surovin. Večer pak rádi nalijeme sklenku dobrého vína. Jsme tu pro vás každý den.")}</p>
 </div>
 {COLS}
 <div class="btns sec-foot"><a class="btn btn-gold-line" href="/kavarna/">{tx("O kavárně")}</a></div>
