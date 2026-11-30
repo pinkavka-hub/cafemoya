@@ -956,12 +956,18 @@ def footer():
             '</div></div></footer>')
 
 
-def page_hero(crumb, title, lead, buttons=""):
+def page_hero(crumb, title, lead, buttons="", facts=""):
     btns = f'<div class="btns">{buttons}</div>' if buttons else ""
     return ('<section class="page-hero"><div class="wrap">'
             f'<nav class="crumbs" aria-label="Drobečková navigace"><ol><li><a href="/">{tx("Úvod")}</a></li>'
             f'<li><span aria-current="page">{crumb}</span></li></ol></nav>'
-            f'<h1>{title}</h1><p class="lead">{lead}</p>{btns}</div></section>')
+            f'<h1>{title}</h1><p class="lead">{lead}</p>{facts}{btns}</div></section>')
+
+
+def hero_facts(items):
+    """Drobné štítky pod úvodním textem stránky: (popisek, údaj)."""
+    cells = "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in items)
+    return f'<dl class="facts">{cells}</dl>'
 
 # ---------------------------------------------------------------- stránky
 HOME = f'''<section class="hero sec--night">
@@ -1050,9 +1056,11 @@ HOME = f'''<section class="hero sec--night">
 
 MENU_PAGE = page_hero(
     tx("Polední menu"), tx("Obědové menu v Rousínově"),
-    th("Každý všední den vaříme polévku a pět jídel. Výdej Po–Pá 11–14 h, polévka je v ceně menu. "
-       "Oběd vám přivezeme zdarma, nebo si ho vyzvedněte u nás."),
-    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>'
+    th("Od pondělí do pátku pro vás vaříme pět čerstvých hlavních jídel a poctivou polévku. Pochutnejte si "
+       "v klidu u nás na Sušilově náměstí, vezměte si oběd s sebou, nebo si ho nechte dovézt až ke dveřím."),
+    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>',
+    hero_facts([(tx("Výdej"), tx("Po–Pá 11:00–14:00")), (tx("Výhoda"), tx("Polévka vždy v ceně menu")),
+                (tx("Doprava"), tx("Rozvoz obědů zdarma"))]),
 ) + f'''
 {weeks_html()}
 <section class="sec sec--paper sec--tight" aria-label="Nápoje, stravenky a objednávky">

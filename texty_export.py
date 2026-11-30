@@ -180,6 +180,8 @@ def kind_of(block):
         return "Možnost výběru ve formuláři"
     if k == "figcaption":
         return "Popisek pod fotkou"
+    if ".facts" in ctx:
+        return "Štítek pod úvodním textem – " + ("popisek" if k == "dt" else "údaj")
     if k == "dt":
         if block.get("contact"):
             return "Popisek u telefonu a e-mailu"
@@ -222,7 +224,9 @@ def page_blocks(b, file):
                 if y["kind"] == "a" and y.get("attrs", {}).get("href", "").startswith(("tel:", "mailto:")):
                     x["contact"] = True
     # odkaz uprostřed odstavce nebo odpovědi není samostatný text (je součástí odstavce)
-    return [x for x in items if not (x["kind"] == "a" and {"p", "summary"} & set(x.get("anc", [])))]
+    # a časy či telefony v přehledu otevírací doby jsou údaje, ne texty z tabulky
+    return [x for x in items if not (x["kind"] == "a" and {"p", "summary"} & set(x.get("anc", [])))
+            and not (x["kind"] == "dd" and ".hours" in x.get("ctx", ""))]
 
 
 def collect(b):
