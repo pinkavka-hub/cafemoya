@@ -85,19 +85,82 @@
     window.moyaUpdateLunch = update;
   }
 
-  /* Stránka s menu: označit dnešní den */
-  var day = d.querySelector('[data-menu-date="' + pragueNow().date + '"]');
+  /* Stránka s menu: skrýt týdny, které už skončily (když je zveřejněný další), a označit dnešní den.
+     Když skončily všechny, zůstane poslední týden s poznámkou, že nové menu připravujeme. */
+  var todayIso = pragueNow().date;
+  var weekSecs = [].slice.call(d.querySelectorAll('[data-week-end]'));
+  var over = weekSecs.filter(function (s) { return s.getAttribute('data-week-end') < todayIso; });
+  var allOver = weekSecs.length > 0 && over.length === weekSecs.length;
+  over.forEach(function (s, i) { s.hidden = !(allOver && i === over.length - 1); });
+  var oldNote = d.querySelector('[data-menu-old]');
+  if (oldNote) oldNote.hidden = !allOver;
+
+  var day = d.querySelector('[data-menu-date="' + todayIso + '"]');
   if (day) {
     var badge = day.querySelector('.today-badge');
     if (badge) badge.hidden = false;
   }
 
-  /* Formuláře: poptávka dortu, objednávka mísy, rezervace stolu */
+  /* Objednávka mís: počty kusů tlačítky −/+, souhrn a cena celkem */
+  [].slice.call(d.querySelectorAll('[data-platter-picker]')).forEach(function (picker) {
+    var inputs = [].slice.call(picker.querySelectorAll('input[data-price]'));
+    var sum = picker.querySelector('[data-picker-sum]');
+    var empty = sum.textContent;
+    function count(input) {
+      var n = parseInt(input.value, 10);
+      return isNaN(n) || n < 0 ? 0 : Math.min(n, 50);
+    }
+    function update() {
+      var items = [], total = 0;
+      inputs.forEach(function (input) {
+        var n = count(input);
+        input.parentNode.parentNode.classList.toggle('is-on', n > 0);
+        input.parentNode.querySelector('[data-step="-1"]').disabled = n === 0;
+        if (n > 0) {
+          items.push(n + '× ' + input.getAttribute('data-name'));
+          total += n * Number(input.getAttribute('data-price'));
+        }
+      });
+      [].slice.call(picker.querySelectorAll('.picker-type')).forEach(function (card) {
+        card.classList.toggle('is-on', !!card.querySelector('.picker-row.is-on'));
+      });
+      var text = items.length ? items.join(', ') + '. ' + picker.getAttribute('data-total') + ' ' + kc(total) : '';
+      picker.setAttribute('data-summary', text);
+      sum.textContent = text || empty;
+      sum.classList.remove('is-error');
+    }
+    [].slice.call(picker.querySelectorAll('[data-step]')).forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        var input = btn.parentNode.querySelector('input');
+        input.value = Math.max(0, Math.min(50, count(input) + Number(btn.getAttribute('data-step'))));
+        update();
+      });
+    });
+    inputs.forEach(function (input) { input.addEventListener('input', update); });
+    picker.form.addEventListener('reset', function () { setTimeout(update, 0); });
+    update();
+  });
+
+  function kc(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč';
+  }
+
+  /* Formuláře: poptávka dortu, objednávka mís, rezervace stolu */
   [].slice.call(d.querySelectorAll('form[data-form]')).forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
       var msg = form.querySelector('.form-msg');
+      var picker = form.querySelector('[data-platter-picker]');
+      var order = picker ? picker.getAttribute('data-summary') : '';
+      if (picker && !order) {           /* objednávka bez jediné mísy */
+        var sum = picker.querySelector('[data-picker-sum]');
+        sum.textContent = picker.getAttribute('data-required');
+        sum.classList.add('is-error');
+        picker.querySelector('[data-step="1"]').focus();
+        return;
+      }
 
       if (window.MOYA_PREVIEW) {
         show(msg, 'Ukázka: na hotovém webu se formulář odešle na info@cafemoya.cz.');
@@ -106,7 +169,18 @@
 
       var endpoint = form.getAttribute('data-endpoint');
       if (endpoint) {
-        fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        var data = new FormData(form);
+        if (picker) {                   /* místo devíti políček jeden řádek s mísami, na jejich místě */
+          var names = [].slice.call(picker.querySelectorAll('input[data-price]')).map(function (i) { return i.name; });
+          var all = data, placed = false;
+          data = new FormData();
+          all.forEach(function (value, key) {
+            if (names.indexOf(key) < 0) return data.append(key, value);
+            if (!placed) data.append(picker.getAttribute('data-label'), order);
+            placed = true;
+          });
+        }
+        fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
           .then(function (r) {
             if (!r.ok) throw new Error('send');
             show(msg, 'Děkujeme, máme to. Brzy se vám ozveme.');
@@ -121,6 +195,10 @@
       /* Bez odesílací služby: otevřít e-mail s vyplněnými údaji */
       var lines = [];
       [].slice.call(form.elements).forEach(function (el) {
+        if (picker && picker.contains(el)) {
+          if (el === picker) lines.push(picker.getAttribute('data-label') + ': ' + order);
+          return;
+        }
         if (!el.name || !el.value) return;
         var label = form.querySelector('label[for="' + el.id + '"]');
         lines.push((label ? label.textContent.replace('*', '').trim() : el.name) + ': ' + el.value);
