@@ -1184,7 +1184,7 @@ DORTY_PAGE = page_hero(
 <div class="wrap split split--rev">
 <div class="prose">
 <h2 id="h-zakusky">{tx("Zákusky z vitríny")}</h2>
-<p>{th("Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů.")}</p>
+<p>{th("Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů. Ty bezlepkové jsou označené zelenou cedulkou.")}</p>
 <p>{th("Na oslavu vám zákusky rádi připravíme i na objednávku.")}</p>
 </div>
 {wide("zakusky-vitrina", ta("Domácí cheesecaky zdobené malinami, borůvkami, čokoládou a preclíky"))}
