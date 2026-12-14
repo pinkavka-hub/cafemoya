@@ -186,6 +186,11 @@ p, ul, ol, dl, figure { margin: 0; }
 .split--rev { flex-wrap: wrap-reverse; }
 .split > .photo { flex: 1 1 380px; max-width: 480px; height: auto; margin-inline: auto; }
 .split > .photo-wide { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+/* Dvě fotky pod sebou vedle delšího textu; když se blok složí pod sebe, na tabletu jsou vedle sebe */
+.split--photos { container-type: inline-size; }
+.photo-stack { display: grid; gap: 24px; }
+.photo-stack > .photo-wide { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+@container (min-width: 520px) and (max-width: 911px) { .photo-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
 
 /* Polední menu */
 .lunch { display: flex; flex-wrap: wrap; gap: 48px 80px; }
