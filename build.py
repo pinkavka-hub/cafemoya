@@ -534,12 +534,16 @@ def photo(name, alt):
             f'alt="{alt}" loading="lazy" decoding="async">')
 
 
-def wide(name, alt):
+def wide(name, alt, sizes="(max-width: 960px) calc(100vw - 40px), 564px"):
     """Fotka na šířku 4:3 přes celý sloupec dvousloupcového bloku (600, 900 a 1200 px)."""
     files = ", ".join(f"/assets/foto/{name}-{w}.webp {w}w" for w in (600, 900, 1200))
     return (f'<img class="photo-wide" src="/assets/foto/{name}-1200.webp" srcset="{files}" '
-            'sizes="(max-width: 960px) calc(100vw - 40px), 564px" width="1200" height="900" '
+            f'sizes="{sizes}" width="1200" height="900" '
             f'alt="{alt}" loading="lazy" decoding="async">')
+
+
+# Dvě fotky pod sebou (na tabletu vedle sebe), třeba u Cateringu na míru
+PHOTO_STACK_SIZES = "(max-width: 560px) calc(100vw - 40px), (max-width: 991px) calc(50vw - 46px), 564px"
 
 
 ADDRESS ='<address class="addr">Cafe Moya<br>Sušilovo náměstí 61/39<br>683 01 Rousínov</address>'
@@ -801,7 +805,7 @@ FAQ_HOME = [
        "přes stránku [Dorty a zákusky](/dorty-na-objednavku/) nebo zavolejte na 605 226 781.")),
     (t("Připravujete obložené mísy?"),
      t("Ano. Kilogramová mísa stojí od {cena}, vybrat si můžete salámovou, sýrovou nebo mix mísu "
-       "a kilogram obvykle stačí pro 5–6 osob. Mísy objednávejte nejméně jeden pracovní den předem. "
+       "a kilogram obvykle stačí pro 5–6 osob. Mísy objednávejte nejméně dva pracovní dny předem. "
        "Celý ceník je na stránce [Catering](/catering/).", cena=kc(PLATTER_MIN))),
     (t("Můžu platit kartou nebo stravenkami?"),
      "Ano. " + PAYMENT_TEXT),
@@ -840,15 +844,17 @@ FAQ_CATERING = [
     (t("Pro kolik lidí stačí jedna mísa?"), t("Kilogram mísy obvykle stačí pro 5–6 osob.")),
     (t("Kolik stojí kanapky a pro kolik lidí stačí?"), canape_sentence()),
     (t("Jak dlouho předem musím objednávat?"),
-     t("Mísy nejméně jeden pracovní den předem a kanapky nejméně dva pracovní dny předem, a to i na víkend. "
+     t("Mísy i kanapky nejméně dva pracovní dny předem, a to i na víkend. "
        "Všechno připravujeme z čerstvých surovin.")),
     (t("Jak objednávka probíhá?"),
      t("Vyberte mísy nebo kanapky a termín ve formuláři níže, nebo zavolejte na 605 226 781. Po objednání vám "
        "zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.")),
-    (t("Připravíte catering na míru i s teplým jídlem?"),
-     t("Ano. Podle vašich přání připravíme studené pohoštění, zákusky i hotové pokrmy přímo na místě konání akce. "
-       "Na přání vám zapůjčíme gastronádoby, ve kterých jídlo zůstane teplé. Poptávku pošlete přes formulář "
-       "níže, nebo zavolejte na 605 226 781.")),
+    (t("Připravíte catering na míru i s teplým jídlem nebo jen menší pohoštění na poradu?"),
+     t("Ano. Sestavíme občerstvení na menší firemní poradu i velkou rodinnou oslavu. Kromě studeného cateringu "
+       "(chlebíčky, kanapky, obložené mísy) a zákusků připravujeme také teplý catering – například smažené "
+       "řízečky, mini smažené sýry, pečená žebra nebo grilované maso s přílohami a lehkými saláty. Na přání vám "
+       "zapůjčíme vyhřívané gastronádoby, aby jídlo zůstalo teplé. Poptávku pošlete přes formulář níže, nebo "
+       "zavolejte na 605 226 781.")),
 ]
 
 FAQ_KAVARNA = [
@@ -971,7 +977,8 @@ CATERING_FORM = form(t("Poptávka cateringu na míru z webu"), [
     row(field("c-hoste", tx("Počet hostů"), "number", attrs=' min="1" inputmode="numeric"'),
         field("c-misto", tx("Místo konání"), attrs=f' placeholder="{ta("Obec nebo adresa")}"')),
     field("c-akce", tx("Druh akce"), "select",
-          options=[tx(o) for o in ("Rodinná oslava", "Firemní akce", "Svatba", "Jiná akce")]),
+          options=[tx(o) for o in ("Rodinná oslava", "Firemní akce", "Firemní porada / školení", "Svatba",
+                                   "Jiná akce")]),
     field("c-predstava", tx("Vaše představa"), "textarea",
           attrs=f' placeholder="{ta("Studené pohoštění, teplá jídla, zapůjčení gastronádob, alergie…")}"'),
 ], tx("Odeslat poptávku"))
@@ -1071,7 +1078,7 @@ HOME = f'''<section class="hero sec--night">
 <h2 id="home-vikend">{tx("O víkendu vás čekáme u kávy a dortu")}</h2>
 <p class="muted">{th("V sobotu a v neděli máme otevřeno od 9 do 19 h. Polední menu vaříme zase od pondělí.")}</p>
 <div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">{tx("Dort na objednávku")}</a><a class="btn btn-line" href="/catering/">{tx("Nabídka mís")}</a></div>
-<p class="small muted">{th("Obložené mísy na oslavu objednávejte nejméně jeden pracovní den předem, i na víkend.")}</p>
+<p class="small muted">{th("Obložené mísy na oslavu objednávejte nejméně dva pracovní dny předem, i na víkend.")}</p>
 </div>
 <div class="lunch-menu" data-menu-slot>
 <img class="weekend-photo" data-weekend-photo src="/assets/foto/dorty-960.webp" srcset="/assets/foto/dorty-480.webp 480w, /assets/foto/dorty-720.webp 720w, /assets/foto/dorty-960.webp 960w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="960" height="1286" alt="{ta("Dort a zákusky z naší cukrárny")}" loading="lazy" decoding="async">
@@ -1094,7 +1101,7 @@ HOME = f'''<section class="hero sec--night">
 <div class="prose">
 <h2 id="home-catering">{tx("Obložené mísy a catering")}</h2>
 <p>{th("Salámové, sýrové i kombinované mísy z čerstvých surovin, chlebíčky a pohoštění na oslavy i firemní akce. Kilogram mísy obvykle stačí pro 5–6 osob.")}</p>
-<p class="muted">{th("Mísy od {cena} za kilogram. Objednávejte nejméně jeden pracovní den předem.", cena=kc(PLATTER_MIN))}</p>
+<p class="muted">{th("Mísy od {cena} za kilogram. Objednávejte nejméně dva pracovní dny předem.", cena=kc(PLATTER_MIN))}</p>
 <div class="btns"><a class="btn btn-ink" href="/catering/">{tx("Nabídka mís")}</a></div>
 </div>
 {photo("misy", ta("Tři obložené mísy se salámy, sýry a zeleninou"))}
@@ -1264,26 +1271,32 @@ DORTY_PAGE = page_hero(
 CATERING_KINDS = (
     kind_card("#misy", tx("Obložené mísy"),
               th("Salámová, sýrová nebo mix mísa z čerstvých surovin. Kilogram obvykle stačí pro 5–6 osob."),
-              [tx("Od {cena} za kilogram", cena=kc(PLATTER_MIN)), tx("Objednávka 1\u00a0pracovní den předem")],
+              [tx("Od {cena} za kilogram", cena=kc(PLATTER_MIN)), tx("Objednávka 2\u00a0pracovní dny předem")],
               tx("Ceník mís"))
     + kind_card("#kanapky", tx("Kanapky v krabičkách"),
                 th("Mix šunkových, sýrových i sezónních kanapek v krabičkách po 15 až 50 kusech."),
                 [tx("Od {cena} za krabičku", cena=kc(CANAPE_MIN)), tx("Objednávka 2\u00a0pracovní dny předem")],
                 tx("Ceník kanapek"))
     + kind_card("#catering-na-miru", tx("Catering na míru"),
-                th("Pohoštění podle vašich přání, včetně hotových pokrmů přímo na místě konání akce."),
-                [tx("Na přání zapůjčíme gastronádoby"), tx("Nabídku připravíme na míru")],
+                th("Teplý i studený raut podle vašich přání – od pohoštění na firemní poradu až po rodinnou "
+                   "oslavu či svatbu."),
+                [tx("Řízečky, žebra, grilované maso i studené rauty"), tx("Zapůjčení gastronádob a kalkulace na míru")],
                 tx("Více o cateringu na míru")))
 
 CUSTOM_CATERING = "".join(f"<li>{x}</li>" for x in (
-    th("**Studené pohoštění** – chlebíčky, kanapky a obložené mísy"),
-    th("**Zákusky a dorty** z naší cukrářské výroby"),
-    th("**Hotové pokrmy** přímo na místě konání akce")))
+    th("**Teplý catering:** Smažené kuřecí a vepřové řízečky, mini smažené sýry, pečená vepřová žebra nebo "
+       "šťavnaté grilované maso. Vše doplníme vhodnými přílohami, čerstvým pečivem nebo lehkými zeleninovými "
+       "a těstovinovými saláty."),
+    th("**Studený catering:** Čerstvé obložené chlebíčky, křupavé kanapky v krabičkách, bohaté salámové, "
+       "sýrové i mix mísy a další studené chuťovky z čerstvých surovin."),
+    th("**Sladká tečka z naší cukrárny:** Minizákusky, větrníky, cheesecaky nebo slavnostní dort na objednávku "
+       "z naší vlastní cukrářské výroby v Rousínově.")))
 
 CATERING_PAGE = page_hero(
-    tx("Catering"), tx("Obložené mísy, kanapky a catering na míru"),
-    th("Plánujete oslavu, posezení s přáteli nebo firemní akci? V Rousínově vám připravíme obložené mísy, "
-       "kanapky v krabičkách i catering na míru, včetně hotových pokrmů přímo na místě akce."),
+    tx("Catering"), tx("Obložené mísy, kanapky a catering na míru v Rousínově"),
+    th("Chystáte firemní poradu, rodinnou oslavu nebo svatební raut? Připravíme pro vás studené obložené mísy, "
+       "chlebíčky a kanapky i teplý catering s řízečky, žebry či grilovaným masem. Rozvážíme po Rousínově, "
+       "do Vyškova i okolí."),
     f'<a class="btn btn-gold" href="#objednavka-misy">{tx("Objednat mísy a kanapky")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-druhy">
@@ -1299,7 +1312,7 @@ CATERING_PAGE = page_hero(
 <p class="muted">{th("Vybrat si můžete salámovou, sýrovou nebo kombinovanou mísu. Kilogram mísy obvykle stačí pro 5–6 osob. Mísa je i originální dárek.")}</p>
 </div>
 {platters()}
-<p class="note-box">{th("Mísy připravujeme z čerstvých surovin, proto je prosím objednávejte nejméně 1 pracovní den předem, i na víkend. Po objednání vám zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.")}</p>
+<p class="note-box">{th("Mísy připravujeme z čerstvých surovin, proto je prosím objednávejte nejméně 2 pracovní dny předem, i na víkend. Po objednání vám zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.")}</p>
 </div>
 </section>
 <section class="sec sec--paper sec--tight" aria-labelledby="h-misy-foto">
@@ -1321,15 +1334,14 @@ CATERING_PAGE = page_hero(
 </div>
 </section>
 <section class="sec sec--paper sec--tight" id="catering-na-miru" aria-labelledby="h-na-miru">
-<div class="wrap split">
-{wide("chlebicky-pohosteni", ta("Pohoštění na akci: paštika s brusinkami, tatarák na topinkách a chlebíčky se salámem v krabici"))}
+<div class="wrap split split--photos">
+<div class="photo-stack">{wide("catering-raut", ta("Teplý a studený raut: vyhřívaná gastronádoba, pečená žebra s pečivem, bramborový salát a kanapky"), PHOTO_STACK_SIZES)}{wide("chlebicky-pohosteni", ta("Pohoštění na akci: paštika s brusinkami, tatarák na topinkách a chlebíčky se salámem v krabici"), PHOTO_STACK_SIZES)}</div>
 <div class="prose">
-<h2 id="h-na-miru">{tx("Catering na míru")}</h2>
-<p>{th("Na rodinnou oslavu nebo firemní akci vám připravíme catering přesně podle vašich přání a počtu hostů.")}</p>
+<h2 id="h-na-miru">{tx("Catering na míru – od firemní porady po velkou oslavu")}</h2>
+<p>{th("Chystáte rychlé občerstvení na dopolední poradu, rodinnou oslavu, svatbu nebo firemní večírek? Sestavíme pro vás pohoštění přesně podle počtu hostů a typu akce – ať už potřebujete jen pár táců se studeným občerstvením, nebo kompletní teplý i studený raut.")}</p>
 <ul class="perks">{CUSTOM_CATERING}</ul>
-<p class="note-box">{th("Na přání vám zapůjčíme gastronádoby, ve kterých jídlo zůstane teplé.")}</p>
-<p>{th("Napište nám, na kdy, kam a pro kolik hostů catering potřebujete, a připravíme vám nabídku.")}</p>
-<div class="btns"><a class="btn btn-ink" href="#poptavka-cateringu">{tx("Poptat catering")}</a></div>
+<p>{th("Aby teplá jídla zůstala v perfektní kondici po celou dobu akce, rádi vám zapůjčíme vyhřívané gastronádoby. Catering připravujeme v Rousínově a po domluvě jej dovezeme do Vyškova i okolních obcí. Napište nám termín, místo a přibližný počet hostů – navrhneme složení i kalkulaci na míru.")}</p>
+<div class="btns"><a class="btn btn-ink" href="#poptavka-cateringu">{tx("Poptat catering na míru")}</a></div>
 </div>
 </div>
 </section>
@@ -1339,7 +1351,7 @@ CATERING_PAGE = page_hero(
 <div class="form-intro prose">
 <h2 id="h-objednavka-misy">{tx("Objednávka mís a kanapek")}</h2>
 <p class="muted">{th("Vyberte mísy nebo kanapky a termín. Objednávku vám potvrdíme telefonicky.")}</p>
-<p class="muted">{th("Mísy objednávejte nejméně 1 pracovní den předem, kanapky nejméně 2 pracovní dny předem.")}</p>
+<p class="muted">{th("Mísy i kanapky objednávejte nejméně 2 pracovní dny předem.")}</p>
 <p class="muted">{th("Raději voláte? 605 226 781")}</p>
 </div>
 {PLATTER_FORM}
@@ -1349,7 +1361,7 @@ CATERING_PAGE = page_hero(
 <div class="wrap form-wrap">
 <div class="form-intro prose">
 <h2 id="h-poptavka-cateringu">{tx("Poptávka cateringu na míru")}</h2>
-<p class="muted">{th("Napište nám, na kdy, kam a pro kolik hostů catering potřebujete. Ozveme se vám, doladíme podrobnosti a připravíme nabídku.")}</p>
+<p class="muted">{th("Napište nám, na kdy, kam a pro kolik hostů pohoštění chystáte – a zda máte chuť spíše na studený raut, teplá jídla, nebo kombinaci obojího. Ozveme se vám, doladíme detaily a připravíme nezávaznou nabídku.")}</p>
 <p class="muted">{th("Raději voláte? 605 226 781")}</p>
 </div>
 {CATERING_FORM}
@@ -1550,9 +1562,12 @@ DORTY_SERVICE = service_node(
 
 CATERING_SERVICE = service_node(
     "/catering/", t_seo("Obložené mísy, kanapky a catering na míru"), "Catering",
-    t_seo("Obložené mísy salámové, sýrové i mix, kanapky v krabičkách po 15 až 50 kusech a catering na míru "
-          "včetně hotových pokrmů přímo na místě konání akce. Na přání zapůjčíme gastronádoby pro udržení "
-          "teplého jídla. Mísy objednávejte nejméně 1 pracovní den předem, kanapky 2 pracovní dny předem."),
+    t_seo("Obložené mísy salámové, sýrové i mix, kanapky v krabičkách po 15 až 50 kusech a catering na míru: "
+          "teplý i studený raut na firemní poradu, školení, rodinnou oslavu, svatbu nebo firemní večírek. "
+          "Teplý catering: smažené kuřecí a vepřové řízečky, mini smažené sýry, pečená vepřová žebra nebo "
+          "grilované maso s přílohami, pečivem a saláty. Na přání zapůjčíme vyhřívané gastronádoby. Catering "
+          "připravujeme v Rousínově a po domluvě dovezeme do Vyškova i okolních obcí. Mísy i kanapky "
+          "objednávejte nejméně 2 pracovní dny předem."),
     hasOfferCatalog={"@type": "OfferCatalog", "name": "Obložené mísy a kanapky", "itemListElement": [
         {"@type": "Offer", "name": f"{name} {w}".replace(NB, " "), "price": str(price), "priceCurrency": "CZK",
          "itemOffered": {"@type": "MenuItem", "name": f"{name} {w}".replace(NB, " ")}}
@@ -1646,7 +1661,7 @@ PAGES = [
          image="/assets/foto/dort-na-objednavku-1200.webp"),
     dict(path="/catering/", title=t("Obložené mísy a catering – Rousínov u Vyškova | Cafe Moya"),
          desc=plain(t("Obložené mísy od {cena} za kilogram, kanapky v krabičkách od {cena_kanapky} a catering "
-                      "na míru s hotovými pokrmy přímo na místě akce. Rousínov u Vyškova.",
+                      "na míru – teplý i studený raut. Rousínov, Vyškov a okolí.",
                       cena=kc(PLATTER_MIN), cena_kanapky=kc(CANAPE_MIN))),
          body=CATERING_PAGE, crumb=t("Catering"), faq=FAQ_CATERING, nodes=[CATERING_SERVICE],
          image="/assets/foto/chlebicky-pohosteni-1200.webp"),
@@ -1917,11 +1932,14 @@ def llms_txt():
         f"obědy balíme do menu boxů za 15 Kč/ks, nebo zdarma do vlastních čistých jídlonosičů "
         f"(při předání se vymění kus za kus s kurýrem)",
         f"- Online objednávka obědů: {ORDER}",
-        f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 1 pracovní den předem",
+        f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 2 pracovní dny předem",
         f"- Kanapky v krabičkách: {canapes}; mix šunkových, sýrových i sezónních kanapek, "
         f"hlavní skladba 5 druhů; objednávky nejméně 2 pracovní dny předem",
-        "- Catering na míru: podle přání zákazníka, včetně hotových pokrmů přímo na místě konání akce; "
-        "na přání zapůjčíme gastronádoby pro udržení teplého jídla; poptávka přes web nebo telefon",
+        "- Catering na míru: teplý i studený raut podle přání zákazníka, od firemní porady po rodinnou oslavu "
+        "nebo svatbu; teplý catering (smažené řízečky, mini smažené sýry, pečená žebra, grilované maso s přílohami "
+        "a saláty), studený catering (chlebíčky, kanapky, mísy) a zákusky z vlastní cukrářské výroby; na přání "
+        "zapůjčíme vyhřívané gastronádoby; po domluvě dovezeme do Vyškova a okolních obcí; poptávka přes web "
+        "nebo telefon",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
         "- Platba: kartou i stravenkami Edenred, Up, Pluxee",
         "- Parkování: přímo před kavárnou na Sušilově náměstí, hodina parkování zdarma",

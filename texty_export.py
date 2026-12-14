@@ -405,8 +405,8 @@ def write(b, rows, groups, target):
         ("", None, None, ""),
         ("Ukázka opravy", "Text na webu – před", "Text na webu – po opravě", "head"),
         ("Tlačítko", "Poptat dort", "Objednat dort", ""),
-        ("Text s cenou", "Mísy od {cena} za kilogram. Objednávejte nejméně jeden pracovní den předem.",
-         "Obložené mísy už od {cena} za kilogram. Objednávejte den předem.", ""),
+        ("Text s cenou", "Mísy od {cena} za kilogram. Objednávejte nejméně dva pracovní dny předem.",
+         "Obložené mísy už od {cena} za kilogram. Objednávejte dva dny předem.", ""),
         ("Text s odkazem", "Rozvážíme po Rousínově, do Vyškova a [dalších obcí v okolí](/rozvoz-obedu/).",
          "Vozíme po Rousínově, do Vyškova a [do okolních obcí](/rozvoz-obedu/).", ""),
     ]
