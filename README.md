@@ -19,7 +19,7 @@ vznikají až při sestavení.
 
 ## Co kde je
 
-- `build.py` – texty všech stránek, ceny mís, kontakty, titulky a popisy pro vyhledávače
+- `build.py` – texty všech stránek, ceny mís a kanapek, kontakty, titulky a popisy pro vyhledávače
 - `*.xlsx` – týdenní jídelní lístky, ze kterých se skládá polední menu, a tabulka s opravami textů (viz níže)
 - `texty_export.py` – vytvoří tabulku se všemi texty webu k opravě
 - `src/styles.css` – vzhled webu
@@ -56,7 +56,8 @@ takže když tabulku smažete, web se vrátí k původním textům.
 
 ## Formuláře
 
-Poptávka dortu, objednávka mísy a rezervace stolu se odesílají přes Web3Forms na info@cafemoya.cz,
+Poptávka dortu, objednávka mís a kanapek, poptávka cateringu na míru a rezervace stolu se odesílají
+přes Web3Forms na info@cafemoya.cz,
 jakmile je vyplněný klíč `WEB3FORMS_KEY` (v Cloudflare v nastavení proměnných, nebo přímo v `build.py`).
 Bez klíče formulář jen otevře e-mail s vyplněnými údaji.
 

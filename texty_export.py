@@ -34,12 +34,17 @@ PAGES = [("/", "index.html", "Úvodní stránka"), ("/obedove-menu/", "obedove-m
 ALL_PAGES, JS_GROUP, SEO_GROUP = "Všechny stránky", "Hlášky na webu", "Jen pro Google a AI"
 MENU_GROUP = "Polední menu"
 SPECIAL_HINTS = {"Kolik stojí obložené mísy?": "Odpověď skládá web sám z ceníku mís. Změnu cen mi prosím napište.",
+                 "Kolik stojí kanapky a pro kolik lidí stačí?":
+                     "Odpověď skládá web sám z ceníku kanapek. Změnu cen nebo velikostí krabiček mi prosím napište.",
                  "[Sem vložíme celý nápojový lístek s cenami.]":
                      "Celý nápojový lístek mi prosím pošlete, udělám z něj přehlednou část stránky."}
 PLACEHOLDER_INFO = {"cena": "cena z ceníku", "ceny": "ceny z aktuálního poledního menu",
                     "telefon": "telefonní číslo", "obce": "obce, kam vozíme",
                     "objednavky": "adresa online objednávek", "datum": "poslední den týdne v menu",
-                    "nazev": "název polévky z menu", "tyden": "číslo týdne z menu"}
+                    "nazev": "název polévky z menu", "tyden": "číslo týdne z menu",
+                    "cena_kanapky": "nejnižší cena krabičky kanapek", "pocet": "počet kanapek v krabičce",
+                    "osoby": "pro kolik osob krabička stačí", "druhy": "počet druhů kanapek",
+                    "kusy": "kusů od každého druhu"}
 JS_KINDS = {"Dnes v poledne": "Štítek nad dnešním menu na úvodní stránce",
             "Zítra vaříme": "Štítek nad zítřejším menu na úvodní stránce",
             "Zpráva z webu": "Předmět e-mailu, když formulář nemá vlastní"}
@@ -139,17 +144,17 @@ def kind_of(block):
     if k == "subject":
         return "Předmět e-mailu, který vám z webu přijde"
     if k == "picker-label":
-        return "Popisek objednaných mís v e-mailu"
+        return "Popisek objednaných mís a kanapek v e-mailu"
     if k == "picker-total":
-        return "Slovo před cenou celkem ve výběru mís"
+        return "Slovo před cenou celkem ve výběru mís a kanapek"
     if k == "picker-required":
-        return "Upozornění, když není vybraná žádná mísa"
+        return "Upozornění, když není vybraná žádná mísa ani krabička kanapek"
     if k == "legend":
         return "Nadpis výběru ve formuláři"
     if "picker-name" in cls:
-        return "Název mísy ve formuláři"
+        return "Název mísy nebo krabičky ve formuláři"
     if "picker-sum" in cls:
-        return "Souhrn výběru mís ve formuláři"
+        return "Souhrn výběru mís a kanapek ve formuláři"
     if ".crumbs" in ctx:
         return "Drobečková navigace"
     if "#hlavni-menu" in ctx:
@@ -173,7 +178,11 @@ def kind_of(block):
     if k == "h2":
         return "Nadpis sekce"
     if k == "h3":
-        return "Název mísy" if ".platter" in ctx else "Podnadpis"
+        if ".platter" in ctx:
+            return "Název mísy"
+        if ".box" in ctx:
+            return "Velikost krabičky kanapek"
+        return "Druh cateringu na kartě rozcestníku" if ".kind" in ctx else "Podnadpis"
     if k == "label":
         return "Název pole ve formuláři"
     if k == "option":
@@ -186,8 +195,12 @@ def kind_of(block):
         if block.get("contact"):
             return "Popisek u telefonu a e-mailu"
         return "Řádek otevírací doby" if ".hours" in ctx else "Popisek"
+    if ".kind" in ctx:
+        return "Údaj na kartě druhu cateringu" if k == "li" else "Text na kartě druhu cateringu"
+    if ".box" in ctx:
+        return "Text na kartě krabičky kanapek"
     if ".perks" in ctx:
-        return "Položka seznamu Dobré vědět"
+        return "Položka seznamu Catering na míru" if "#catering-na-miru" in ctx else "Položka seznamu Dobré vědět"
     if ".allergens" in ctx:
         return "Alergen v seznamu"
     if ".price-list" in ctx:
