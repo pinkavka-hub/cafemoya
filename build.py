@@ -418,12 +418,12 @@ PLATTERS = [(t("Salámová mísa"), [("1 kg", 739), ("1,5 kg", 1109), ("2 kg", 1
             (t("Sýrová mísa"), [("1 kg", 769), ("1,5 kg", 1154), ("2 kg", 1538)]),
             (t("Mix mísa"), [("1 kg", 749), ("1,5 kg", 1124), ("2 kg", 1498)])]
 
-# Kanapky v krabičkách: (počet kusů, cena v Kč, pro kolik osob, příležitost, (druhů, kusů od každého)).
-# Velikosti, ceny a hlavní skladbu (5 druhů) potvrdil majitel 7. 12. 2026.
-CANAPE_BOXES = [(15, 450, "4–5", t("Ochutnávkový box na menší návštěvu"), (5, 3)),
-                (30, 870, "8–10", t("Firemní porada nebo rodinná oslava"), (5, 6)),
-                (40, 1140, "12–15", t("Větší oslava, narozeniny nebo firemní školení"), (5, 8)),
-                (50, 1390, "15–20", t("Event, svatební raut nebo celodenní konference"), (5, 10))]
+# Kanapky v krabičkách: (počet kusů, cena v Kč, pro kolik osob, příležitost).
+# Velikosti a ceny potvrdil majitel 7. 12. 2026; skladbu druhů si 15. 12. přál na webu neuvádět.
+CANAPE_BOXES = [(15, 450, "4–5", t("Ochutnávkový box na menší návštěvu")),
+                (30, 870, "8–10", t("Firemní porada nebo rodinná oslava")),
+                (40, 1140, "12–15", t("Větší oslava, narozeniny nebo firemní školení")),
+                (50, 1390, "15–20", t("Event, svatební raut nebo celodenní konference"))]
 CANAPE_NAME = t("Krabička kanapek")
 # Všechno, co jde objednat ve formuláři na stránce Catering: mísy a krabičky kanapek
 ORDER_ITEMS = PLATTERS + [(CANAPE_NAME, [(f"{n}{NB}ks", price) for n, price, *_ in CANAPE_BOXES])]
@@ -692,14 +692,14 @@ def platters():
 
 
 def canape_boxes():
-    """Karty krabiček s kanapkami: velikost, pro kolik osob, příležitost, skladba a cena."""
+    """Karty krabiček s kanapkami: velikost, pro kolik osob, příležitost a cena.
+    Třída box-mix dává popisu menší písmo a mezeru nad cenou."""
     cards = []
-    for n, price, people, occasion, (kinds, each) in CANAPE_BOXES:
+    for n, price, people, occasion in CANAPE_BOXES:
         cards.append(
             f'<div class="box"><h3>{tx("{pocet} kanapek", pocet=n)}</h3>'
             f'<p class="box-people">{tx("pro {osoby} osob", osoby=people)}</p>'
-            f'<p>{html.escape(occasion, quote=False)}</p>'
-            f'<p class="box-mix">{tx("{druhy} druhů po {kusy} kusech", druhy=kinds, kusy=each)}</p>'
+            f'<p class="box-mix">{html.escape(occasion, quote=False)}</p>'
             f'<p class="box-price">{kc(price)}</p></div>')
     return '<div class="boxes">' + "".join(cards) + "</div>"
 
@@ -1934,8 +1934,8 @@ def llms_txt():
         f"(při předání se vymění kus za kus s kurýrem)",
         f"- Online objednávka obědů: {ORDER}",
         f"- Obložené mísy: {platters}; kilogram obvykle stačí pro 5–6 osob; objednávky nejméně 2 pracovní dny předem",
-        f"- Kanapky v krabičkách: {canapes}; mix šunkových, sýrových i sezónních kanapek, "
-        f"hlavní skladba 5 druhů; objednávky nejméně 2 pracovní dny předem",
+        f"- Kanapky v krabičkách: {canapes}; mix šunkových, sýrových i sezónních kanapek; "
+        f"objednávky nejméně 2 pracovní dny předem",
         "- Catering na míru: teplý i studený raut podle přání zákazníka, od firemní porady po rodinnou oslavu "
         "nebo svatbu; teplý catering (smažené řízečky, mini smažené sýry, pečená žebra, grilované maso s přílohami "
         "a saláty), studený catering (chlebíčky, obložené croissanty, kanapky, mísy) a zákusky z vlastní cukrářské výroby; na přání "
