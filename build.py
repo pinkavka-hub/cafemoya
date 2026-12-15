@@ -673,6 +673,7 @@ def weeks_html():
 <nav class="day-jump" aria-label="Dny {w["week"]}. týdne">{day_links(w, suffix)}</nav>{old}
 </div>
 {week_menu(w, suffix)}
+{ORDER_BAR}
 </div>
 </section>''')
     return "\n".join(out)
@@ -1008,6 +1009,7 @@ def header(active):
     return (f'<a class="skip" href="#obsah">{tx("Přeskočit na obsah")}</a>\n'
             '<header class="site-header"><div class="wrap header-in">'
             f'<a class="logo" href="/" aria-label="Cafe Moya, úvodní stránka">{LOGO}</a>'
+            f'<a class="btn btn-gold header-order" href="{ORDER}">{tx("Objednat oběd")}</a>'
             '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu">'
             f'{BURGER}<span>{tx("Menu")}</span></button>'
             '<nav class="nav" id="hlavni-menu" aria-label="Hlavní menu"><ul>' + "".join(items) + '</ul>'
@@ -1135,11 +1137,17 @@ HOME = f'''<section class="hero sec--night">
 </div>
 </section>'''
 
+# Lišta pod menu na stránce Polední menu: při procházení týdne drží u spodního okraje obrazovky,
+# aby šlo oběd objednat hned, jak si ho zákazník vybere.
+ORDER_BAR = (f'<div class="order-bar"><p><strong>{tx("Máte vybráno?")}</strong>'
+             f'<span>{th("Objednávky na daný den přijímáme do 9:00, pro oblast Vyškova do 10:30. Později volejte 702 360 519.")}</span></p>'
+             f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd online")}</a></div>')
+
 MENU_PAGE = page_hero(
     tx("Polední menu"), tx("Obědové menu v Rousínově"),
     th("Od pondělí do pátku pro vás vaříme pět čerstvých hlavních jídel a poctivou polévku. Pochutnejte si "
        "v klidu u nás na Sušilově náměstí, vezměte si oběd s sebou, nebo si ho nechte dovézt až ke dveřím."),
-    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>',
+    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>',
     hero_facts([(tx("Výdej"), tx("Po–Pá 11:00–14:00")), (tx("Výhoda"), tx("Polévka vždy v ceně menu")),
                 (tx("Doprava"), tx("Rozvoz obědů zdarma"))]),
 ) + f'''
