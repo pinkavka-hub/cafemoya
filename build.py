@@ -453,7 +453,7 @@ FAQ_ROZVOZ = [
     (t("Do čeho obědy balíte?"), PACKAGING),
     (t("Do kdy musím oběd objednat?"), ORDER_DEADLINE),
     (t("Kdy oběd přivezete?"),
-     t("Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme v 10:00, na trasu Rousínov – Vyškov v 11:00. "
+     t("Rozvážíme ve dvou trasách. Na trasu směr Pozořice vyjíždíme od 10:00, na trasu Rousínov – Vyškov od 11:00. "
        "Do Vyškova obvykle dorazíme mezi 12:00 a 12:30. Před příjezdem vám kurýr pošle SMS.")),
     (t("Můžu si oběd vyzvednout osobně?"),
      t("Ano. Objednávky s osobním odběrem vydáváme v kavárně na Sušilově náměstí od 11:00 do 14:00.")),
@@ -1207,8 +1207,8 @@ ROZVOZ_PAGE = page_hero(
 <div class="wrap">
 <h2 id="h-kdy">{tx("Kdy vozíme")}</h2>
 <div class="routes">
-<div class="route"><p class="route-time">10:00</p><h3>{tx("Trasa směr Pozořice")}</h3><p class="muted">{th("Vyjíždíme směr Pozořice a zpět.")}</p></div>
-<div class="route"><p class="route-time">11:00</p><h3>{tx("Trasa Rousínov – Vyškov")}</h3><p class="muted">{th("Do Vyškova obvykle dorazíme mezi 12:00 a 12:30.")}</p></div>
+<div class="route"><p class="route-time">{tx("od 10:00")}</p><h3>{tx("Trasa směr Pozořice")}</h3><p class="muted">{th("Vyjíždíme směr Pozořice a zpět.")}</p></div>
+<div class="route"><p class="route-time">{tx("od 11:00")}</p><h3>{tx("Trasa Rousínov – Vyškov")}</h3><p class="muted">{th("Do Vyškova obvykle dorazíme mezi 12:00 a 12:30.")}</p></div>
 </div>
 </div>
 </section>
