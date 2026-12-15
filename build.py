@@ -851,7 +851,7 @@ FAQ_CATERING = [
        "zavoláme, objednávku zkontrolujeme a doptáme se na podrobnosti.")),
     (t("Připravíte catering na míru i s teplým jídlem nebo jen menší pohoštění na poradu?"),
      t("Ano. Sestavíme občerstvení na menší firemní poradu i velkou rodinnou oslavu. Kromě studeného cateringu "
-       "(chlebíčky, kanapky, obložené mísy) a zákusků připravujeme také teplý catering – například smažené "
+       "(chlebíčky, obložené croissanty, kanapky, obložené mísy) a zákusků připravujeme také teplý catering – například smažené "
        "řízečky, mini smažené sýry, pečená žebra nebo grilované maso s přílohami a lehkými saláty. Na přání vám "
        "zapůjčíme vyhřívané gastronádoby, aby jídlo zůstalo teplé. Poptávku pošlete přes formulář níže, nebo "
        "zavolejte na 605 226 781.")),
@@ -1287,7 +1287,7 @@ CUSTOM_CATERING = "".join(f"<li>{x}</li>" for x in (
     th("**Teplý catering:** Smažené kuřecí a vepřové řízečky, mini smažené sýry, pečená vepřová žebra nebo "
        "šťavnaté grilované maso. Vše doplníme vhodnými přílohami, čerstvým pečivem nebo lehkými zeleninovými "
        "a těstovinovými saláty."),
-    th("**Studený catering:** Čerstvé obložené chlebíčky, křupavé kanapky v krabičkách, bohaté salámové, "
+    th("**Studený catering:** Čerstvé obložené chlebíčky a croissanty, křupavé kanapky v krabičkách, bohaté salámové, "
        "sýrové i mix mísy a další studené chuťovky z čerstvých surovin."),
     th("**Sladká tečka z naší cukrárny:** Minizákusky, větrníky, cheesecaky nebo slavnostní dort na objednávku "
        "z naší vlastní cukrářské výroby v Rousínově.")))
@@ -1335,7 +1335,7 @@ CATERING_PAGE = page_hero(
 </section>
 <section class="sec sec--paper sec--tight" id="catering-na-miru" aria-labelledby="h-na-miru">
 <div class="wrap split split--photos">
-<div class="photo-stack">{wide("catering-raut", ta("Teplý a studený raut: vyhřívaná gastronádoba, pečená žebra s pečivem, bramborový salát a kanapky"), PHOTO_STACK_SIZES)}{wide("chlebicky-pohosteni", ta("Pohoštění na akci: paštika s brusinkami, tatarák na topinkách a chlebíčky se salámem v krabici"), PHOTO_STACK_SIZES)}</div>
+<div class="photo-stack">{wide("catering-raut", ta("Teplý a studený raut: vyhřívaná gastronádoba, pečená žebra s pečivem, bramborový salát a kanapky"), PHOTO_STACK_SIZES)}{wide("studeny-catering", ta("Studený catering: obložené croissanty se šunkou a sýrem a kanapky s mozzarellou, šunkou, salámem a sýrovým krémem"), PHOTO_STACK_SIZES)}</div>
 <div class="prose">
 <h2 id="h-na-miru">{tx("Catering na míru – od firemní porady po velkou oslavu")}</h2>
 <p>{th("Chystáte rychlé občerstvení na dopolední poradu, rodinnou oslavu, svatbu nebo firemní večírek? Sestavíme pro vás pohoštění přesně podle počtu hostů a typu akce – ať už potřebujete jen pár táců se studeným občerstvením, nebo kompletní teplý i studený raut.")}</p>
@@ -1565,7 +1565,8 @@ CATERING_SERVICE = service_node(
     t_seo("Obložené mísy salámové, sýrové i mix, kanapky v krabičkách po 15 až 50 kusech a catering na míru: "
           "teplý i studený raut na firemní poradu, školení, rodinnou oslavu, svatbu nebo firemní večírek. "
           "Teplý catering: smažené kuřecí a vepřové řízečky, mini smažené sýry, pečená vepřová žebra nebo "
-          "grilované maso s přílohami, pečivem a saláty. Na přání zapůjčíme vyhřívané gastronádoby. Catering "
+          "grilované maso s přílohami, pečivem a saláty. Studený catering: chlebíčky, obložené croissanty, "
+          "kanapky a obložené mísy. Na přání zapůjčíme vyhřívané gastronádoby. Catering "
           "připravujeme v Rousínově a po domluvě dovezeme do Vyškova i okolních obcí. Mísy i kanapky "
           "objednávejte nejméně 2 pracovní dny předem."),
     hasOfferCatalog={"@type": "OfferCatalog", "name": "Obložené mísy a kanapky", "itemListElement": [
@@ -1937,7 +1938,7 @@ def llms_txt():
         f"hlavní skladba 5 druhů; objednávky nejméně 2 pracovní dny předem",
         "- Catering na míru: teplý i studený raut podle přání zákazníka, od firemní porady po rodinnou oslavu "
         "nebo svatbu; teplý catering (smažené řízečky, mini smažené sýry, pečená žebra, grilované maso s přílohami "
-        "a saláty), studený catering (chlebíčky, kanapky, mísy) a zákusky z vlastní cukrářské výroby; na přání "
+        "a saláty), studený catering (chlebíčky, obložené croissanty, kanapky, mísy) a zákusky z vlastní cukrářské výroby; na přání "
         "zapůjčíme vyhřívané gastronádoby; po domluvě dovezeme do Vyškova a okolních obcí; poptávka přes web "
         "nebo telefon",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
