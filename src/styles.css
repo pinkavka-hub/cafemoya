@@ -144,6 +144,19 @@ p, ul, ol, dl, figure { margin: 0; }
   .nav ul a[aria-current="page"] { border-bottom-color: var(--night-line); }
 }
 
+/* Objednat oběd: na mobilu a tabletu vždy vidět v hlavičce vedle tlačítka Menu */
+.header-order { display: none; }
+@media (max-width: 1080px) {
+  .header-in { column-gap: 12px; }
+  .header-order { display: inline-flex; min-height: 48px; margin-left: auto; padding: 0 18px; font-size: 15px; }
+  .nav > .btn-gold-line { display: none; }
+}
+@media (max-width: 420px) {
+  .header-order { padding: 0 14px; }
+  .nav-toggle { padding: 0 12px; }
+  .nav-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* Úvodní hero */
 .hero { padding-block: clamp(24px, 4vw, 40px) clamp(64px, 9vw, 104px); }
 .hero-in { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 72px; }
@@ -220,6 +233,17 @@ p, ul, ol, dl, figure { margin: 0; }
 .day-jump a:hover { background: var(--ink); color: var(--paper); }
 .week { display: flex; flex-wrap: wrap; gap: 56px 72px; }
 .week > .menu-day { flex: 1 1 460px; min-width: 0; }
+/* Lišta s objednávkou pod menu týdne: při procházení dnů drží u spodního okraje obrazovky */
+.order-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin-top: 40px; padding: 18px 28px; background: var(--night); color: var(--night-ink); box-shadow: 0 -10px 30px rgb(0 0 0 / .16); }
+.order-bar p { flex: 1 1 320px; min-width: 0; }
+.order-bar strong { display: block; font-size: 19px; }
+.order-bar span { display: block; font-size: 15px; opacity: .8; }
+.order-bar a:not(.btn) { color: inherit; }
+@media (max-width: 720px) {
+  .order-bar { margin-inline: calc(-1 * clamp(20px, 4vw, 40px)); padding: 12px clamp(20px, 4vw, 40px) calc(12px + env(safe-area-inset-bottom)); }
+  .order-bar p { display: none; }
+  .order-bar .btn { flex: 1 1 100%; }
+}
 
 .info-row { display: flex; flex-wrap: wrap; gap: 40px 56px; }
 .info-row > * { flex: 1 1 380px; min-width: 0; }
