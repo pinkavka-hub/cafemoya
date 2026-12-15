@@ -716,11 +716,11 @@ def villages():
 
 
 def faq_html(items):
+    """Časté dotazy: všechny otázky jsou na začátku zavřené, odpověď se rozbalí kliknutím."""
     out = []
-    for i, (q, a) in enumerate(items):
-        opened = " open" if i == 0 else ""
+    for q, a in items:
         q = html.escape(q, quote=False)
-        out.append(f"<details{opened}><summary>{q}{PLUS}</summary><p>{md_html(a)}</p></details>")
+        out.append(f"<details><summary>{q}{PLUS}</summary><p>{md_html(a)}</p></details>")
     return '<div class="faq">' + "".join(out) + "</div>"
 
 
@@ -803,10 +803,12 @@ FAQ_HOME = [
     (t("Upečete dort na objednávku?"),
      t("Ano. Dorty pečeme na narozeniny, výročí, křtiny i firemní akce podle vašeho přání. Poptávku pošlete "
        "přes stránku [Dorty a zákusky](/dorty-na-objednavku/) nebo zavolejte na 605 226 781.")),
-    (t("Připravujete obložené mísy?"),
+    (t("Připravujete obložené mísy a catering?"),
      t("Ano. Kilogramová mísa stojí od {cena}, vybrat si můžete salámovou, sýrovou nebo mix mísu "
-       "a kilogram obvykle stačí pro 5–6 osob. Mísy objednávejte nejméně dva pracovní dny předem. "
-       "Celý ceník je na stránce [Catering](/catering/).", cena=kc(PLATTER_MIN))),
+       "a kilogram obvykle stačí pro 5–6 osob. Kanapky v krabičkách po 15 až 50 kusech stojí od {cena_kanapky} "
+       "a na akce připravíme i catering na míru s teplým i studeným rautem. Mísy i kanapky objednávejte "
+       "nejméně dva pracovní dny předem. Celou nabídku najdete na stránce [Catering](/catering/).",
+       cena=kc(PLATTER_MIN), cena_kanapky=kc(CANAPE_MIN))),
     (t("Můžu platit kartou nebo stravenkami?"),
      "Ano. " + PAYMENT_TEXT),
 ]
@@ -1099,10 +1101,11 @@ HOME = f'''<section class="hero sec--night">
 <section class="sec sec--paper sec--tight" aria-labelledby="home-catering">
 <div class="wrap split split--rev">
 <div class="prose">
-<h2 id="home-catering">{tx("Obložené mísy a catering")}</h2>
-<p>{th("Salámové, sýrové i kombinované mísy z čerstvých surovin, chlebíčky a pohoštění na oslavy i firemní akce. Kilogram mísy obvykle stačí pro 5–6 osob.")}</p>
-<p class="muted">{th("Mísy od {cena} za kilogram. Objednávejte nejméně dva pracovní dny předem.", cena=kc(PLATTER_MIN))}</p>
-<div class="btns"><a class="btn btn-ink" href="/catering/">{tx("Nabídka mís")}</a></div>
+<h2 id="home-catering">{tx("Obložené mísy, kanapky a catering na míru")}</h2>
+<p>{th("Pohoštění na poradu, rodinnou oslavu i svatbu připravíme z čerstvých surovin a po domluvě ho dovezeme i do Vyškova a okolí.")}</p>
+<ul class="perks"><li>{th("**Obložené mísy** – salámová, sýrová nebo mix, od {cena} za kilogram", cena=kc(PLATTER_MIN))}</li><li>{th("**Kanapky v krabičkách** – po 15 až 50 kusech, od {cena} za krabičku", cena=kc(CANAPE_MIN))}</li><li>{th("**Catering na míru** – teplý i studený raut, od řízečků a pečených žeber po obložené chlebíčky a croissanty")}</li></ul>
+<p class="muted">{th("Mísy i kanapky objednávejte nejméně dva pracovní dny předem.")}</p>
+<div class="btns"><a class="btn btn-ink" href="/catering/">{tx("Nabídka cateringu")}</a><a class="btn btn-line" href="/catering/#poptavka-cateringu">{tx("Poptat catering na míru")}</a></div>
 </div>
 {photo("misy", ta("Tři obložené mísy se salámy, sýry a zeleninou"))}
 </div>
