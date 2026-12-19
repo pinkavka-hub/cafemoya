@@ -37,6 +37,11 @@ EMAIL = "info@cafemoya.cz"
 FACEBOOK = "https://www.facebook.com/cafemoyarousinov/"
 FIRMY = "https://www.firmy.cz/detail/13414793-cafe-moya-rousinov.html"
 INSTAGRAM = "https://www.instagram.com/cafe.moya/"
+# E-jídelníček: samostatná facebooková stránka jen s poledním menu (týdenní jídelníček a denní fotky jídel)
+EJIDELNICEK = "https://www.facebook.com/CafeMoyaVari"
+EJIDELNICEK_PLUGIN = ("https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FCafeMoyaVari"
+                      "&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true"
+                      "&hide_cover=false&show_facepile=false&locale=cs_CZ")
 MAPY = "https://mapy.com/cs/zakladni?source=firm&id=13414793&x=16.882403&y=49.203344&z=17"
 GMAPS = ("https://www.google.com/maps/search/?api=1&query="
          + quote("Cafe Moya, Sušilovo náměstí 61, Rousínov"))
@@ -330,7 +335,8 @@ REGISTRY = {}       # původní text → {"text", "values"} v pořadí, v jakém
 
 
 def norm_text(s):
-    return re.sub(r"\s+", " ", str(s).replace(NB, " ")).strip()
+    # bez nedělitelných mezer a neviditelného WORD JOINER z vlnky (e-jídelníček), aby texty šly spárovat
+    return re.sub(r"\s+", " ", str(s).replace(NB, " ").replace("\u2060", "")).strip()
 
 
 def load_corrections(files):
@@ -495,6 +501,8 @@ def ph(label):
 # a pomlčku s mezerami nenechat na začátku řádku (drží se předchozího slova)
 VLNKA = re.compile(r"(?<!\w)([AaIiKkOoSsUuVvZz])\s+(?=\S|$)")
 DASH = re.compile(r"[ \t\r\n]+–(?=[ \t\r\n])")
+# „e-jídelníček“ se nemá rozdělit za „e-“ (neviditelný znak WORD JOINER zakáže zalomení)
+EPREFIX = re.compile(r"(?<!\w)([eE])-(?=jídelníč)")
 
 
 def vlnka(markup):
@@ -508,7 +516,8 @@ def vlnka(markup):
                 skip = False
             out.append(part)
         else:
-            out.append(part if skip else DASH.sub(NB + "–", VLNKA.sub(lambda m: m.group(1) + NB, part)))
+            out.append(part if skip else EPREFIX.sub(lambda m: m.group(1) + "-\u2060",
+                                                     DASH.sub(NB + "–", VLNKA.sub(lambda m: m.group(1) + NB, part))))
     return "".join(out)
 
 
@@ -837,9 +846,16 @@ FAQ_DORTY = [
        "pro kolik osob má být a jakou příchuť a zdobení si přejete. Ozveme se vám a potvrdíme cenu i termín.")),
     (t("Na jaké příležitosti dorty pečete?"),
      t("Na narozeniny, výročí, křtiny, firemní akce i další oslavy. Každý dort pečeme podle domluvy s vámi.")),
+    (t("Připravujete sweet bar na oslavu nebo svatbu?"),
+     t("Ano, a moc rádi! Sweet bar vám sestavíme z dortů a zákusků z naší cukrářské výroby – třeba "
+       "z minizákusků, větrníků nebo cheesecaků, na přání i bezlepkových. Napište nám do poptávky níže termín, "
+       "počet hostů a svou představu, nebo zavolejte na 605 226 781. Společně připravíme sladký stůl, ze kterého "
+       "budou mít radost všichni hosté.")),
     (t("Prodáváte zákusky i bez objednávky?"),
      t("Ano. Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dáte si je u nás ke kávě, "
        "nebo si je odnesete domů.")),
+    (t("Vyrábíte i bezlepkové zákusky?"),
+     t("Ano. Všechny bezlepkové zákusky ve vitríně máme označené zelenou kartičkou, takže je snadno poznáte.")),
 ]
 
 FAQ_CATERING = [
@@ -1032,7 +1048,8 @@ def footer():
             f'<a href="tel:{TEL}">{TEL_H}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'
             f'<div><h2>{tx("Otevírací doba")}</h2><p>Po–Pá 8:00–19:00<br>So–Ne 9:00–19:00</p>'
             f'<h2>{tx("Sledujte nás")}</h2><ul><li><a href="{FACEBOOK}">Facebook</a></li>'
-            f'<li><a href="{INSTAGRAM}">Instagram</a></li></ul></div>'
+            f'<li><a href="{INSTAGRAM}">Instagram</a></li>'
+            f'<li><a href="{EJIDELNICEK}">{tx("E-jídelníček na Facebooku")}</a></li></ul></div>'
             f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya</p>'
             f'<ul><li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li></ul>'
             '</div></div></footer>')
@@ -1069,6 +1086,7 @@ HOME = f'''<section class="hero sec--night">
 <h2 id="home-poledne">{tx("Polední menu s rozvozem zdarma")}</h2>
 <p class="muted">{th("Ve všední dny od 11 do 14 h vaříme polévku a pět jídel. Polévka je v ceně menu. Rozvážíme po Rousínově, do Vyškova a [dalších obcí v okolí](/rozvoz-obedu/).")}</p>
 <div class="btns"><a class="btn btn-ink" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na celý týden")}</a></div>
+<p class="small muted">{th("Jak dnešní jídla vypadají? Fotky najdete v našem [e-jídelníčku na Facebooku]({ejidelnicek}).", ejidelnicek=EJIDELNICEK)}</p>
 <p class="small muted">{th("Platit můžete kartou i stravenkami Edenred, Up a Pluxee.")}</p>
 </div>
 <div class="lunch-menu" data-menu-slot>
@@ -1143,6 +1161,24 @@ ORDER_BAR = (f'<div class="order-bar"><p><strong>{tx("Máte vybráno?")}</strong
              f'<span>{th("Objednávky na daný den přijímáme do 9:00, pro oblast Vyškova do 10:30. Později volejte 702 360 519.")}</span></p>'
              f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd online")}</a></div>')
 
+# Blok s e-jídelníčkem pod menu týdne. Facebook se načte, až když na tlačítko návštěvník klikne
+# (do té doby se z Facebooku nic nestahuje a nic se neukládá); obstarává to site.js.
+EJIDELNICEK_SECTION = f'''<section class="sec sec--paper sec--tight" aria-labelledby="h-ejidelnicek">
+<div class="wrap split">
+<div class="prose">
+<h2 id="h-ejidelnicek">{tx("Jak dnešní jídla vypadají?")}</h2>
+<p>{th("V našem e-jídelníčku na Facebooku najdete menu na celý týden a každý den fotky jídel, která právě vaříme.")}</p>
+<div class="btns"><a class="btn btn-ink" href="{EJIDELNICEK}">{tx("Sledovat e-jídelníček")}</a></div>
+</div>
+<div class="fb-box" data-fb-embed data-src="{html.escape(EJIDELNICEK_PLUGIN)}" data-title="{ta("Poslední příspěvky z e-jídelníčku Cafe Moya na Facebooku")}">
+<p class="fb-box-title">{tx("Poslední příspěvky z e-jídelníčku")}</p>
+<p class="small muted">{th("Po kliknutí se načte obsah z Facebooku. Facebook při tom může ukládat cookies a zpracovávat údaje o vaší návštěvě.")}</p>
+<button class="btn btn-gold" type="button" data-fb-load>{tx("Zobrazit příspěvky z Facebooku")}</button>
+<p class="small muted fb-fallback" hidden>{th("Příspěvky se nezobrazily? Otevřete si [e-jídelníček přímo na Facebooku]({ejidelnicek}).", ejidelnicek=EJIDELNICEK)}</p>
+</div>
+</div>
+</section>'''
+
 MENU_PAGE = page_hero(
     tx("Polední menu"), tx("Obědové menu v Rousínově"),
     th("Od pondělí do pátku pro vás vaříme pět čerstvých hlavních jídel a poctivou polévku. Pochutnejte si "
@@ -1152,6 +1188,7 @@ MENU_PAGE = page_hero(
                 (tx("Doprava"), tx("Rozvoz obědů zdarma"))]),
 ) + f'''
 {weeks_html()}
+{EJIDELNICEK_SECTION}
 <section class="sec sec--paper sec--tight" aria-label="Nápoje, stravenky a objednávky">
 <div class="wrap info-row">
 <div><h3>{tx("K menu")}</h3><ul class="price-list">{k_menu()}</ul></div>
@@ -1255,7 +1292,7 @@ DORTY_PAGE = page_hero(
 <div class="wrap split split--rev">
 <div class="prose">
 <h2 id="h-zakusky">{tx("Zákusky z vitríny")}</h2>
-<p>{th("Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů. Ty bezlepkové jsou označené zelenou cedulkou.")}</p>
+<p>{th("Ve vitríně v kavárně najdete zákusky a dezerty z naší výroby. Dejte si je ke kávě, nebo si je odneste domů. Ty bezlepkové jsou označené zelenou kartičkou.")}</p>
 <p>{th("Na oslavu vám zákusky rádi připravíme i na objednávku.")}</p>
 </div>
 {wide("zakusky-vitrina", ta("Domácí cheesecaky zdobené malinami, borůvkami, čokoládou a preclíky"))}
@@ -1529,7 +1566,7 @@ def business_node():
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": name, "value": True}
                            for name in AMENITY_FEATURES],
         "areaServed": cities(),
-        "sameAs": [FACEBOOK, INSTAGRAM, FIRMY],
+        "sameAs": [FACEBOOK, EJIDELNICEK, INSTAGRAM, FIRMY],
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Nabídka Cafe Moya", "itemListElement": [
             {"@type": "Offer", "itemOffered": {"@type": "Service", "@id": SITE + path + "#sluzba",
                                                "name": name, "url": SITE + path}}
@@ -1568,8 +1605,8 @@ ROZVOZ_SERVICE = service_node(
 
 DORTY_SERVICE = service_node(
     "/dorty-na-objednavku/", t_seo("Dorty na objednávku a zákusky"), "Cukrářská výroba",
-    t_seo("Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby. "
-          "Poptávka přes web nebo telefon."))
+    t_seo("Dorty na objednávku na narozeniny, výročí, křtiny i firemní akce a zákusky z vlastní výroby, "
+          "včetně bezlepkových. Sweet bar na oslavy a svatby. Poptávka přes web nebo telefon."))
 
 CATERING_SERVICE = service_node(
     "/catering/", t_seo("Obložené mísy, kanapky a catering na míru"), "Catering",
@@ -1953,6 +1990,9 @@ def llms_txt():
         "zapůjčíme vyhřívané gastronádoby; po domluvě dovezeme do Vyškova a okolních obcí; poptávka přes web "
         "nebo telefon",
         "- Dorty na objednávku: na narozeniny, výročí, křtiny i firemní akce; poptávka přes web nebo telefon",
+        "- Sweet bar na oslavy a svatby: dorty a zákusky z vlastní cukrářské výroby (minizákusky, větrníky, "
+        "cheesecaky), na přání i bezlepkové; poptávka přes web nebo telefon",
+        "- Bezlepkové zákusky: ve vitríně v kavárně, označené zelenou kartičkou",
         "- Platba: kartou i stravenkami Edenred, Up, Pluxee",
         "- Parkování: přímo před kavárnou na Sušilově náměstí, hodina parkování zdarma",
         "- Vybavení: bezbariérový přístup, Wi-Fi pro hosty, pejsci vítáni, venkovní zahrádka",
@@ -1967,6 +2007,8 @@ def llms_txt():
               f"- [Ochrana osobních údajů]({SITE}/ochrana-osobnich-udaju/): jak zpracováváme údaje z formulářů",
               f"- [Facebook]({FACEBOOK}): novinky z kavárny",
               f"- [Instagram]({INSTAGRAM}): fotky z kavárny a cukrárny",
+              f"- [E-jídelníček na Facebooku]({EJIDELNICEK}): týdenní jídelníček a každý den fotky jídel "
+              "z poledního menu",
               f"- [Firmy.cz]({FIRMY}): profil kavárny", ""]
     return "\n".join(lines)
 

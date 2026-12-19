@@ -40,7 +40,7 @@ SPECIAL_HINTS = {"Kolik stojí obložené mísy?": "Odpověď skládá web sám 
                      "Celý nápojový lístek mi prosím pošlete, udělám z něj přehlednou část stránky."}
 PLACEHOLDER_INFO = {"cena": "cena z ceníku", "ceny": "ceny z aktuálního poledního menu",
                     "telefon": "telefonní číslo", "obce": "obce, kam vozíme",
-                    "objednavky": "adresa online objednávek", "datum": "poslední den týdne v menu",
+                    "objednavky": "adresa online objednávek", "ejidelnicek": "adresa e-jídelníčku na Facebooku", "datum": "poslední den týdne v menu",
                     "nazev": "název polévky z menu", "tyden": "číslo týdne z menu",
                     "cena_kanapky": "nejnižší cena krabičky kanapek", "pocet": "počet kanapek v krabičce",
                     "osoby": "pro kolik osob krabička stačí", "druhy": "počet druhů kanapek",
@@ -195,6 +195,8 @@ def kind_of(block):
         if block.get("contact"):
             return "Popisek u telefonu a e-mailu"
         return "Řádek otevírací doby" if ".hours" in ctx else "Popisek"
+    if ".fb-box" in ctx:
+        return "Text v rámečku s náhledem e-jídelníčku z Facebooku"
     if ".kind" in ctx:
         return "Údaj na kartě druhu cateringu" if k == "li" else "Text na kartě druhu cateringu"
     if ".box" in ctx:
