@@ -34,6 +34,12 @@ ORDER = "https://cafe-moya.order.app.hd.digital/menus"
 TEL, TEL_H = "+420605226781", "605 226 781"
 TEL2, TEL2_H = "+420702360519", "702 360 519"
 EMAIL = "info@cafemoya.cz"
+# Provozovatel. Na webu s.r.o. musí být firma, sídlo, IČO a zápis v obchodním rejstříku (§ 435 občanského zákoníku).
+OPERATOR = "Pinkava s.r.o."
+OPERATOR_SEAT = "Olšany, 683 01 Olšany"
+OPERATOR_ICO = "08975248"
+OPERATOR_DIC = "CZ08975248"
+OPERATOR_REG = ""      # zápis v obchodním rejstříku, např. „C 123456 vedená u Krajského soudu v Brně“
 FACEBOOK = "https://www.facebook.com/cafemoyarousinov/"
 FIRMY = "https://www.firmy.cz/detail/13414793-cafe-moya-rousinov.html"
 INSTAGRAM = "https://www.instagram.com/cafe.moya/"
@@ -57,6 +63,7 @@ LUNCH_END = "14:00"         # po této hodině ukáže úvodní stránka menu na
 TODAY = datetime.date.today()
 UPDATED = TODAY.isoformat()
 NB = "\u00a0"
+WJ = "\u2060"          # neviditelný spoj: zakáže zalomení řádku (např. za pomlčkou v „21.–25. prosince“)
 
 VILLAGES = ["Viničné Šumice", "Kovalovice", "Pozořice", "Holubice", "Velešovice", "Slavíkovice", "Rousínovec",
             "Vítovice", "Královopolské Vážany", "Kroužek", "Čechyně", "Komořany", "Habrovany", "Olšany", "Tučapy",
@@ -666,6 +673,11 @@ def today_panel():
         out.append(f'<div class="menu-day"{attrs}><div class="menu-day-head"><h3>{d["name"]} {dm(d["date"])}</h3>'
                    f'<p data-when>{tx("Polední menu, {tyden}. týden", tyden=d["week"])}</p></div>{day_body(d)}'
                    f'{GF_LEGEND if day_has_gf(d) else ""}</div>')
+    # Zavřené dny (svátky, dovolená): když už v týdnu nevaříme, úvodní stránka ukáže text z menu (např. ZAVŘENO)
+    # místo věty, že menu připravujeme
+    for d in (x for w in WEEKS for x in w["days"] if x["closed"]):
+        out.append(f'<div class="menu-day" data-day-closed data-date="{d["date"]}" hidden><div class="menu-day-head">'
+                   f'<h3>{d["name"]} {dm(d["date"])}</h3><p data-when></p></div>{day_body(d)}</div>')
     hidden = " hidden" if first else ""
     out.append(f'<div class="menu-day" data-day-fallback{hidden}><div class="menu-day-head"><h3>{tx("Polední menu")}</h3>'
                f'</div><p class="menu-note">{th("Menu na další dny právě připravujeme. Rádi vám ho řekneme na 605 226 781.")}'
@@ -684,7 +696,9 @@ def week_menu(week, suffix=""):
 
 
 def day_links(week, suffix=""):
-    return "".join(f'<a href="#{DAY_IDS[d["name"]][0]}{suffix}" aria-label="{d["name"]}">{DAY_IDS[d["name"]][1]}</a>'
+    # Čtečka obrazovky přečte zkratku i celý den („Po, pondělí 21. 12.“); viditelný text musí být v názvu odkazu
+    return "".join(f'<a href="#{DAY_IDS[d["name"]][0]}{suffix}" '
+                   f'aria-label="{DAY_IDS[d["name"]][1]}, {d["name"].lower()} {dm(d["date"])}">{DAY_IDS[d["name"]][1]}</a>'
                    for d in week["days"])
 
 
@@ -704,7 +718,7 @@ def weeks_html():
         out.append(f'''<section class="sec sec--paper" aria-labelledby="h-tyden{suffix}" data-week-end="{w["end"]}">
 <div class="wrap">
 <div class="week-head">
-<h2 id="h-tyden{suffix}">{w["week"]}. týden, {w["label"]}</h2>
+<h2 id="h-tyden{suffix}">{w["week"]}. týden, {w["label"].replace("–", "–" + WJ, 1)}</h2>
 <nav class="day-jump" aria-label="Dny {w["week"]}. týdne">{day_links(w, suffix)}</nav>{GF_LEGEND if any(day_has_gf(d) for d in w["days"]) else ""}{old}
 </div>
 {week_menu(w, suffix)}
@@ -951,7 +965,7 @@ def form(subject, parts, submit):
                 f'<input type="hidden" name="access_key" value="{esc(WEB3FORMS_KEY)}">'
                 f'<input type="hidden" name="subject" value="{esc(subject)}">'
                 '<input type="hidden" name="from_name" value="Web Cafe Moya">'
-                '<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>')
+                '<input type="checkbox" name="botcheck" tabindex="-1" hidden>')
     else:
         head = (f'<form class="form" data-form data-subject="{esc(subject)}" '
                 f'action="mailto:{EMAIL}" method="post" enctype="text/plain">')
@@ -1078,7 +1092,7 @@ def footer():
             f'<h2>{tx("Sledujte nás")}</h2><ul><li><a href="{FACEBOOK}">Facebook</a></li>'
             f'<li><a href="{INSTAGRAM}">Instagram</a></li>'
             f'<li><a href="{EJIDELNICEK}">{tx("E-jídelníček na Facebooku")}</a></li></ul></div>'
-            f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya</p>'
+            f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya<br>{tx("Provozovatel")}: {operator_html()}</p>'
             f'<ul><li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li>'
             f'<li><button type="button" class="link-btn" data-consent-open>{tx("Nastavení cookies")}</button></li></ul>'
             '</div></div></footer>')
@@ -1093,6 +1107,28 @@ def ring_photo(name, alt):
     files = ", ".join(f"/assets/foto/{name}-{w}.webp {w}w" for w in (400, 800))
     return (f'<div class="page-ring"><img src="/assets/foto/{name}-800.webp" srcset="{files}" '
             f'sizes="{RING_SIZES}" width="800" height="800" alt="{alt}" fetchpriority="high" decoding="async"></div>')
+
+
+def operator_parts():
+    name = OPERATOR.replace(" ", NB)
+    seat = OPERATOR_SEAT.replace("683 01", "683" + NB + "01")
+    reg = f", zapsaná v obchodním rejstříku pod spisovou značkou {OPERATOR_REG}" if OPERATOR_REG else ""
+    return name, seat, reg
+
+
+def operator_full():
+    """Pro zásady ochrany osobních údajů: Pinkava s.r.o., se sídlem …, IČO …"""
+    name, seat, reg = operator_parts()
+    return f"{name}, se sídlem {seat}, IČO{NB}{OPERATOR_ICO}{reg}"
+
+
+def operator_html(lines=False):
+    """Patička a Kontakt: firma, sídlo, IČO, DIČ (a zápis v rejstříku, až bude doplněný)."""
+    name, seat, reg = operator_parts()
+    ids = f"IČO{NB}{OPERATOR_ICO}, DIČ{NB}{OPERATOR_DIC}"
+    if lines:
+        return f"{name}<br>{seat}<br>{ids}" + (f"<br>{html.escape(reg[2].upper() + reg[3:])}" if reg else "")
+    return f"{name}, {seat}, {ids}{html.escape(reg)}"
 
 
 def page_hero(crumb, title, lead, buttons="", facts="", ring=""):
@@ -1488,7 +1524,6 @@ KAVARNA_PAGE = page_hero(
 <p class="muted">{th("Ve všední dny od 8 do 19 h, o víkendu od 9 do 19 h.")}</p>
 </div>
 {COLS}
-<p class="sec-foot muted">{th("[Sem vložíme celý nápojový lístek s cenami.]")}</p>
 </div>
 </section>
 <section class="sec sec--paper" aria-labelledby="h-zahradka">
@@ -1539,6 +1574,8 @@ KONTAKT_PAGE = page_hero(
 <h3>{tx("Parkování a přístup")}</h3>
 <p>{th("Parkovat můžete přímo před kavárnou na Sušilově náměstí s hodinou parkování ZDARMA.")}<br>{th("Do kavárny vede bezbariérový přístup a pejsci jsou u nás vítáni.")}</p>
 <div class="btns"><a class="btn btn-ink" href="{MAPY}">{tx("Navigovat přes Mapy.com")}</a><a class="btn btn-line" href="{GMAPS}">{tx("Google Maps")}</a></div>
+<h3>{tx("Provozovatel")}</h3>
+<p class="muted">{operator_html(lines=True)}</p>
 </div>
 {MAP}
 </div>
@@ -1567,7 +1604,7 @@ PRIVACY_PAGE = page_hero(
 ) + f'''
 <section class="sec sec--paper">
 <div class="wrap prose">
-<p>{th("Správcem osobních údajů je [doplnit: obchodní firma, IČO a sídlo provozovatele] (dále jen „Cafe Moya“).")}</p>
+<p>{th("Správcem osobních údajů je {provozovatel} (dále jen „Cafe Moya“).", provozovatel=operator_full())}</p>
 <h2 class="h3">{tx("Jaké údaje zpracováváme a proč")}</h2>
 <p>{th("Když nám přes web pošlete poptávku dortu nebo cateringu, objednávku mís a kanapek nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.")}</p>
 {FORMS_PRIVACY}
@@ -1642,6 +1679,9 @@ def business_node():
         "logo": SITE + "/assets/apple-touch-icon.png",
         "image": [SITE + "/assets/foto/kavarna-interier-1200.webp", SITE + "/assets/foto/kavarna-zahradka-1200.webp",
                   SITE + "/assets/foto/uvod-kava-1000.webp", SITE + "/assets/foto/kontakt-vchod-kavarna-800.webp"],
+        "legalName": OPERATOR,
+        "taxID": OPERATOR_DIC,
+        "identifier": {"@type": "PropertyValue", "propertyID": "IČO", "value": OPERATOR_ICO},
         "telephone": TEL,
         "email": EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": "Sušilovo náměstí 61/39",
@@ -2101,6 +2141,7 @@ def llms_txt():
         "- Bezlepkové zákusky: ve vitríně v kavárně, označené zelenou kartičkou",
         "- Platba: kartou, elektronickými stravenkami Pluxee (dříve Sodexo) a papírovými stravenkami "
         "Ticket Restaurant a Chèque Déjeuner",
+        f"- Provozovatel: {OPERATOR}, IČO {OPERATOR_ICO}, DIČ {OPERATOR_DIC}, sídlo {OPERATOR_SEAT}",
         "- Parkování: přímo před kavárnou na Sušilově náměstí, hodina parkování zdarma",
         "- Vybavení: bezbariérový přístup, Wi-Fi pro hosty, pejsci vítáni, venkovní zahrádka",
         f"- Bezlepková jídla: {GLUTEN_TEXT[0].lower() + GLUTEN_TEXT[1:]}",
