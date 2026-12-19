@@ -39,6 +39,10 @@ FIRMY = "https://www.firmy.cz/detail/13414793-cafe-moya-rousinov.html"
 INSTAGRAM = "https://www.instagram.com/cafe.moya/"
 # E-jídelníček: samostatná facebooková stránka jen s poledním menu (týdenní jídelníček a denní fotky jídel)
 EJIDELNICEK = "https://www.facebook.com/CafeMoyaVari"
+# Měření návštěvnosti: Google Analytics se spustí jen se souhlasem návštěvníka (lišta dole na stránce).
+# Cloudflare Web Analytics nepoužívá cookies a souhlas nepotřebuje; prázdný token = vypnuto.
+GA_ID = "G-WXX363Q7VB"
+CF_BEACON_TOKEN = "56b40246acc84b3d97a21ff46422f6b8"
 EJIDELNICEK_PLUGIN = ("https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FCafeMoyaVari"
                       "&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true"
                       "&hide_cover=false&show_facepile=false&locale=cs_CZ")
@@ -1072,7 +1076,8 @@ def footer():
             f'<li><a href="{INSTAGRAM}">Instagram</a></li>'
             f'<li><a href="{EJIDELNICEK}">{tx("E-jídelníček na Facebooku")}</a></li></ul></div>'
             f'</div><div class="footer-bottom"><p>© {TODAY.year} Cafe Moya</p>'
-            f'<ul><li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li></ul>'
+            f'<ul><li><a href="/ochrana-osobnich-udaju/">{tx("Ochrana osobních údajů")}</a></li>'
+            f'<li><button type="button" class="link-btn" data-consent-open>{tx("Nastavení cookies")}</button></li></ul>'
             '</div></div></footer>')
 
 
@@ -1517,17 +1522,34 @@ KONTAKT_PAGE = page_hero(
 </div>
 </section>'''
 
+CF_PRIVACY = (f'<p>{th("Návštěvnost měříme také službou Cloudflare Web Analytics. Ta nepoužívá cookies ani jiné ukládání v prohlížeči a pracuje jen se souhrnnými údaji, například s počtem návštěv, prohlíženými stránkami a typem zařízení.")}</p>\n'
+              if CF_BEACON_TOKEN else "")
+
+# Lišta se souhlasem s měřením: skrytá, site.js ji ukáže, dokud návštěvník nevybere
+CONSENT_BAR = (f'<div class="consent" data-consent data-ga="{GA_ID}" role="region" '
+               f'aria-label="{ta("Souhlas s měřením návštěvnosti")}" hidden>'
+               f'<p><strong>{tx("Smíme měřit návštěvnost?")}</strong> '
+               f'{th("S vaším souhlasem použijeme Google Analytics, abychom věděli, co na webu hledáte, a mohli ho zlepšovat.")} '
+               f'<a href="/ochrana-osobnich-udaju/#cookies">{tx("Více informací")}</a></p>'
+               f'<div class="consent-btns"><button type="button" class="btn btn-gold" data-consent-yes>{tx("Povolit měření")}</button>'
+               f'<button type="button" class="btn btn-line" data-consent-no>{tx("Jen nezbytné")}</button></div></div>')
+CF_BEACON = (f'<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+             f'data-cf-beacon=\'{{"token": "{CF_BEACON_TOKEN}"}}\'></script>\n' if CF_BEACON_TOKEN else "")
+
 PRIVACY_PAGE = page_hero(
     tx("Ochrana osobních údajů"), tx("Ochrana osobních údajů"),
-    th("Jak nakládáme s údaji, které nám pošlete přes formuláře na webu.")
+    th("Jak nakládáme s údaji, které nám pošlete přes formuláře na webu, a jak měříme návštěvnost.")
 ) + f'''
 <section class="sec sec--paper">
 <div class="wrap prose">
 <p>{th("Správcem osobních údajů je [doplnit: obchodní firma, IČO a sídlo provozovatele] (dále jen „Cafe Moya“).")}</p>
 <h2 class="h3">{tx("Jaké údaje zpracováváme a proč")}</h2>
 <p>{th("Když nám přes web pošlete poptávku dortu, objednávku mísy nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.")}</p>
-<h2 class="h3">{tx("Cookies")}</h2>
-<p>{th("Web nepoužívá analytické ani reklamní cookies. Mapa na stránkách pochází z OpenStreetMap; při jejím zobrazení se váš prohlížeč připojí k jejich serverům, které návštěvníky nesledují.")}</p>
+<h2 class="h3" id="cookies">{tx("Cookies a měření návštěvnosti")}</h2>
+<p>{th("Bez vašeho souhlasu web neukládá do prohlížeče nic kromě vaší volby v liště se souhlasem, aby se lišta neukazovala znovu.")}</p>
+<p>{th("Když v liště povolíte měření, použijeme službu Google Analytics od společnosti Google Ireland Limited. Ta do prohlížeče uloží cookies _ga a _ga_… s platností až 2 roky a zjistí, které stránky si prohlížíte, odkud jste na web přišli a jaké zařízení používáte. Údaje nám pomáhají web zlepšovat. Google je může zpracovávat i v USA v rámci certifikace EU-US Data Privacy Framework.")}</p>
+<p>{th("Souhlas můžete kdykoli odvolat nebo znovu udělit přes odkaz Nastavení cookies v patičce webu.")}</p>
+{CF_PRIVACY}<p>{th("Mapa na stránkách pochází z OpenStreetMap; při jejím zobrazení se váš prohlížeč připojí k jejich serverům, které návštěvníky nesledují.")}</p>
 <h2 class="h3">{tx("Vaše práva")}</h2>
 <p>{th("Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz a právo vznést námitku. Stačí napsat na info@cafemoya.cz. Stížnost můžete podat u Úřadu pro ochranu osobních údajů ([www.uoou.cz](https://www.uoou.cz)).")}</p>
 </div>
@@ -1853,8 +1875,9 @@ def document(p, ver):
 {vlnka(p["body"])}
 </main>
 {vlnka(footer())}
+{vlnka(CONSENT_BAR)}
 <script src="/assets/site.js?v={ver}" defer></script>
-</body>
+{CF_BEACON}</body>
 </html>
 '''
 
@@ -1916,6 +1939,7 @@ def preview_document(css, js, router):
 {"".join(pages)}
 </main>
 {vlnka(rewrite_for_preview(inline_images(footer())))}
+{vlnka(rewrite_for_preview(CONSENT_BAR))}
 <script>window.MOYA_PREVIEW = true;</script>
 <script>
 {js}
