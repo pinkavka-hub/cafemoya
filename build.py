@@ -49,9 +49,10 @@ EJIDELNICEK_PLUGIN = ("https://www.facebook.com/plugins/page.php?href=https%3A%2
 MAPY = "https://mapy.com/cs/zakladni?source=firm&id=13414793&x=16.882403&y=49.203344&z=17"
 GMAPS = ("https://www.google.com/maps/search/?api=1&query="
          + quote("Cafe Moya, Sušilovo náměstí 61, Rousínov"))
-# Klíč z web3forms.com (poptávky pak chodí na info@cafemoya.cz). Lze ho zadat i v Cloudflare
-# jako proměnnou WEB3FORMS_KEY. Prázdný klíč = formulář jen otevře e-mail s vyplněnými údaji.
-WEB3FORMS_KEY = os.environ.get("WEB3FORMS_KEY", "")
+# Klíč z web3forms.com: poptávky z formulářů chodí na e-mail, na který byl klíč založen.
+# Klíč není tajný (je vidět i v kódu stránky). Proměnná WEB3FORMS_KEY v Cloudflare má přednost.
+# Prázdný klíč = formulář jen otevře e-mail s vyplněnými údaji.
+WEB3FORMS_KEY = os.environ.get("WEB3FORMS_KEY", "81fe616f-e0e1-460a-86fe-abcde3f4949f")
 LUNCH_END = "14:00"         # po této hodině ukáže úvodní stránka menu na další den, kdy vaříme
 TODAY = datetime.date.today()
 UPDATED = TODAY.isoformat()
@@ -1545,6 +1546,9 @@ KONTAKT_PAGE = page_hero(
 
 CF_PRIVACY = (f'<p>{th("Návštěvnost měříme také službou Cloudflare Web Analytics. Ta nepoužívá cookies ani jiné ukládání v prohlížeči a pracuje jen se souhrnnými údaji, například s počtem návštěv, prohlíženými stránkami a typem zařízení.")}</p>\n'
               if CF_BEACON_TOKEN else "")
+# Kdo zprávy z formulářů doručuje (jen když formuláře odesílá Web3Forms)
+FORMS_PRIVACY = (f'<p>{th("Zprávy z formulářů nám na e-mail doručuje služba Web3Forms.")}</p>'
+                 if WEB3FORMS_KEY else "")
 
 # Lišta se souhlasem s měřením: skrytá, site.js ji ukáže, dokud návštěvník nevybere
 CONSENT_BAR = (f'<div class="consent" data-consent data-ga="{GA_ID}" role="region" '
@@ -1565,7 +1569,8 @@ PRIVACY_PAGE = page_hero(
 <div class="wrap prose">
 <p>{th("Správcem osobních údajů je [doplnit: obchodní firma, IČO a sídlo provozovatele] (dále jen „Cafe Moya“).")}</p>
 <h2 class="h3">{tx("Jaké údaje zpracováváme a proč")}</h2>
-<p>{th("Když nám přes web pošlete poptávku dortu, objednávku mísy nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.")}</p>
+<p>{th("Když nám přes web pošlete poptávku dortu nebo cateringu, objednávku mís a kanapek nebo rezervaci stolu, zpracujeme vaše jméno, telefon, e-mail a údaje, které do formuláře napíšete. Použijeme je jen k vyřízení vaší žádosti a uchováme je jen po dobu nezbytně nutnou.")}</p>
+{FORMS_PRIVACY}
 <h2 class="h3" id="cookies">{tx("Cookies a měření návštěvnosti")}</h2>
 <p>{th("Bez vašeho souhlasu web neukládá do prohlížeče nic kromě vaší volby v liště se souhlasem, aby se lišta neukazovala znovu.")}</p>
 <p>{th("Když v liště povolíte měření, použijeme službu Google Analytics od společnosti Google Ireland Limited. Ta do prohlížeče uloží cookies _ga a _ga_… s platností až 2 roky a zjistí, které stránky si prohlížíte, odkud jste na web přišli a jaké zařízení používáte. Údaje nám pomáhají web zlepšovat. Google je může zpracovávat i v USA v rámci certifikace EU-US Data Privacy Framework.")}</p>
