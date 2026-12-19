@@ -403,6 +403,17 @@ p, ul, ol, dl, figure { margin: 0; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 24px; border-top: 1px solid var(--night-line); font-size: 14px; color: var(--night-2); }
 .footer-bottom ul { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .site-footer .footer-bottom a { color: var(--night-2); }
+.link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.link-btn:hover { color: var(--gold); text-decoration: underline; }
+
+/* Lišta se souhlasem s měřením návštěvnosti */
+.consent { position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-width: 560px; padding: 20px 22px; border: 2px solid var(--gold); background: var(--night); color: var(--night-ink); box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+.consent[hidden] { display: none; }
+.consent p { font-size: 15px; }
+.consent strong { display: block; margin-bottom: 4px; font-size: 17px; }
+.consent a { color: inherit; }
+.consent-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.consent-btns .btn { flex: 1 1 160px; }
 
 @media (max-width: 720px) {
   body { font-size: 16px; }

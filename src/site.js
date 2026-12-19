@@ -210,6 +210,63 @@
     });
   });
 
+  // Měření návštěvnosti: Google Analytics se načte, až když návštěvník v liště klikne na „Povolit měření“.
+  // Volba se pamatuje v prohlížeči; v patičce ji jde změnit přes „Nastavení cookies“.
+  var consent = document.querySelector('[data-consent]');
+  var CONSENT_KEY = 'moya-mereni';
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+  var gaLoaded = false;
+  function savedChoice() { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
+  function saveChoice(v) { try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {} }
+  function loadGA(id) {
+    if (gaLoaded || !id || window.MOYA_PREVIEW) return;
+    gaLoaded = true;
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', id);
+  }
+  function dropGA() {
+    gtag('consent', 'update', { analytics_storage: 'denied' });
+    var parts = location.hostname.split('.');
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^_ga/.test(name)) return;
+      document.cookie = name + '=; Max-Age=0; path=/';
+      for (var i = 0; i < parts.length - 1; i++) {
+        document.cookie = name + '=; Max-Age=0; path=/; domain=.' + parts.slice(i).join('.');
+      }
+    });
+  }
+  if (consent) {
+    var gaId = consent.getAttribute('data-ga');
+    var choice = savedChoice();
+    if (choice === 'ano') loadGA(gaId);
+    else if (choice !== 'ne') consent.hidden = false;
+    consent.querySelector('[data-consent-yes]').addEventListener('click', function () {
+      saveChoice('ano');
+      consent.hidden = true;
+      loadGA(gaId);
+    });
+    consent.querySelector('[data-consent-no]').addEventListener('click', function () {
+      var had = gaLoaded || savedChoice() === 'ano';
+      saveChoice('ne');
+      consent.hidden = true;
+      if (had) dropGA();
+    });
+    [].slice.call(document.querySelectorAll('[data-consent-open]')).forEach(function (b) {
+      b.addEventListener('click', function () {
+        consent.hidden = false;
+        consent.querySelector('[data-consent-yes]').focus();
+      });
+    });
+  }
+
   // E-jídelníček na Facebooku: Facebook se načte, až když návštěvník klikne na tlačítko
   [].slice.call(document.querySelectorAll('[data-fb-embed]')).forEach(function (box) {
     var btn = box.querySelector('[data-fb-load]');
