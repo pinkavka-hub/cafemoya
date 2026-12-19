@@ -804,10 +804,12 @@ def canape_sentence():
 
 # Vybavení a služby kavárny (potvrzené majitelem). Používá se ve výpisu „Dobré vědět“,
 # v častých dotazech, ve strukturovaných datech i v llms.txt.
-PAYMENT_TEXT = t("Platit můžete kartou i stravenkami Edenred, Up (dříve Chèque Déjeuner) a Pluxee (dříve Sodexo).")
+PAYMENT_TEXT = t("Platit můžete kartou, elektronickými stravenkami Pluxee (dříve Sodexo) a papírovými stravenkami "
+                 "Ticket Restaurant a Chèque Déjeuner.")
 PARKING_TEXT = t("Parkovat můžete přímo před kavárnou na Sušilově náměstí, hodina parkování je zdarma.")
 GLUTEN_TEXT = t("Vaříme i bezlepková jídla a některá další jídla můžeme připravit bez lepku změnou přílohy.")
-AMENITIES = [t("**Platba kartou** i stravenkami Edenred, Up a Pluxee"), t("**Wi-Fi** pro hosty"),
+AMENITIES = [t("**Možnost platit i kartou**, elektronickými stravenkami Pluxee a papírovými stravenkami "
+               "Ticket Restaurant a Chèque Déjeuner"), t("**Wi-Fi** pro hosty"),
              t("**Bezbariérový přístup**"), t("**Pejsci vítáni**"),
              t("**Parkování přímo před kavárnou**, hodina zdarma"),
              t("**Bezlepková jídla** a úprava dalších jídel bez lepku změnou přílohy")]
@@ -1126,7 +1128,7 @@ HOME = f'''<section class="hero sec--night">
 <p class="muted">{th("Ve všední dny od 11 do 14 h vaříme polévku a pět jídel. Polévka je v ceně menu. Rozvážíme po Rousínově, do Vyškova a [dalších obcí v okolí](/rozvoz-obedu/).")}</p>
 <div class="btns"><a class="btn btn-ink" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na celý týden")}</a></div>
 <p class="small muted">{th("Jak dnešní jídla vypadají? Fotky najdete v našem [e-jídelníčku na Facebooku]({ejidelnicek}).", ejidelnicek=EJIDELNICEK)}</p>
-<p class="small muted">{th("Platit můžete kartou i stravenkami Edenred, Up a Pluxee.")}</p>
+<p class="small muted">{md_html(PAYMENT_TEXT)}</p>
 </div>
 <div class="lunch-menu" data-menu-slot>
 {today_panel()}
@@ -1651,7 +1653,8 @@ def business_node():
         "hasMenu": SITE + "/obedove-menu/",
         "acceptsReservations": True,
         "currenciesAccepted": "CZK",
-        "paymentAccepted": "Platební karta, stravenky Edenred, Up, Pluxee",
+        "paymentAccepted": "Platební karta, elektronické stravenky Pluxee, papírové stravenky Ticket Restaurant "
+                           "a Chèque Déjeuner",
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": name, "value": True}
                            for name in AMENITY_FEATURES],
         "areaServed": cities(),
@@ -2091,7 +2094,8 @@ def llms_txt():
         "- Sweet bar na oslavy a svatby: dorty a zákusky z vlastní cukrářské výroby (minizákusky, větrníky, "
         "cheesecaky), na přání i bezlepkové; poptávka přes web nebo telefon",
         "- Bezlepkové zákusky: ve vitríně v kavárně, označené zelenou kartičkou",
-        "- Platba: kartou i stravenkami Edenred, Up, Pluxee",
+        "- Platba: kartou, elektronickými stravenkami Pluxee (dříve Sodexo) a papírovými stravenkami "
+        "Ticket Restaurant a Chèque Déjeuner",
         "- Parkování: přímo před kavárnou na Sušilově náměstí, hodina parkování zdarma",
         "- Vybavení: bezbariérový přístup, Wi-Fi pro hosty, pejsci vítáni, venkovní zahrádka",
         f"- Bezlepková jídla: {GLUTEN_TEXT[0].lower() + GLUTEN_TEXT[1:]}",
