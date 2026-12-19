@@ -812,10 +812,10 @@ AMENITIES = [t("**Možnost platit i kartou**, elektronickými stravenkami Pluxee
                "Ticket Restaurant a Chèque Déjeuner"), t("**Wi-Fi** pro hosty"),
              t("**Bezbariérový přístup**"), t("**Pejsci vítáni**"),
              t("**Parkování přímo před kavárnou**, hodina zdarma"),
-             t("**Bezlepková jídla** a úprava dalších jídel bez lepku změnou přílohy")]
+             t("**Bezlepkové zákusky, bezlepková jídla** a úprava dalších jídel bez lepku změnou přílohy")]
 AMENITY_FEATURES = [t_seo(a) for a in ("Platba kartou", "Wi-Fi", "Bezbariérový přístup", "Psi vítáni",
                                        "Parkování před kavárnou, hodina zdarma", "Venkovní zahrádka",
-                                       "Bezlepková jídla")]
+                                       "Bezlepkové zákusky", "Bezlepková jídla")]
 
 
 def perks():
