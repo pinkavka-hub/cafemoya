@@ -737,8 +737,8 @@ def canape_boxes():
 
 def kind_card(href, name, text, facts, link):
     """Karta jednoho druhu cateringu v rozcestníku na začátku stránky Catering."""
-    items = "".join(f"<li>{f}</li>" for f in facts)
-    return (f'<div class="kind"><h3>{name}</h3><p>{text}</p><ul class="perks">{items}</ul>'
+    items = f'<ul class="perks">{"".join(f"<li>{f}</li>" for f in facts)}</ul>' if facts else ""
+    return (f'<div class="kind"><h3>{name}</h3><p>{text}</p>{items}'
             f'<a class="btn btn-line" href="{href}">{link}</a></div>')
 
 
@@ -1533,11 +1533,38 @@ PRIVACY_PAGE = page_hero(
 </div>
 </section>'''
 
+# Stránka 404 jako rozcestník: karty na všechny hlavní stránky webu
+NOTFOUND_LINKS = (
+    kind_card("/obedove-menu/", tx("Polední menu"),
+              th("Každý všední den polévka a pět hlavních jídel. Výdej od 11 do 14 hodin."), [],
+              tx("Menu na tento týden"))
+    + kind_card("/rozvoz-obedu/", tx("Rozvoz obědů"),
+                th("Obědy vám zdarma přivezeme do Rousínova, Vyškova a okolních obcí."), [],
+                tx("Jak funguje rozvoz"))
+    + kind_card("/kavarna/", tx("Kavárna"),
+                th("Výběrová i klasická káva, snídaně, zákusky a sklenka vína. Otevřeno každý den."), [],
+                tx("O kavárně"))
+    + kind_card("/dorty-na-objednavku/", tx("Dorty a zákusky"),
+                th("Dorty na objednávku, zákusky z naší cukrářské výroby i sweet bar na oslavu."), [],
+                tx("Dorty na objednávku"))
+    + kind_card("/catering/", tx("Catering"),
+                th("Obložené mísy, kanapky v krabičkách a catering na míru s teplým i studeným rautem."), [],
+                tx("Nabídka cateringu"))
+    + kind_card("/kontakt/", tx("Kontakt"),
+                th("Adresa na Sušilově náměstí, otevírací doba, parkování i telefon."), [],
+                tx("Kontakt a otevírací doba")))
+
 NOTFOUND_PAGE = f'''<section class="sec sec--night">
 <div class="wrap prose">
 <h1>{tx("Tuhle stránku jsme nenašli")}</h1>
-<p class="lead muted">{th("Možná se změnila adresa. Zkuste polední menu nebo úvodní stránku.")}</p>
+<p class="lead muted">{th("Možná se změnila adresa nebo je v odkazu překlep. Vyberte si, kam chcete pokračovat, nebo nám zavolejte na 605 226 781.")}</p>
 <div class="btns"><a class="btn btn-gold" href="/obedove-menu/">{tx("Polední menu")}</a><a class="btn btn-line" href="/">{tx("Úvodní stránka")}</a></div>
+</div>
+</section>
+<section class="sec sec--paper" aria-labelledby="h-kam-dal">
+<div class="wrap">
+<h2 id="h-kam-dal">{tx("Kam dál?")}</h2>
+<div class="kinds">{NOTFOUND_LINKS}</div>
 </div>
 </section>'''
 
