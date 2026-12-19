@@ -176,6 +176,13 @@ p, ul, ol, dl, figure { margin: 0; }
 .page-hero .wrap { position: relative; z-index: 1; }
 /* Zlatý kruh na podstránkách: drží se pravého okraje obsahu (ne okna), takže je celý vidět i na širokém monitoru */
 .page-hero .wrap::after { content: ""; position: absolute; top: 50%; right: clamp(20px, 4vw, 40px); height: min(400px, 27vw, calc(100% + 40px)); aspect-ratio: 1; border: 2px solid var(--gold); border-radius: 50%; transform: translateY(-50%); pointer-events: none; }
+/* Fotka ve zlatém kruhu: stejné místo a velikost jako prázdný kruh, text si vedle něj nechá místo.
+   Fotka je od zlaté linky odsazená stejně jako na úvodní stránce. */
+.page-hero--photo .wrap { padding-right: calc(clamp(20px, 4vw, 40px) + min(400px, 27vw) + 40px); }
+.page-hero--photo .wrap::after { display: none; }
+.page-ring { position: absolute; top: 50%; right: clamp(20px, 4vw, 40px); height: min(400px, 27vw, calc(100% + 40px)); aspect-ratio: 1; transform: translateY(-50%); }
+.page-ring::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: 50%; }
+.page-ring img { position: absolute; inset: 5%; width: 90%; height: 90%; border-radius: 50%; object-fit: cover; }
 .page-hero h1 { max-width: 22ch; }
 .page-hero .lead { margin-top: 20px; max-width: 46ch; color: var(--night-2); }
 .page-hero .btns { margin-top: 32px; }
@@ -418,6 +425,9 @@ p, ul, ol, dl, figure { margin: 0; }
 @media (max-width: 720px) {
   body { font-size: 16px; }
   .hero-media .ring { max-width: 300px; }
+  /* Na mobilu je kruh s fotkou pod tlačítky, aby nepřekážel textu */
+  .page-hero--photo .wrap { padding-right: clamp(20px, 4vw, 40px); }
+  .page-ring { position: relative; top: auto; right: auto; width: min(280px, 72vw); height: auto; margin: 36px auto 0; transform: none; }
   .btns .btn { flex: 1 1 220px; }
   .menu-list li { gap: 16px; }
   .faq details { padding: 0 18px; }
