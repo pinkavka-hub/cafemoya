@@ -210,6 +210,29 @@
     });
   });
 
+  // E-jídelníček na Facebooku: Facebook se načte, až když návštěvník klikne na tlačítko
+  [].slice.call(document.querySelectorAll('[data-fb-embed]')).forEach(function (box) {
+    var btn = box.querySelector('[data-fb-load]');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      [].slice.call(box.children).forEach(function (el) {
+        if (!el.classList.contains('fb-fallback')) box.removeChild(el);
+      });
+      box.classList.add('is-loaded');
+      var w = Math.max(180, Math.min(500, Math.floor(box.clientWidth)));
+      var frame = document.createElement('iframe');
+      frame.src = box.getAttribute('data-src').replace(/width=\d+/, 'width=' + w);
+      frame.width = w;
+      frame.height = 640;
+      frame.title = box.getAttribute('data-title') || '';
+      frame.className = 'fb-frame';
+      frame.setAttribute('allow', 'encrypted-media; picture-in-picture; web-share');
+      box.insertBefore(frame, box.firstChild);
+      var fallback = box.querySelector('.fb-fallback');
+      if (fallback) fallback.hidden = false;
+    });
+  });
+
   function show(el, text) {
     if (!el) return;
     el.textContent = text;

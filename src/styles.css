@@ -292,6 +292,14 @@ p, ul, ol, dl, figure { margin: 0; }
 .platter dd { margin: 0; font-size: 20px; font-weight: 800; color: var(--price); white-space: nowrap; }
 .note-box { margin-top: 32px; padding: 20px 24px; background: var(--ph); font-weight: 600; }
 .prose > .note-box { margin-top: 24px; }
+
+/* E-jídelníček na Facebooku: rámeček, ve kterém se náhled příspěvků načte až po kliknutí */
+.fb-box { display: grid; justify-items: start; gap: 14px; width: 100%; max-width: 500px; padding: 28px; border: 2px solid var(--line); }
+.fb-box-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
+.fb-box.is-loaded { padding: 0; border: 0; }
+.fb-frame { display: block; max-width: 100%; border: 0; background: var(--ph); }
+.fb-fallback[hidden] { display: none; }
+@media (max-width: 720px) { .fb-box:not(.is-loaded) { padding: 22px; } }
 .sec-btns { margin-top: 32px; }
 
 /* Rozcestník tří druhů cateringu */
