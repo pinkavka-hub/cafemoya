@@ -146,6 +146,27 @@
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč';
   }
 
+  /* Do e-mailu s poptávkou: pole pojmenovaná jako na webu, bez prázdných a s datem 20. 1. 2027.
+     Technická pole Web3Forms a „email“ (z něj se bere adresa pro odpověď) zůstávají, jak jsou. */
+  var KEEP = ['access_key', 'subject', 'from_name', 'botcheck', 'email'];
+  function readable(form, data) {
+    var out = new FormData();
+    data.forEach(function (value, key) {
+      if (typeof value === 'string' && !value.trim()) return;
+      var el = form.elements.namedItem(key);
+      if (el && el.id && KEEP.indexOf(key) < 0) {
+        var label = form.querySelector('label[for="' + el.id + '"]');
+        if (label) key = label.textContent.replace('*', '').replace(/\u00a0/g, ' ').replace(/\u2060/g, '').trim();
+        if (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          var p = value.split('-');
+          value = Number(p[2]) + '. ' + Number(p[1]) + '. ' + p[0];
+        }
+      }
+      out.append(key, value);
+    });
+    return out;
+  }
+
   /* Formuláře: poptávka dortu, objednávka mís, rezervace stolu */
   [].slice.call(d.querySelectorAll('form[data-form]')).forEach(function (form) {
     form.addEventListener('submit', function (e) {
@@ -180,6 +201,7 @@
             placed = true;
           });
         }
+        data = readable(form, data);
         fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
           .then(function (r) {
             if (!r.ok) throw new Error('send');
