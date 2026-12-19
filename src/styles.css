@@ -83,6 +83,8 @@ p, ul, ol, dl, figure { margin: 0; }
 .wrap { max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 40px); }
 .sec { padding-block: clamp(64px, 8vw, 96px); }
 .sec--tight { padding-top: 0; }
+/* Světlá sekce hned za černou potřebuje horní odsazení, jinak nadpis sedí přímo na černém pruhu */
+.sec--night + .sec--tight, .page-hero + .sec--tight { padding-top: clamp(64px, 8vw, 96px); }
 .sec--paper { background: var(--paper); color: var(--ink); }
 .sec--night { background: var(--night); color: var(--night-ink); }
 .muted { color: var(--ink-2); }
