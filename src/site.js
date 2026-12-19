@@ -37,6 +37,7 @@
   var weekendSec = d.querySelector('[data-lunch-section="weekend"]');
   if (weekdaySec && weekendSec) {
     var blocks = [].slice.call(d.querySelectorAll('[data-day-block]'));
+    var closedDays = [].slice.call(d.querySelectorAll('[data-day-closed]'));
     var slotWeekday = weekdaySec.querySelector('[data-menu-slot]');
     var slotWeekend = weekendSec.querySelector('[data-menu-slot]');
     var photo = weekendSec.querySelector('[data-weekend-photo]');
@@ -76,8 +77,24 @@
         var when = pick.querySelector('[data-when]');
         if (when) { when.textContent = label; when.className = 'today-badge'; }
       }
+      /* Už v týdnu nevaříme a dnes nebo v další dny je v menu zavřeno (svátek): ukázat to místo „připravujeme“ */
+      var closedPick = null;
+      if (!pick && !showWeekend) {
+        closedPick = closedDays.filter(function (b) { return b.getAttribute('data-date') >= today; })[0] || null;
+      }
+      closedDays.forEach(function (b) { b.hidden = b !== closedPick; });
+      if (closedPick) {
+        var cd = closedPick.getAttribute('data-date');
+        var cw = closedPick.querySelector('[data-when]');
+        slotWeekday.appendChild(closedPick);
+        if (cw) {
+          cw.textContent = cd === today ? 'Dnes' : cd === addDays(today, 1) ? 'Zítra' : DAY_IN[weekday(cd)];
+          cw.className = 'today-badge';
+        }
+      }
+
       if (photo) photo.hidden = !!pick;
-      if (fallback) fallback.hidden = showWeekend || !!pick;
+      if (fallback) fallback.hidden = showWeekend || !!pick || !!closedPick;
     };
 
     update();
@@ -100,6 +117,21 @@
     var badge = day.querySelector('.today-badge');
     if (badge) badge.hidden = false;
   }
+
+  /* Lišta „Máte vybráno?“ na stránce s menu: vyjede, až je nadpis týdne celý nad ní, aby ho nezakrývala */
+  [].slice.call(d.querySelectorAll('.order-bar')).forEach(function (bar) {
+    var head = bar.parentElement.querySelector('.week-head');
+    if (!head) return;
+    var ticking = false;
+    var place = function () {
+      ticking = false;
+      bar.classList.toggle('is-waiting', head.getBoundingClientRect().bottom > window.innerHeight - bar.offsetHeight - 16);
+    };
+    var later = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(place); } };
+    place();
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+  });
 
   /* Objednávka mís: počty kusů tlačítky −/+, souhrn a cena celkem */
   [].slice.call(d.querySelectorAll('[data-platter-picker]')).forEach(function (picker) {
