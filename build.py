@@ -1081,12 +1081,25 @@ def footer():
             '</div></div></footer>')
 
 
-def page_hero(crumb, title, lead, buttons="", facts=""):
+# Velikost fotky ve zlatém kruhu podstránky (90 % kruhu), aby si prohlížeč vybral správný soubor
+RING_SIZES = "(max-width: 720px) 252px, (max-width: 1480px) 25vw, 360px"
+
+
+def ring_photo(name, alt):
+    """Fotka ve zlatém kruhu v úvodu podstránky: čtverec 400 a 800 px (soubory {name}-400.webp a {name}-800.webp)."""
+    files = ", ".join(f"/assets/foto/{name}-{w}.webp {w}w" for w in (400, 800))
+    return (f'<div class="page-ring"><img src="/assets/foto/{name}-800.webp" srcset="{files}" '
+            f'sizes="{RING_SIZES}" width="800" height="800" alt="{alt}" fetchpriority="high" decoding="async"></div>')
+
+
+def page_hero(crumb, title, lead, buttons="", facts="", ring=""):
+    """Úvod podstránky. ring = ring_photo(...) vloží fotku do zlatého kruhu, jinak zůstane kruh prázdný."""
     btns = f'<div class="btns">{buttons}</div>' if buttons else ""
-    return ('<section class="page-hero"><div class="wrap">'
+    cls = "page-hero page-hero--photo" if ring else "page-hero"
+    return (f'<section class="{cls}"><div class="wrap">'
             f'<nav class="crumbs" aria-label="Drobečková navigace"><ol><li><a href="/">{tx("Úvod")}</a></li>'
             f'<li><span aria-current="page">{crumb}</span></li></ol></nav>'
-            f'<h1>{title}</h1><p class="lead">{lead}</p>{facts}{btns}</div></section>')
+            f'<h1>{title}</h1><p class="lead">{lead}</p>{facts}{btns}{ring}</div></section>')
 
 
 def hero_facts(items):
@@ -1212,6 +1225,7 @@ MENU_PAGE = page_hero(
     f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd online")}</a><a class="btn btn-line" href="/rozvoz-obedu/">{tx("Jak funguje rozvoz")}</a>',
     hero_facts([(tx("Výdej"), tx("Po–Pá 11:00–14:00")), (tx("Výhoda"), tx("Polévka vždy v ceně menu")),
                 (tx("Doprava"), tx("Rozvoz obědů zdarma"))]),
+    ring=ring_photo("poledni-menu-pecene-maso", ta("Plátky pečeného masa s opečenými bramborami, omáčkou a rukolou s klíčky"))
 ) + f'''
 {weeks_html()}
 {EJIDELNICEK_SECTION}
@@ -1245,7 +1259,8 @@ PACKAGING_WHY = (tx("Vlastní jídlonosič zdarma, nebo menu box za 15\u00a0Kč"
 ROZVOZ_PAGE = page_hero(
     tx("Rozvoz obědů"), tx("Rozvoz obědů zdarma v Rousínově, Vyškově a okolí"),
     th("Polední menu vám přivezeme domů i do kanceláře. Rozvoz je zdarma a polévka je v ceně menu."),
-    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na tento týden")}</a>'
+    f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na tento týden")}</a>',
+    ring=ring_photo("rozvoz-obedu-predani", ta("Předání obědu v papírové tašce u dveří zákazníka"))
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-jak">
 <div class="wrap">
@@ -1302,7 +1317,8 @@ DORTY_PAGE = page_hero(
     tx("Dorty a zákusky"), tx("Dorty na objednávku a zákusky z naší cukrářské výroby"),
     th("Zákusky a dezerty vyrábíme sami v naší cukrářské výrobě přímo v Rousínově. Na objednávku upečeme dort "
        "na narozeniny, výročí i firemní oslavu."),
-    f'<a class="btn btn-gold" href="#poptavka-dortu">{tx("Poptat dort")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
+    f'<a class="btn btn-gold" href="#poptavka-dortu">{tx("Poptat dort")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>',
+    ring=ring_photo("dorty-kava-zakusky", ta("Pistáciový zákusek s jahodami, čokoládový dezert a káva s latte art na stole v kavárně"))
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-dort">
 <div class="wrap split">
@@ -1371,7 +1387,8 @@ CATERING_PAGE = page_hero(
     th("Chystáte firemní poradu, rodinnou oslavu nebo svatební raut? Připravíme pro vás studené obložené mísy, "
        "chlebíčky a kanapky i teplý catering s řízečky, žebry či grilovaným masem. Rozvážíme po Rousínově, "
        "do Vyškova i okolí."),
-    f'<a class="btn btn-gold" href="#objednavka-misy">{tx("Objednat mísy a kanapky")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>'
+    f'<a class="btn btn-gold" href="#objednavka-misy">{tx("Objednat mísy a kanapky")}</a><a class="btn btn-line" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a>',
+    ring=ring_photo("catering-raut-stul", ta("Catering na míru: vyhřívaná gastronádoba, pečená žebra s chlebem, kanapky a bramborový salát"))
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-druhy">
 <div class="wrap">
@@ -1446,7 +1463,8 @@ KAVARNA_PAGE = page_hero(
     tx("Kavárna"), tx("Rodinná kavárna na Sušilově náměstí v Rousínově"),
     th("Výběrová i klasická směsná káva, filtrovaná káva, zákusky z naší cukrárny, snídaně i sklenka vína. "
        "Otevřeno každý den, za hezkého počasí i na zahrádce."),
-    f'<a class="btn btn-gold" href="#rezervace">{tx("Rezervovat stůl")}</a><a class="btn btn-line" href="/kontakt/">{tx("Otevírací doba")}</a>'
+    f'<a class="btn btn-gold" href="#rezervace">{tx("Rezervovat stůl")}</a><a class="btn btn-line" href="/kontakt/">{tx("Otevírací doba")}</a>',
+    ring=ring_photo("kavarna-espresso", ta("Espresso teče z páky kávovaru do šálku na baru kavárny"))
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-onas">
 <div class="wrap split">
@@ -1500,7 +1518,8 @@ KAVARNA_PAGE = page_hero(
 KONTAKT_PAGE = page_hero(
     tx("Kontakt"), tx("Kontakt a otevírací doba"),
     th("Najdete nás v centru Rousínova na Sušilově náměstí. Rádi vám poradíme s objednávkou i rezervací."),
-    f'<a class="btn btn-gold" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a><a class="btn btn-line" href="mailto:{EMAIL}">{tx("Napsat e-mail")}</a>'
+    f'<a class="btn btn-gold" href="tel:{TEL}">{tx("Zavolat {telefon}", telefon=TEL_H)}</a><a class="btn btn-line" href="mailto:{EMAIL}">{tx("Napsat e-mail")}</a>',
+    ring=ring_photo("kontakt-vchod-kavarna", ta("Vchod do kavárny Cafe Moya na Sušilově náměstí v Rousínově"))
 ) + f'''
 <section class="sec sec--paper" aria-labelledby="h-adresa">
 <div class="wrap contact">
@@ -1615,7 +1634,7 @@ def business_node():
         "url": SITE + "/",
         "logo": SITE + "/assets/apple-touch-icon.png",
         "image": [SITE + "/assets/foto/kavarna-interier-1200.webp", SITE + "/assets/foto/kavarna-zahradka-1200.webp",
-                  SITE + "/assets/foto/uvod-kava-1000.webp"],
+                  SITE + "/assets/foto/uvod-kava-1000.webp", SITE + "/assets/foto/kontakt-vchod-kavarna-800.webp"],
         "telephone": TEL,
         "email": EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": "Sušilovo náměstí 61/39",
@@ -1796,7 +1815,8 @@ PAGES = [
     dict(path="/kontakt/", title=t("Kontakt a otevírací doba – Cafe Moya Rousínov"),
          desc=t("Cafe Moya, Sušilovo náměstí 61/39, Rousínov. Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h. "
                 "Parkování přímo před kavárnou, hodina zdarma. Telefon 605 226 781."),
-         body=KONTAKT_PAGE, crumb=t("Kontakt"), page_type="ContactPage"),
+         body=KONTAKT_PAGE, crumb=t("Kontakt"), page_type="ContactPage",
+         image="/assets/foto/kontakt-vchod-kavarna-800.webp"),
     dict(path="/ochrana-osobnich-udaju/", title=t("Ochrana osobních údajů | Cafe Moya"),
          desc=t("Jak Cafe Moya nakládá s osobními údaji, které nám pošlete přes formuláře na webu."),
          body=PRIVACY_PAGE, crumb=t("Ochrana osobních údajů"), sitemap=False),
