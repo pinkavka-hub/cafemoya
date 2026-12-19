@@ -595,9 +595,28 @@ def text_html(s):
     return html.escape(s, quote=False)
 
 
+def gluten_free(alg):
+    """Bez lepku = alergeny jsou vyplněné a není mezi nimi 1 (obiloviny obsahující lepek).
+    Když alergeny vyplněné nejsou, ikonku nedáváme: nevíme, jestli jídlo lepek opravdu neobsahuje."""
+    return bool(alg) and "1" not in [x.strip() for x in alg.split(",")]
+
+
+GF_ICON = f'<span class="gf" role="img" aria-label="{ta("bez lepku")}" title="{ta("Bez lepku")}"></span>'
+GF_LEGEND = (f'<p class="gf-legend">{GF_ICON}'
+             f'<span>{th("Bez lepku – v jídle není alergen 1 (obiloviny obsahující lepek).")}</span></p>')
+
+
+def day_has_gf(day):
+    if day["closed"]:
+        return False
+    algs = ([day["soup"][1]] if day["soup"] else []) + [x[2] for x in day["dishes"]]
+    return any(gluten_free(a) for a in algs)
+
+
 def soup_li(soup):
     name, alg = soup
-    alg = f' <span class="alg">({alg})</span>' if alg else ""
+    gf = GF_ICON if gluten_free(alg) else ""
+    alg = f' <span class="alg">({alg}){gf}</span>' if alg else ""
     if "polévk" in name.lower():        # „Dršťková polévka“ – bez další předpony „Polévka:“
         soup = text_html(name)
     else:
@@ -608,8 +627,9 @@ def soup_li(soup):
 
 def dish_li(i, dish):
     name, garnish, alg, price = dish
+    gf = GF_ICON if gluten_free(alg) else ""
     g = f' <span class="garnish">{text_html(garnish)}</span>' if garnish else ""
-    alg = f' <span class="alg">({alg})</span>' if alg else ""
+    alg = f' <span class="alg">({alg}){gf}</span>' if alg else ""
     cena = kc(price) if price else ""
     return (f'<li><span class="dish"><span class="num">{i}.</span><b>{text_html(name)}</b>{g}{alg}</span>'
             f'<span class="price">{cena}</span></li>')
@@ -639,7 +659,8 @@ def today_panel():
     for d in days:
         attrs = f' data-day-block data-date="{d["date"]}"' + ("" if d is first else " hidden")
         out.append(f'<div class="menu-day"{attrs}><div class="menu-day-head"><h3>{d["name"]} {dm(d["date"])}</h3>'
-                   f'<p data-when>{tx("Polední menu, {tyden}. týden", tyden=d["week"])}</p></div>{day_body(d)}</div>')
+                   f'<p data-when>{tx("Polední menu, {tyden}. týden", tyden=d["week"])}</p></div>{day_body(d)}'
+                   f'{GF_LEGEND if day_has_gf(d) else ""}</div>')
     hidden = " hidden" if first else ""
     out.append(f'<div class="menu-day" data-day-fallback{hidden}><div class="menu-day-head"><h3>{tx("Polední menu")}</h3>'
                f'</div><p class="menu-note">{th("Menu na další dny právě připravujeme. Rádi vám ho řekneme na 605 226 781.")}'
@@ -679,7 +700,7 @@ def weeks_html():
 <div class="wrap">
 <div class="week-head">
 <h2 id="h-tyden{suffix}">{w["week"]}. týden, {w["label"]}</h2>
-<nav class="day-jump" aria-label="Dny {w["week"]}. týdne">{day_links(w, suffix)}</nav>{old}
+<nav class="day-jump" aria-label="Dny {w["week"]}. týdne">{day_links(w, suffix)}</nav>{GF_LEGEND if any(day_has_gf(d) for d in w["days"]) else ""}{old}
 </div>
 {week_menu(w, suffix)}
 {ORDER_BAR}
@@ -1629,13 +1650,18 @@ def menu_node():
         items = []
         if d["soup"]:
             soup, alg = d["soup"]
-            items.append({"@type": "MenuItem", "name": soup,
-                          "description": t_seo("Polévka v ceně menu.") + (f" Alergeny: {alg}" if alg else "")})
+            item = {"@type": "MenuItem", "name": soup,
+                    "description": t_seo("Polévka v ceně menu.") + (f" Alergeny: {alg}" if alg else "")}
+            if gluten_free(alg):
+                item["suitableForDiet"] = "https://schema.org/GlutenFreeDiet"
+            items.append(item)
         for name, garnish, alg, price in d["dishes"]:
             desc = ". ".join(x for x in (garnish, f"Alergeny: {alg}" if alg else "") if x)
             item = {"@type": "MenuItem", "name": name}
             if desc:
                 item["description"] = desc
+            if gluten_free(alg):
+                item["suitableForDiet"] = "https://schema.org/GlutenFreeDiet"
             if price:
                 item["offers"] = {"@type": "Offer", "price": str(price), "priceCurrency": "CZK",
                                   "validFrom": d["date"], "validThrough": d["date"]}
@@ -1937,7 +1963,7 @@ def llms_menu():
     out = []
     for w in WEEKS:
         out += [f"Polední menu, {w['week']}. týden ({plain(w['label'])}); polévka je v ceně menu, "
-                "čísla v závorkách jsou alergeny:", ""]
+                "čísla v závorkách jsou alergeny, „bez lepku“ znamená jídlo bez alergenu 1:", ""]
         for d in w["days"]:
             head = f"- {d['name']} {plain(dm(d['date']))}: "
             if d["closed"]:
@@ -1948,10 +1974,11 @@ def llms_menu():
                 soup, alg = d["soup"]
                 label = soup[0].lower() + soup[1:]
                 label = label if "polévk" in label else "polévka " + label
-                parts.append(label + (f" ({alg})" if alg else ""))
+                parts.append(label + (f" ({alg})" if alg else "") + (" – bez lepku" if gluten_free(alg) else ""))
             for i, (name, garnish, alg, price) in enumerate(d["dishes"], 1):
                 parts.append(f"{i}. {name}" + (f", {garnish}" if garnish else "")
-                             + (f" ({alg})" if alg else "") + (f" {plain(kc(price))}" if price else ""))
+                             + (f" ({alg})" if alg else "") + (" – bez lepku" if gluten_free(alg) else "")
+                             + (f" {plain(kc(price))}" if price else ""))
             out.append(head + ("; ".join(parts) if parts else "menu doplníme"))
         out.append("")
     return out

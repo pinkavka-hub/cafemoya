@@ -195,6 +195,8 @@ def kind_of(block):
         if block.get("contact"):
             return "Popisek u telefonu a e-mailu"
         return "Řádek otevírací doby" if ".hours" in ctx else "Popisek"
+    if ".gf-legend" in ctx:
+        return "Vysvětlivka k ikonce bez lepku v poledním menu"
     if ".fb-box" in ctx:
         return "Text v rámečku s náhledem e-jídelníčku z Facebooku"
     if ".kind" in ctx:
