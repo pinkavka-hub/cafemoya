@@ -2066,15 +2066,35 @@ def preview_document(css, js, router, jana="", vanoce=""):
 '''
 
 # ---------------------------------------------------------------- doplňkové soubory
-OLD_URLS = [("inpage/poledni-menu", "/obedove-menu/"), ("inpage/poledni-menu-old", "/obedove-menu/"),
-            ("inpage/jak-u-nas-rozvoz-funguje", "/rozvoz-obedu/"),
-            ("inpage/potvrzeni-objednavky-rozvozu", "/rozvoz-obedu/"),
-            ("inpage/oblozene-misy", "/catering/"), ("inpage/silvestrovske-oslavy", "/catering/"),
-            ("inpage/kontakt", "/kontakt/")]
+# Staré adresy webu z inPage (podle jeho sitemap.xml, 12/2026) → nové stránky, trvale (301).
+OLD_URLS = [
+    # polední menu a rozvoz
+    ("inpage/poledni-menu", "/obedove-menu/"), ("inpage/poledni-menu-old", "/obedove-menu/"),
+    ("inpage/jak-u-nas-rozvoz-funguje", "/rozvoz-obedu/"),
+    ("inpage/potvrzeni-objednavky-rozvozu", "/rozvoz-obedu/"),
+    ("inpage/obedove-menu-pro-firemni-zakazniky", "/rozvoz-obedu/"),   # až bude stránka Obědy pro firmy, přesměrovat na ni
+    # catering
+    ("inpage/oblozene-misy", "/catering/"), ("inpage/silvestrovske-oslavy", "/catering/"),
+    ("inpage/silvestr-2022", "/catering/"), ("inpage/chlebicky-new", "/catering/"),
+    ("inpage/mini-chlebicky", "/catering/"),
+    ("fotogalerie/oblozene-misy", "/catering/"), ("fotogalerie/chlebicky", "/catering/"),
+    # cukrárna a kavárna
+    ("inpage/vanocni-cukrovi", "/dorty-na-objednavku/"),
+    ("inpage/kavarna", "/kavarna/"), ("fotogalerie/snidane", "/kavarna/"),
+    # kontakt
+    ("inpage/kontakt", "/kontakt/"), ("kontaktovat", "/kontakt/"),
+    ("inpage/text-pred-kontaktni-formular", "/kontakt/"),
+    # úvod a pomocné stránky inPage
+    ("inpage/uvod-352", "/"), ("inpage/nabidka-prace", "/"),
+    ("mapa-webu", "/"), ("vyhledavani", "/"), ("stahnout", "/"), ("fotogalerie", "/"),
+]
+# Cokoli dalšího pod těmito složkami (akce, galerie, šablona e-shopu…) → úvodní stránka
+OLD_PREFIXES = ["inpage", "fotogalerie", "kategorie"]
 
 
 def htaccess():
     rules = "\n".join(f"RewriteRule ^{old}/?$ {new} [R=301,L]" for old, new in OLD_URLS)
+    prefixes = "|".join(OLD_PREFIXES)
     return f"""# Cafe Moya – nastavení pro hostingy s Apache (Wedos, Forpsi, Active24 a další)
 RewriteEngine On
 
@@ -2085,7 +2105,7 @@ RewriteRule ^ https://www.cafemoya.cz%{{REQUEST_URI}} [R=301,L]
 
 # Staré adresy z inPage přesměrovat na nové stránky
 {rules}
-RewriteRule ^inpage/ / [R=301,L]
+RewriteRule ^({prefixes})(/|$) / [R=301,L]
 
 ErrorDocument 404 /404.html
 
@@ -2108,9 +2128,10 @@ ErrorDocument 404 /404.html
 
 
 def redirects():
-    lines = [f"/{old}/  {new}  301" for old, new in OLD_URLS]
-    lines.append("/inpage/*  /  301")
-    return "# Netlify / Cloudflare Pages: staré adresy z inPage\n" + "\n".join(lines) + "\n"
+    """_redirects pro Cloudflare (Workers i Pages): nejdřív přesné adresy (s lomítkem na konci i bez), pak složky."""
+    lines = [f"/{old}{end}  {new}  301" for old, new in OLD_URLS for end in ("/", "")]
+    lines += [f"/{prefix}/*  /  301" for prefix in OLD_PREFIXES]
+    return "# Staré adresy webu z inPage → nové stránky (301 = trvale)\n" + "\n".join(lines) + "\n"
 
 
 def sitemap():
