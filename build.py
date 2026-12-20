@@ -1175,8 +1175,8 @@ HOME = f'''<section class="hero sec--night">
 <section class="sec sec--paper" aria-labelledby="home-vikend" data-lunch-section="weekend" hidden>
 <div class="wrap lunch">
 <div class="lunch-text">
-<h2 id="home-vikend">{tx("O víkendu vás čekáme u kávy a dortu")}</h2>
-<p class="muted">{th("V sobotu a v neděli máme otevřeno od 9 do 19 h. Polední menu vaříme zase od pondělí.")}</p>
+<h2 id="home-vikend">{tx("V sobotu a neděli to u nás voní kávou a čerstvými dorty")}</h2>
+<p class="muted">{th("O víkendu máme otevřeno od 9 do 19 h – stavte se zpomalit u šálku kávy a zákusku z naší cukrárny. Polední menu pro vás zase začneme vařit v pondělí.")}</p>
 <div class="btns"><a class="btn btn-ink" href="/dorty-na-objednavku/">{tx("Dort na objednávku")}</a><a class="btn btn-line" href="/catering/">{tx("Nabídka mís")}</a></div>
 <p class="small muted">{th("Obložené mísy na oslavu objednávejte nejméně dva pracovní dny předem, i na víkend.")}</p>
 </div>
