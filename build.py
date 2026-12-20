@@ -1595,6 +1595,32 @@ CONSENT_BAR = (f'<div class="consent" data-consent data-ga="{GA_ID}" role="regio
                f'<a href="/ochrana-osobnich-udaju/#cookies">{tx("Více informací")}</a></p>'
                f'<div class="consent-btns"><button type="button" class="btn btn-gold" data-consent-yes>{tx("Povolit měření")}</button>'
                f'<button type="button" class="btn btn-line" data-consent-no>{tx("Jen nezbytné")}</button></div></div>')
+# Jáňa – animovaná postavička vpravo dole (kreslí ji src/jana.js). Texty bublin jdou do tabulky textů
+# jako ostatní; první je pozdrav, další tipy se střídají a neukazují odkaz na stránku, kde návštěvník právě je.
+JANA_TIPS = [
+    dict(text=t("Dobrý den, já jsem Jáňa! Vítejte v Cafe Moya.")),
+    dict(text=t("Ve všední dny vaříme polední menu."), link="/obedove-menu/", label=t("Polední menu")),
+    dict(text=t("Dort na oslavu? Objednejte ho aspoň týden předem."), link="/dorty-na-objednavku/",
+         label=t("Dorty na objednávku")),
+    dict(text=t("Obědy vám rádi přivezeme."), link="/rozvoz-obedu/", label=t("Rozvoz obědů")),
+    dict(text=t("Obložené mísy a kanapky připravíme na každou oslavu."), link="/catering/", label=t("Catering")),
+]
+
+
+def jana_html():
+    tips = [dict(text=vlnka(x["text"]), **({"link": x["link"], "label": vlnka(x["label"])} if x.get("link") else {}))
+            for x in JANA_TIPS]
+    data = json.dumps(tips, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (f'<div class="jana" data-jana hidden>'
+            f'<button type="button" class="jana-btn" aria-label="{ta("Jáňa z Cafe Moya, tipy")}" '
+            f'aria-expanded="false" aria-controls="jana-bublina"><canvas width="152" height="152" aria-hidden="true"></canvas></button>'
+            f'<div class="jana-bub" id="jana-bublina" hidden><span class="jana-dots" hidden><i></i><i></i><i></i></span>'
+            f'<p class="jana-text"></p><a class="jana-link" href="/" hidden></a>'
+            f'<button type="button" class="jana-close" aria-label="{ta("Zavřít bublinu")}">×</button></div>'
+            f'<script type="application/json" data-jana-tips>{data}</script></div>')
+
+
+JANA_HTML = jana_html()
 CF_BEACON = (f'<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
              f'data-cf-beacon=\'{{"token": "{CF_BEACON_TOKEN}"}}\'></script>\n' if CF_BEACON_TOKEN else "")
 
@@ -1944,7 +1970,9 @@ def document(p, ver):
 </main>
 {vlnka(footer())}
 {vlnka(CONSENT_BAR)}
+{JANA_HTML}
 <script src="/assets/site.js?v={ver}" defer></script>
+<script src="/assets/jana.js?v={ver}" defer></script>
 {CF_BEACON}</body>
 </html>
 '''
@@ -1977,7 +2005,14 @@ def preview_map(text):
     return re.sub(r"<iframe[^>]*></iframe>", note, text)
 
 
-def preview_document(css, js, router):
+def jana_sources():
+    """Pro jednosouborový náhled: obrázky Jáni jako data: adresy."""
+    import base64
+    return {p: "data:image/webp;base64," + base64.b64encode((SRC / "assets" / "foto" / f"jana-{p}.webp").read_bytes()).decode("ascii")
+            for p in ("zaklad", "mava1", "mava2", "premysli")}
+
+
+def preview_document(css, js, router, jana=""):
     fonts = ("https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700"
              "&family=Nunito+Sans:wght@400;600;700;800&display=swap").replace("&", "&amp;")
     pages = []
@@ -2008,9 +2043,13 @@ def preview_document(css, js, router):
 </main>
 {vlnka(rewrite_for_preview(inline_images(footer())))}
 {vlnka(rewrite_for_preview(CONSENT_BAR))}
-<script>window.MOYA_PREVIEW = true;</script>
+{JANA_HTML}
+<script>window.MOYA_PREVIEW = true; window.MOYA_JANA_SRC = {json.dumps(jana_sources())};</script>
 <script>
 {js}
+</script>
+<script>
+{jana}
 </script>
 <script>
 {router}
@@ -2171,12 +2210,14 @@ def out_path(path):
 def build(preview=False):
     css = (SRC / "styles.css").read_text(encoding="utf-8")
     js = site_js()
-    ver = hashlib.md5((css + js).encode("utf-8")).hexdigest()[:8]
+    jana = (SRC / "jana.js").read_text(encoding="utf-8")
+    ver = hashlib.md5((css + js + jana).encode("utf-8")).hexdigest()[:8]
 
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(SRC / "assets", DIST / "assets")
     (DIST / "assets" / "styles.css").write_text(FONT_FACES + css, encoding="utf-8")
     (DIST / "assets" / "site.js").write_text(js, encoding="utf-8")
+    (DIST / "assets" / "jana.js").write_text(jana, encoding="utf-8")
 
     for p in PAGES + [NOT_FOUND]:
         target = out_path(p["path"])
@@ -2192,7 +2233,7 @@ def build(preview=False):
 
     if preview:
         router = (SRC / "preview.js").read_text(encoding="utf-8")
-        (ROOT / "preview.html").write_text(preview_document(css, js, router), encoding="utf-8")
+        (ROOT / "preview.html").write_text(preview_document(css, js, router, jana), encoding="utf-8")
 
     forms = "Web3Forms" if WEB3FORMS_KEY else "e-mail (bez klíče Web3Forms)"
     if TEXTS_SOURCE:
