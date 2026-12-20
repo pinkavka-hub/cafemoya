@@ -255,9 +255,14 @@
   var txt = bub.querySelector('.jana-text');
   var link = bub.querySelector('.jana-link');
   var dots = bub.querySelector('.jana-dots');
-  var tips = [];
-  try { tips = JSON.parse(root.querySelector('[data-jana-tips]').textContent); } catch (e) {}
+  var all = [];
+  try { all = JSON.parse(root.querySelector('[data-jana-tips]').textContent); } catch (e) {}
+  var tips = all.filter(function (x) { return !x.season; });          // a seasonal greeting replaces tip 0 in its season
   if (!tips.length) return;
+  function greeting() {
+    var html = document.documentElement;
+    return all.filter(function (x) { return x.season && html.classList.contains(x.season); })[0] || tips[0];
+  }
 
   var preview = !!window.MOYA_PREVIEW;
   function here() { return preview ? (location.hash.slice(1) || '/') : location.pathname; }
@@ -319,7 +324,7 @@
 
   btn.addEventListener('click', function () {
     if (!bub.hidden) { close(); return; }
-    if (!store('jana-ahoj')) { store('jana-ahoj', '1'); say(tips[0], true); }
+    if (!store('jana-ahoj')) { store('jana-ahoj', '1'); say(greeting(), true); }
     else say(nextTip(), true);
   });
   bub.querySelector('.jana-close').addEventListener('click', function () {
@@ -329,6 +334,9 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !bub.hidden) close();
+  });
+  document.addEventListener('moya:pernicek', function () {   // a gingerbread man runs past at Christmas: wave at him
+    J.greetAt = J.waveAt = now();
   });
 
   // tips by themselves: a greeting on the first page of the visit, then at most one tip per page
@@ -341,7 +349,7 @@
     if (store('jana-ticho')) return;
     if (!store('jana-ahoj')) {
       store('jana-ahoj', '1');
-      auto(function () { say(tips[0], true); }, 2500);
+      auto(function () { say(greeting(), true); }, 2500);
       auto(function () { thinkThenSay(nextTip()); }, 32000);
     } else {
       auto(function () { thinkThenSay(nextTip()); }, 15000);
