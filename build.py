@@ -1604,11 +1604,14 @@ JANA_TIPS = [
          label=t("Dorty na objednávku")),
     dict(text=t("Obědy vám rádi přivezeme."), link="/rozvoz-obedu/", label=t("Rozvoz obědů")),
     dict(text=t("Obložené mísy a kanapky připravíme na každou oslavu."), link="/catering/", label=t("Catering")),
+    # o Vánocích (1. 12. – 6. 1., zapíná vanoce.js) pozdraví místo prvního textu tímhle
+    dict(text=t("Dobrý den, já jsem Jáňa! Krásné Vánoce vám přeje celá Cafe Moya."), season="vanoce"),
 ]
 
 
 def jana_html():
-    tips = [dict(text=vlnka(x["text"]), **({"link": x["link"], "label": vlnka(x["label"])} if x.get("link") else {}))
+    tips = [dict(text=vlnka(x["text"]), **({"link": x["link"], "label": vlnka(x["label"])} if x.get("link") else {}),
+                 **({"season": x["season"]} if x.get("season") else {}))
             for x in JANA_TIPS]
     data = json.dumps(tips, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return (f'<div class="jana" data-jana hidden>'
@@ -1973,6 +1976,7 @@ def document(p, ver):
 {JANA_HTML}
 <script src="/assets/site.js?v={ver}" defer></script>
 <script src="/assets/jana.js?v={ver}" defer></script>
+<script src="/assets/vanoce.js?v={ver}" defer></script>
 {CF_BEACON}</body>
 </html>
 '''
@@ -2012,7 +2016,7 @@ def jana_sources():
             for p in ("zaklad", "mava1", "mava2", "premysli")}
 
 
-def preview_document(css, js, router, jana=""):
+def preview_document(css, js, router, jana="", vanoce=""):
     fonts = ("https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700"
              "&family=Nunito+Sans:wght@400;600;700;800&display=swap").replace("&", "&amp;")
     pages = []
@@ -2050,6 +2054,9 @@ def preview_document(css, js, router, jana=""):
 </script>
 <script>
 {jana}
+</script>
+<script>
+{vanoce}
 </script>
 <script>
 {router}
@@ -2211,13 +2218,15 @@ def build(preview=False):
     css = (SRC / "styles.css").read_text(encoding="utf-8")
     js = site_js()
     jana = (SRC / "jana.js").read_text(encoding="utf-8")
-    ver = hashlib.md5((css + js + jana).encode("utf-8")).hexdigest()[:8]
+    vanoce = (SRC / "vanoce.js").read_text(encoding="utf-8")
+    ver = hashlib.md5((css + js + jana + vanoce).encode("utf-8")).hexdigest()[:8]
 
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(SRC / "assets", DIST / "assets")
     (DIST / "assets" / "styles.css").write_text(FONT_FACES + css, encoding="utf-8")
     (DIST / "assets" / "site.js").write_text(js, encoding="utf-8")
     (DIST / "assets" / "jana.js").write_text(jana, encoding="utf-8")
+    (DIST / "assets" / "vanoce.js").write_text(vanoce, encoding="utf-8")
 
     for p in PAGES + [NOT_FOUND]:
         target = out_path(p["path"])
@@ -2233,7 +2242,7 @@ def build(preview=False):
 
     if preview:
         router = (SRC / "preview.js").read_text(encoding="utf-8")
-        (ROOT / "preview.html").write_text(preview_document(css, js, router, jana), encoding="utf-8")
+        (ROOT / "preview.html").write_text(preview_document(css, js, router, jana, vanoce), encoding="utf-8")
 
     forms = "Web3Forms" if WEB3FORMS_KEY else "e-mail (bez klíče Web3Forms)"
     if TEXTS_SOURCE:
