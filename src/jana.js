@@ -2,6 +2,9 @@
    Four images (hands on hips, waving low and high, thinking) are deformed in WebGL:
    breathing, swaying, blinking, a head tilt, waving and thinking. It loads only after the page,
    respects reduced motion and Save-Data, and steps aside from the cookie bar and the order bar.
+   Small screens show her head and shoulders in a round icon. Where the window has room beside the
+   content, she stands there as a whole figure (at most a fifth of the window height); closing her
+   bubble puts her back into the round icon for the rest of the visit.
    Landmark coordinates are in pixels of the original images (1728 × 2304). */
 (function () {
   'use strict';
@@ -11,9 +14,12 @@
   var conn = navigator.connection;
   if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;   // save data
 
-  var TEX = [240, 60, 960, 960];                 // the textures cover this crop of the original (upper body)
+  var TEX_ROUND = [240, 60, 960, 960];           // round icon: the textures cover this crop of the original (upper body)
   var VIEW = [547, 92, 580, 580];                // the round icon: head and shoulders
   var VIEW_WAVE = [250, -10, 900, 900];          // while waving: pulled back to show the hand
+  var TEX_FULL = [250, 80, 1130, 2190];          // whole figure: textures (512 × 1024) of this crop, raised hand to feet
+  var VIEW_FULL = TEX_FULL;
+  var CONTENT = 1280;                            // the widest content column of the site (.wrap)
   var POSES = ['zaklad', 'mava1', 'mava2', 'premysli'];
   var SRC = window.MOYA_JANA_SRC || {};
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,11 +156,11 @@
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      this.tex = [];
       for (var i = 0; i < 4; i++) {
         gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.imgs[i] || this.imgs[0]);
-        gl.generateMipmap(gl.TEXTURE_2D);
+        this.tex.push(gl.createTexture());
+        gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -164,20 +170,34 @@
       ['T0', 'T1', 'T2', 'T3', 'uTex', 'uView', 'uSway', 'uBreath', 'uHead', 'uBrow', 'uBlink', 'uPx', 'uShift',
         'uPoseW', 'uHigh', 'uWave', 'uWave2', 'uThink'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
       for (i = 0; i < 4; i++) gl.uniform1i(u['T' + i], i);
-      gl.uniform4f(u.uTex, TEX[0], TEX[1], TEX[2], TEX[3]);
       this.gl = gl; this.u = u;
-      this.canWave = !!(this.imgs[1] && this.imgs[2]);
-      this.canThink = !!this.imgs[3];
+      this.use(this.imgs, this.texRect);
       return true;
     },
 
+    use: function (imgs, rect) {                   // the four pictures and the crop of the original they cover
+      this.imgs = imgs; this.texRect = rect;
+      this.canWave = !!(imgs[1] && imgs[2]);
+      this.canThink = !!imgs[3];
+      var gl = this.gl;
+      if (!gl) return;
+      for (var i = 0; i < 4; i++) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i] || imgs[0]);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      gl.uniform4f(this.u.uTex, rect[0], rect[1], rect[2], rect[3]);
+    },
+
     still: function (canvas) {                     // without WebGL: at least a still picture
-      var ctx = null, img = this.imgs[0];
+      var ctx = null, img = this.imgs[0], T = this.texRect, v = this.full ? VIEW_FULL : VIEW;
       try { ctx = canvas.getContext('2d'); } catch (e) {}
       if (!ctx || !img) return false;
       size(canvas);
-      var kx = img.width / TEX[2], ky = img.height / TEX[3];
-      ctx.drawImage(img, (VIEW[0] - TEX[0]) * kx, (VIEW[1] - TEX[1]) * ky, VIEW[2] * kx, VIEW[3] * ky, 0, 0, canvas.width, canvas.height);
+      var kx = img.width / T[2], ky = img.height / T[3];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, (v[0] - T[0]) * kx, (v[1] - T[1]) * ky, v[2] * kx, v[3] * ky, 0, 0, canvas.width, canvas.height);
       return true;
     },
 
@@ -220,7 +240,7 @@
       if (!gl) return;
       size(this.c);
       var st = reduce ? { sway: 0, breath: .3, head: 0, shiftX: 0, brow: 0, blink: 0, poseW: 0, high: 0, wave: 0, wave2: 0, zoom: 0, think: 0 } : this.state(t);
-      var v = VIEW, z = st.zoom;
+      var v = this.full ? VIEW_FULL : VIEW, z = this.full ? 0 : st.zoom;   // the whole figure needs no pulling back
       if (z > 0) v = [v[0] + (VIEW_WAVE[0] - v[0]) * z, v[1] + (VIEW_WAVE[1] - v[1]) * z, v[2] + (VIEW_WAVE[2] - v[2]) * z, v[3] + (VIEW_WAVE[3] - v[3]) * z];
       gl.viewport(0, 0, this.c.width, this.c.height);
       gl.clearColor(0, 0, 0, 0);
@@ -330,6 +350,7 @@
   bub.querySelector('.jana-close').addEventListener('click', function () {
     store('jana-ticho', '1');                    // the visitor closed it: no more tips by themselves on this visit
     close();
+    if (J.full) { store('jana-mala', '1'); setMode(false); }   // and the whole figure goes back into the round icon
     btn.focus();
   });
   document.addEventListener('keydown', function (e) {
@@ -387,6 +408,57 @@
     });
   }
 
+  // ------------------------------------------------------------------ round icon, or the whole figure on large screens
+  function share() { return window.MOYA_JANA_SIZE || .2; }   // height of the whole figure: a share of the window height
+  function measure() {                            // true when the whole figure fits beside the content
+    var vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+    var h = Math.round(vh * share()), w = Math.round(h * VIEW_FULL[2] / VIEW_FULL[3]);
+    root.style.setProperty('--jana-w', w + 'px');
+    root.style.setProperty('--jana-h', h + 'px');
+    return !store('jana-mala') && h >= 120 && w + 8 <= (vw - CONTENT) / 2 + 8;
+  }
+  var sets = {};
+  function images(full) {                         // the first picture has to load, the others are optional
+    var key = full ? 'full' : 'round';
+    if (!sets[key]) {
+      var urls = POSES.map(function (p) {
+        var k = (full ? 'cela-' : '') + p;
+        return SRC[k] || '/assets/foto/jana-' + k + '.webp';
+      });
+      var imgs = [];
+      sets[key] = load(urls[0]).then(function (a) {
+        imgs[0] = a;
+        return Promise.all(urls.slice(1).map(function (u, i) {
+          return load(u).then(function (im) { imgs[i + 1] = im; }, function () {});
+        }));
+      }).then(function () { return imgs; });
+    }
+    return sets[key];
+  }
+  var mode = null;                                // true = whole figure, false = round icon
+  function redraw() {
+    if (J.gl) J.frame(now());
+    else if (J.imgs[0]) J.still(canvas);
+  }
+  function setMode(full) {
+    if (full === mode) { redraw(); return; }
+    mode = full;
+    images(full).then(function (imgs) {
+      if (mode !== full) return;                  // changed again while the pictures were loading
+      J.full = full;
+      root.classList.toggle('is-full', full);
+      J.use(imgs, full ? TEX_FULL : TEX_ROUND);
+      redraw();
+      queue();
+    }, function () { if (mode === full) mode = null; });
+  }
+  var resizing = 0;
+  function relayout() {
+    clearTimeout(resizing);
+    resizing = setTimeout(function () { setMode(measure()); }, 150);
+  }
+  window.moyaJanaLayout = function () { setMode(measure()); };   // the preview's size switch
+
   // ------------------------------------------------------------------ start after the page has loaded
   var last = 0;
   function loop(ms) {
@@ -397,13 +469,14 @@
   }
 
   function start() {
-    var urls = POSES.map(function (p) { return SRC[p] || '/assets/foto/jana-' + p + '.webp'; });
-    load(urls[0]).then(function (a) {
-      J.imgs[0] = a;
-      return Promise.all(urls.slice(1).map(function (u, i) {
-        return load(u).then(function (im) { J.imgs[i + 1] = im; }, function () {});
-      }));
-    }).then(function () {
+    var full = measure();
+    mode = full;
+    images(full).then(function (imgs) {
+      mode = full;
+      J.full = full;
+      J.imgs = imgs;
+      J.texRect = full ? TEX_FULL : TEX_ROUND;
+      root.classList.toggle('is-full', full);
       root.hidden = false;
       var ok = false;
       try { ok = J.setup(canvas); } catch (e) { ok = false; }
@@ -419,6 +492,8 @@
       }
       place();
       schedule();
+      window.addEventListener('resize', relayout);
+      setMode(measure());                         // the window may have changed while the pictures were loading
     }).catch(function () {});
   }
 
