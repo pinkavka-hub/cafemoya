@@ -1729,13 +1729,13 @@ def jana_html():
                  **({"season": x["season"]} if x.get("season") else {}))
             for x in JANA_TIPS]
     data = json.dumps(tips, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (f'<div class="jana" data-jana hidden>'
+    return (f'<aside class="jana" data-jana aria-label="{ta("Jáňa z Cafe Moya")}" hidden>'
             f'<button type="button" class="jana-btn" aria-label="{ta("Jáňa z Cafe Moya, tipy")}" '
             f'aria-expanded="false" aria-controls="jana-bublina"><canvas width="152" height="152" aria-hidden="true"></canvas></button>'
             f'<div class="jana-bub" id="jana-bublina" hidden><span class="jana-dots" hidden><i></i><i></i><i></i></span>'
             f'<p class="jana-text"></p><a class="jana-link" href="/" hidden></a>'
             f'<button type="button" class="jana-close" aria-label="{ta("Zavřít bublinu")}">×</button></div>'
-            f'<script type="application/json" data-jana-tips>{data}</script></div>')
+            f'<script type="application/json" data-jana-tips>{data}</script></aside>')
 
 
 JANA_HTML = jana_html()
@@ -2127,8 +2127,8 @@ def preview_map(text):
 def jana_sources():
     """Pro jednosouborový náhled: obrázky Jáni jako data: adresy."""
     import base64
-    return {p: "data:image/webp;base64," + base64.b64encode((SRC / "assets" / "foto" / f"jana-{p}.webp").read_bytes()).decode("ascii")
-            for p in ("zaklad", "mava1", "mava2", "premysli")}
+    return {k: "data:image/webp;base64," + base64.b64encode((SRC / "assets" / "foto" / f"jana-{k}.webp").read_bytes()).decode("ascii")
+            for p in ("zaklad", "mava1", "mava2", "premysli") for k in (p, f"cela-{p}")}
 
 
 def preview_document(css, js, router, jana="", vanoce=""):

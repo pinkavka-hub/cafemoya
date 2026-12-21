@@ -472,6 +472,13 @@ p, ul, ol, dl, figure { margin: 0; }
 .jana-dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes jana-dot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 @keyframes jana-in { from { opacity: 0; transform: translateY(8px); } }
+/* Velké monitory: celá Jáňa ve volném místě vpravo od obsahu (třídu .is-full a rozměry nastaví jana.js) */
+.jana.is-full { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--jana-lift, 0px)); }
+.jana.is-full .jana-btn { width: var(--jana-w); height: var(--jana-h); border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; animation: jana-vyjezd .8s cubic-bezier(.2, .8, .2, 1) both; }
+.jana.is-full { flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
+.jana.is-full .jana-bub { margin: 0; }
+.jana.is-full .jana-bub::after { right: calc(var(--jana-w) * .48 - 8px); bottom: -9px; transform: rotate(45deg); }   /* šipka dolů k hlavě */
+@keyframes jana-vyjezd { from { transform: translateX(calc(100% + 24px)); } }
 @media (max-width: 600px) {
   .jana-btn { width: 62px; height: 62px; }
   .jana-bub { max-width: calc(100vw - 32px - 62px - 12px); margin-bottom: 18px; }
@@ -497,6 +504,6 @@ p, ul, ol, dl, figure { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .jana, .jana-bub, .jana-dots i { animation: none; }
+  .jana, .jana-bub, .jana-dots i, .jana.is-full .jana-btn { animation: none; }
   .pernicek, .snih { display: none; }
 }
