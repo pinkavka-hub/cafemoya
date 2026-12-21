@@ -358,8 +358,13 @@
   });
 
   // tips by themselves: a greeting on the first page of the visit, then at most one tip per page
+  // while the Christmas gingerbread man is speaking (vanoce.js), Jáňa waits so they do not talk over each other
+  var gingerUntil = 0;
+  document.addEventListener('moya:pernicek', function (e) { gingerUntil = Date.now() + ((e.detail && e.detail.ms) || 0); });
   function auto(fn, ms) {
     setTimeout(function () {
+      var wait = gingerUntil - Date.now();
+      if (wait > 0) { auto(fn, wait + 800); return; }
       if (!store('jana-ticho') && bub.hidden && !root.classList.contains('is-away')) fn();
     }, ms);
   }

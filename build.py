@@ -1270,7 +1270,7 @@ HOME = f'''{svatky_pruh()}<section class="hero sec--night">
 <div class="btns"><a class="btn btn-gold" href="/dorty-na-objednavku/">{tx("Dort na objednávku")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Polední menu")}</a></div>
 <p class="hero-note">{th("Otevřeno Po–Pá 8–19 h, So–Ne 9–19 h")}</p>
 </div>
-<div class="hero-media"><div class="ring"><img src="/assets/foto/uvod-kava-1000.webp" srcset="/assets/foto/uvod-kava-600.webp 600w, /assets/foto/uvod-kava-1000.webp 1000w" sizes="(max-width: 720px) 270px, 470px" width="1000" height="1000" alt="{ta("Cappuccino s latte art na dřevěném baru kavárny")}" fetchpriority="high"></div></div>
+<div class="hero-media"><div class="ring" data-pernicek="{ta("Krásné a veselé Vánoce!")}"><img src="/assets/foto/uvod-kava-1000.webp" srcset="/assets/foto/uvod-kava-600.webp 600w, /assets/foto/uvod-kava-1000.webp 1000w" sizes="(max-width: 720px) 270px, 470px" width="1000" height="1000" alt="{ta("Cappuccino s latte art na dřevěném baru kavárny")}" fetchpriority="high"></div></div>
 </div>
 </section>
 <section class="sec sec--paper" aria-labelledby="home-poledne" data-lunch-section="weekday" data-lunch-end="{LUNCH_END}">
@@ -2131,6 +2131,12 @@ def jana_sources():
             for p in ("zaklad", "mava1", "mava2", "premysli") for k in (p, f"cela-{p}")}
 
 
+def pernicek_source():
+    """Pro jednosouborový náhled: vánočního perníčka (vanoce.js) jako data: adresu."""
+    import base64
+    return "data:image/webp;base64," + base64.b64encode((SRC / "assets" / "foto" / "pernicek-cepice.webp").read_bytes()).decode("ascii")
+
+
 def preview_document(css, js, router, jana="", vanoce=""):
     fonts = ("https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700"
              "&family=Nunito+Sans:wght@400;600;700;800&display=swap").replace("&", "&amp;")
@@ -2163,7 +2169,7 @@ def preview_document(css, js, router, jana="", vanoce=""):
 {vlnka(rewrite_for_preview(inline_images(footer())))}
 {vlnka(rewrite_for_preview(CONSENT_BAR))}
 {JANA_HTML}
-<script>window.MOYA_PREVIEW = true; window.MOYA_JANA_SRC = {json.dumps(jana_sources())};</script>
+<script>window.MOYA_PREVIEW = true; window.MOYA_JANA_SRC = {json.dumps(jana_sources())}; window.MOYA_PERNICEK = {json.dumps(pernicek_source())};</script>
 <script>
 {js}
 </script>
