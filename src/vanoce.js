@@ -1,5 +1,6 @@
-/* Christmas on the Cafe Moya website: snow falling in the black header section.
-   It switches itself on from 1 December to 6 January. With reduced motion there is no snow. */
+/* Christmas on the Cafe Moya website: snow falling in the black header section, and on the home page
+   a gingerbread man in a Santa hat who peeks out from behind the photo in the gold ring once per visit.
+   It switches itself on from 1 December to 6 January. With reduced motion there is neither. */
 (function () {
   'use strict';
 
@@ -70,4 +71,90 @@
     requestAnimationFrame(draw);
   }
   [].slice.call(document.querySelectorAll('.hero, .page-hero')).forEach(snow);
+
+  // ------------------------------------------------------------------ a gingerbread man peeks out from behind the photo
+  // Home page only, once per visit: when the photo in the gold ring is in view, he leans out from behind it
+  // at the top right, sways, wishes a merry Christmas (data-pernicek of the ring) and hides again.
+  // He does not start while Jáňa's bubble is open, and she waits for him (event moya:pernicek).
+  // window.moyaPernicek() plays it again (for testing).
+  var GINGER_MS = 5600;                             // the length of the animations in styles.css
+  function store(k, v) {
+    try {
+      if (v === undefined) return sessionStorage.getItem(k);
+      sessionStorage.setItem(k, v);
+    } catch (e) {}
+    return null;
+  }
+  function gingerbread(ring, photo) {
+    var box = document.createElement('span');
+    box.className = 'pernicek';
+    box.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    img.width = 341;
+    img.height = 482;
+    img.decoding = 'async';
+    box.appendChild(img);
+    box.addEventListener('animationend', function (e) { if (e.target === box) ring.classList.remove('pernicek-ven'); });
+    var text = ring.getAttribute('data-pernicek'), bubble = null;
+    if (text) {
+      bubble = document.createElement('span');
+      bubble.className = 'pernicek-rec';
+      bubble.setAttribute('aria-hidden', 'true');
+      bubble.textContent = text.replace(/(^|\s)([AaIiKkOoSsUuVvZz]) /g, '$1$2\u00a0');   // a one-letter word stays with the next one
+    }
+    var ready = null;
+    function load() {
+      if (!ready) {
+        img.src = window.MOYA_PERNICEK || '/assets/foto/pernicek-cepice.webp';
+        ring.insertBefore(box, photo);              // under the photo: it hides his lower half
+        if (bubble) ring.appendChild(bubble);       // the speech bubble above everything
+        ready = Promise.all([
+          img.decode ? img.decode() : new Promise(function (ok, ko) { img.onload = ok; img.onerror = ko; }),
+          photo.complete && photo.naturalWidth ? null : new Promise(function (ok) { photo.addEventListener('load', ok); })
+        ]);
+      }
+      return ready;
+    }
+    function play() {
+      return load().then(function () {
+        ring.classList.remove('pernicek-ven');
+        void ring.offsetWidth;                      // start the animation again
+        ring.classList.add('pernicek-ven');
+        try { document.dispatchEvent(new CustomEvent('moya:pernicek', { detail: { ms: GINGER_MS } })); } catch (e) {}
+      });
+    }
+    function janaSpeaking() {
+      var b = document.querySelector('.jana-bub');
+      return !!(b && !b.hidden && b.getClientRects().length);
+    }
+    window.moyaPernicek = play;
+    if (store('moya-pernicek') || !('IntersectionObserver' in window)) return;
+    var timer = 0, seen = false;
+    function arm() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!seen) return;
+        if (janaSpeaking()) { arm(); return; }      // after her bubble closes
+        if (document.hidden) {                      // a tab opened in the background: wait until it is looked at
+          document.addEventListener('visibilitychange', function back() {
+            if (document.hidden) return;
+            document.removeEventListener('visibilitychange', back);
+            arm();
+          });
+          return;
+        }
+        io.disconnect();
+        store('moya-pernicek', '1');
+        play().catch(function () {});
+      }, 1400);
+    }
+    var io = new IntersectionObserver(function (e) {
+      seen = e[e.length - 1].isIntersecting;
+      if (seen) arm(); else clearTimeout(timer);
+    }, { threshold: .6 });
+    load().then(function () { io.observe(ring); }).catch(function () {});
+  }
+  var ring = document.querySelector('.hero .ring'), photo = ring && ring.querySelector('img');
+  if (photo) gingerbread(ring, photo);
 })();
