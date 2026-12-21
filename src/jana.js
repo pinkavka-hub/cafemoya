@@ -356,9 +356,6 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !bub.hidden) close();
   });
-  document.addEventListener('moya:pernicek', function () {   // a gingerbread man runs past at Christmas: wave at him
-    J.greetAt = J.waveAt = now();
-  });
 
   // tips by themselves: a greeting on the first page of the visit, then at most one tip per page
   function auto(fn, ms) {
