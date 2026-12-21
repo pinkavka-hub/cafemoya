@@ -60,6 +60,7 @@
       window.MOYA_NOW = s[1] ? { date: s[1][0], minutes: s[1][1] } : null;
       [].forEach.call(panel.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       window.moyaUpdateLunch();
+      if (window.moyaUpdateSvatky) window.moyaUpdateSvatky();
       if (location.hash && location.hash !== '#/') location.hash = '#/';
       setTimeout(function () {
         var sec = document.querySelector('[data-lunch-section]:not([hidden])');

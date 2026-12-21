@@ -29,6 +29,17 @@
   function addDays(iso, n) { return new Date(utc(iso) + n * 86400000).toISOString().slice(0, 10); }
   var DAY_IN = ['V neděli', 'V pondělí', 'V úterý', 'Ve středu', 'Ve čtvrtek', 'V pátek', 'V sobotu'];
 
+  /* Otevírací doba o svátcích: vidět jen od data-show-from do data-show-until (český čas),
+     takže po svátcích zmizí sama i bez nového nahrání webu */
+  var updateSvatky = function () {
+    var today = pragueNow().date;
+    [].forEach.call(d.querySelectorAll('[data-show-until]'), function (el) {
+      el.hidden = today < (el.getAttribute('data-show-from') || '') || today > el.getAttribute('data-show-until');
+    });
+  };
+  updateSvatky();
+  window.moyaUpdateSvatky = updateSvatky;
+
   /* Úvodní stránka: polední menu podle dne a hodiny
      Po–Pá do konce výdeje  → dnešní menu
      po skončení výdeje      → menu na další den, kdy vaříme

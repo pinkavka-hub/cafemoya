@@ -574,7 +574,122 @@ HOURS_ROWS = [(tx("Pondělí–pátek"), "8:00–19:00"), (tx("Sobota a neděle"
 
 def hours(extra=()):
     rows = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in list(HOURS_ROWS) + list(extra))
-    return f'<dl class="hours">{rows}</dl>'
+    return f'<dl class="hours">{rows}</dl>{svatky_box()}'
+
+
+# ---------------------------------------------------------------- otevírací doba o svátcích
+# Zlatý pruh nahoře na úvodní stránce (na Obědovém menu a Rozvozu s větou o vaření), rámeček „O svátcích“
+# pod otevírací dobou (úvod + kontakt) a údaje pro Google a AI. Vše je vidět od SVATKY_OD do posledního
+# dne v SVATKY. Potom to site.js samo skryje podle českého data a další sestavení webu to už nevloží.
+# Na další svátky stačí přepsat tyto řádky; prázdný seznam = nic se neukazuje.
+SVATKY_OD = datetime.date(2026, 12, 14)
+SVATKY = [  # (od, do, otevřeno od, otevřeno do); None = zavřeno
+    (datetime.date(2026, 12, 23), datetime.date(2026, 12, 23), "8:00", "19:00"),
+    (datetime.date(2026, 12, 24), datetime.date(2026, 12, 27), None, None),
+    (datetime.date(2026, 12, 28), datetime.date(2026, 12, 30), "8:00", "19:00"),
+    (datetime.date(2026, 12, 31), datetime.date(2026, 12, 31), "8:00", "16:00"),
+    (datetime.date(2027, 1, 1), datetime.date(2027, 1, 1), None, None),
+]
+SVATKY_PAK = "Od soboty 2.\u00a01.\u00a02027 máme opět běžnou otevírací dobu."     # \u00a0 = data se nezalomí
+SVATKY_OBEDY = ("vaříme a rozvážíme do středy 23.\u00a012., potom od pondělí 28. do čtvrtka 31.\u00a012. "
+                "a od pondělí 4.\u00a01.\u00a02027 opět každý všední den.")
+SVATKY_DO = SVATKY[-1][1] if SVATKY else None
+SVATKY_ZDE = bool(SVATKY) and TODAY <= SVATKY_DO      # svátky ještě neskončily: vložit do webu
+DNY = ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"]
+
+
+def bezne_hodiny(day):
+    """Běžná otevírací doba daného dne, stejně jako v HOURS_ROWS."""
+    return ("8:00", "19:00") if day.weekday() < 5 else ("9:00", "19:00")
+
+
+def svatky_jinak(od, do, otevreno, zavreno):
+    """Liší se den (nebo některý den rozsahu) od běžné otevírací doby?"""
+    dny = [od + datetime.timedelta(days=i) for i in range((do - od).days + 1)]
+    return otevreno is None or any(bezne_hodiny(d) != (otevreno, zavreno) for d in dny)
+
+
+def svatky_den(d, rok=False):
+    return f"{d.day}.{NB}{d.month}." + (f"{NB}{d.year}" if rok else "")
+
+
+def svatky_popis(od, do):
+    """Popisek řádku v rámečku, např. „Čtvrtek 24. – neděle 27. 12.“."""
+    rok = od.year != SVATKY[0][0].year
+    if od == do:
+        return f"{DNY[od.weekday()].capitalize()} {svatky_den(od, rok)}"
+    if (od.month, od.year) == (do.month, do.year):
+        return f"{DNY[od.weekday()].capitalize()} {od.day}. – {DNY[do.weekday()]} {svatky_den(do, rok)}"
+    return f"{DNY[od.weekday()].capitalize()} {svatky_den(od, rok)} – {DNY[do.weekday()]} {svatky_den(do, do.year != od.year)}"
+
+
+def svatky_kratce(od, do):
+    if od == do:
+        return svatky_den(od)
+    if (od.month, od.year) == (do.month, do.year):
+        return f"{od.day}.–{do.day}.{NB}{do.month}."
+    return f"{svatky_den(od)} – {svatky_den(do)}"
+
+
+def svatky_souhrn():
+    """Jedna věta jen s tím, co je jinak než běžně: „24.–27. 12. a 1. 1. zavřeno, 31. 12. otevřeno 8–16 h.“"""
+    hod = lambda x: x[:-3] if x.endswith(":00") else x
+    zavreno = [svatky_kratce(a, b) for a, b, o, z in SVATKY if o is None]
+    jinak = [f"{svatky_kratce(a, b)} otevřeno {hod(o)}–{hod(z)}{NB}h"
+             for a, b, o, z in SVATKY if o is not None and svatky_jinak(a, b, o, z)]
+    spojit = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " a " + xs[-1]
+    casti = ([spojit(zavreno) + " zavřeno"] if zavreno else []) + jinak
+    return ", ".join(casti) + "."
+
+
+def svatky_attrs():
+    """site.js ukáže prvek jen od data-show-from do data-show-until (český čas)."""
+    skryt = "" if SVATKY_OD <= TODAY <= SVATKY_DO else " hidden"
+    return f' data-show-from="{SVATKY_OD.isoformat()}" data-show-until="{SVATKY_DO.isoformat()}"{skryt}'
+
+
+def svatky_pruh(obedy=False):
+    """Zlatý pruh nad úvodem stránky. obedy=True: věta o vaření (Obědové menu, Rozvoz obědů)."""
+    if not SVATKY_ZDE:
+        return ""
+    if obedy:
+        text = (f'<b>{tx("Polední menu o svátcích:")}</b> {th(SVATKY_OBEDY)} '
+                f'<a href="/kontakt/#svatky">{tx("Otevírací doba o svátcích")}</a>')
+    else:
+        text = (f'<b>{tx("Otevírací doba o svátcích:")}</b> {html.escape(svatky_souhrn(), quote=False)} '
+                f'<a href="/kontakt/#svatky">{tx("Celá otevírací doba")}</a>')
+    return (f'<aside class="svatky-pruh" aria-label="{ta("Otevírací doba o svátcích")}"{svatky_attrs()}>'
+            f'<div class="wrap"><p>{text}</p></div></aside>\n')
+
+
+def svatky_box():
+    """Rámeček pod běžnou otevírací dobou (úvodní stránka a Kontakt)."""
+    if not SVATKY_ZDE:
+        return ""
+    rows = ""
+    for a, b, o, z in SVATKY:
+        cas = tx("zavřeno") if o is None else f"{o}–{z}"
+        rows += f"<div><dt>{html.escape(svatky_popis(a, b), quote=False)}</dt><dd>{cas}</dd></div>"
+    return (f'<div class="svatky" id="svatky"{svatky_attrs()}><h3>{tx("Otevírací doba o svátcích")}</h3>'
+            f'<dl class="hours">{rows}</dl>'
+            f'<p class="small">{th(SVATKY_PAK)}<br><b>{tx("Polední menu:")}</b> {th(SVATKY_OBEDY)}</p></div>')
+
+
+def svatky_jsonld():
+    """Pro Google jen dny, kdy je otevřeno jinak než běžně; zavřeno celý den = opens i closes 00:00."""
+    if not SVATKY_ZDE:
+        return []
+    return [{"@type": "OpeningHoursSpecification",
+             "opens": "00:00" if o is None else o.zfill(5), "closes": "00:00" if z is None else z.zfill(5),
+             "validFrom": a.isoformat(), "validThrough": b.isoformat()}
+            for a, b, o, z in SVATKY if svatky_jinak(a, b, o, z)]
+
+
+def svatky_llms():
+    if not SVATKY_ZDE:
+        return []
+    return [f"- Otevírací doba o svátcích: {plain(svatky_souhrn())} {SVATKY_PAK} "
+            f"Polední menu o svátcích: {plain(SVATKY_OBEDY)}"]
 
 
 # Mapa OpenStreetMap: nesleduje návštěvníky, a proto nepotřebuje souhlas s cookies
@@ -1147,7 +1262,7 @@ def hero_facts(items):
     return f'<dl class="facts">{cells}</dl>'
 
 # ---------------------------------------------------------------- stránky
-HOME = f'''<section class="hero sec--night">
+HOME = f'''{svatky_pruh()}<section class="hero sec--night">
 <div class="wrap hero-in">
 <div class="hero-text">
 <h1>{tx("Kavárna a cukrárna na Sušilově náměstí v Rousínově")}</h1>
@@ -1257,7 +1372,7 @@ EJIDELNICEK_SECTION = f'''<section class="sec sec--paper sec--tight" aria-labell
 </div>
 </section>'''
 
-MENU_PAGE = page_hero(
+MENU_PAGE = svatky_pruh(obedy=True) + page_hero(
     tx("Polední menu"), tx("Obědové menu v Rousínově"),
     th("Od pondělí do pátku pro vás vaříme pět čerstvých hlavních jídel a poctivou polévku. Pochutnejte si "
        "v klidu u nás na Sušilově náměstí, vezměte si oběd s sebou, nebo si ho nechte dovézt až ke dveřím."),
@@ -1295,7 +1410,7 @@ PACKAGING_WHY = (tx("Vlastní jídlonosič zdarma, nebo menu box za 15\u00a0Kč"
                     "nachystáme do vašich čistých jídlonosičů (při předání je jen kus za kus vyměníte s kurýrem), "
                     "nebo ho bezpečně zatavíme do našich menu boxů za 15\u00a0Kč/ks."))
 
-ROZVOZ_PAGE = page_hero(
+ROZVOZ_PAGE = svatky_pruh(obedy=True) + page_hero(
     tx("Rozvoz obědů"), tx("Rozvoz obědů zdarma v Rousínově, Vyškově a okolí"),
     th("Polední menu vám přivezeme domů i do kanceláře. Rozvoz je zdarma a polévka je v ceně menu."),
     f'<a class="btn btn-gold" href="{ORDER}">{tx("Objednat oběd")}</a><a class="btn btn-line" href="/obedove-menu/">{tx("Menu na tento týden")}</a>',
@@ -1722,7 +1837,7 @@ def business_node():
             {"@type": "OpeningHoursSpecification",
              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "19:00"},
             {"@type": "OpeningHoursSpecification",
-             "dayOfWeek": ["Saturday", "Sunday"], "opens": "09:00", "closes": "19:00"}],
+             "dayOfWeek": ["Saturday", "Sunday"], "opens": "09:00", "closes": "19:00"}] + svatky_jsonld(),
         "servesCuisine": ["Česká kuchyně", "Káva", "Dezerty"],
         "hasMenu": SITE + "/obedove-menu/",
         "acceptsReservations": True,
@@ -2187,6 +2302,7 @@ def llms_txt():
         f"Údaje platí k {TODAY.day}. {TODAY.month}. {TODAY.year}. Aktuální stav je vždy na stránkách níže.", "",
         "- Adresa: Sušilovo náměstí 61/39, 683 01 Rousínov (okres Vyškov, Jihomoravský kraj)",
         "- Otevírací doba kavárny: pondělí až pátek 8:00–19:00, sobota a neděle 9:00–19:00",
+        *svatky_llms(),
         f"- Polední menu: pondělí až pátek 11:00–14:00, polévka a pět hlavních jídel, polévka je v ceně; "
         f"v aktuálním menu {plain(lunch_price_text())}",
         f"- Rozvoz obědů: zdarma po Rousínově, do Vyškova a do obcí {villages_text()}; objednávky online předem, "
