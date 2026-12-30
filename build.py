@@ -1536,6 +1536,23 @@ CUSTOM_CATERING = "".join(f"<li>{x}</li>" for x in (
     th("**Sladká tečka z naší cukrárny:** Minizákusky, větrníky, cheesecaky nebo slavnostní dort na objednávku "
        "z naší vlastní cukrářské výroby v Rousínově.")))
 
+# ---------------------------------------------------------------- vyskakovací okno (pop-up) na stránce
+# site.js ho otevře jednou za návštěvu a jen od–do (český čas); po datu „do“ ho build do stránky už nevloží.
+def popup(pid, od, do, title, text, button):
+    if TODAY > do:
+        return ""
+    return (f'\n<dialog class="popup" id="{pid}" data-popup data-popup-from="{od.isoformat()}" '
+            f'data-popup-until="{do.isoformat()}" aria-labelledby="{pid}-h"><form method="dialog" class="popup-in">'
+            f'<button class="popup-x" value="x" aria-label="{ta("Zavřít")}">×</button>'
+            f'<h2 id="{pid}-h">{title}</h2><p>{text}</p>'
+            f'<button class="btn btn-ink" value="ok" autofocus>{button}</button></form></dialog>')
+
+
+SILVESTR_POPUP = popup(
+    "silvestr", datetime.date(2026, 12, 30), datetime.date(2026, 12, 31), tx("Objednávky na Silvestra"),
+    th("Z důvodu naplněné kapacity již objednávky na Silvestra bohužel nepřijímáme. "
+       "Děkujeme za pochopení a přejeme vám všem šťastný nový rok."), tx("Rozumím"))
+
 CATERING_PAGE = page_hero(
     tx("Catering"), tx("Obložené mísy, kanapky a catering na míru v Rousínově"),
     th("Chystáte firemní poradu, rodinnou oslavu nebo svatební raut? Připravíme pro vás studené obložené mísy, "
@@ -1611,7 +1628,7 @@ CATERING_PAGE = page_hero(
 </div>
 {CATERING_FORM}
 </div>
-</section>'''
+</section>''' + SILVESTR_POPUP
 
 KAVARNA_PAGE = page_hero(
     tx("Kavárna"), tx("Rodinná kavárna na Sušilově náměstí v Rousínově"),
