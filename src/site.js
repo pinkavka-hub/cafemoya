@@ -355,6 +355,25 @@
     });
   });
 
+  /* Vyskakovací okno (pop-up, build.py popup()): jednou za návštěvu, jen od data-popup-from do data-popup-until
+     (český čas) a jen když je jeho stránka vidět (v náhledu se stránky přepínají bez načtení). */
+  [].slice.call(d.querySelectorAll('dialog[data-popup]')).forEach(function (dlg) {
+    if (typeof dlg.showModal !== 'function') return;
+    var key = 'moya-popup-' + dlg.id;
+    var seen = function () { try { return !!sessionStorage.getItem(key); } catch (e) { return false; } };
+    var open = function () {
+      var today = pragueNow().date;
+      if (dlg.open || seen() || today < (dlg.getAttribute('data-popup-from') || '') ||
+          today > (dlg.getAttribute('data-popup-until') || '9999')) return;
+      if (!dlg.parentElement || !dlg.parentElement.getClientRects().length) return;
+      dlg.showModal();
+    };
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // klik vedle okna
+    dlg.addEventListener('close', function () { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+    setTimeout(open, 600);
+    window.addEventListener('hashchange', function () { setTimeout(open, 600); });
+  });
+
   function show(el, text) {
     if (!el) return;
     el.textContent = text;

@@ -522,8 +522,21 @@ p, ul, ol, dl, figure { margin: 0; }
 }
 @media print { .snih, .pernicek, .pernicek-rec { display: none !important; } }
 
+/* vyskakovací okno (pop-up, build.py popup()) */
+.popup { width: min(460px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); padding: 0; border: 2px solid var(--gold); border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+.popup::backdrop { background: rgb(0 0 0 / .6); }
+.popup[open] { animation: popup-in .25s ease-out; }
+@keyframes popup-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.popup-in { position: relative; padding: 40px 30px 30px; text-align: center; }
+.popup h2 { margin: 0 0 14px; font-size: clamp(24px, 6vw, 30px); }
+.popup p { margin: 0 0 24px; font-size: 17px; line-height: 1.55; }
+.popup .btn { min-width: 160px; }
+.popup-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); font: inherit; font-size: 30px; line-height: 1; cursor: pointer; }
+.popup-x:hover { background: var(--ph); }
+@media print { .popup { display: none !important; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .jana, .jana-bub, .jana-dots i, .jana.is-full .jana-btn { animation: none; }
+  .jana, .jana-bub, .jana-dots i, .jana.is-full .jana-btn, .popup[open] { animation: none; }
   .snih, .pernicek, .pernicek-rec { display: none; }
 }

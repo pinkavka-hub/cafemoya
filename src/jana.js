@@ -365,6 +365,7 @@
     setTimeout(function () {
       var wait = gingerUntil - Date.now();
       if (wait > 0) { auto(fn, wait + 800); return; }
+      if (document.querySelector('dialog[open]')) { auto(fn, 1500); return; }   // pop-up okno: počkat, až ho návštěvník zavře
       if (!store('jana-ticho') && bub.hidden && !root.classList.contains('is-away')) fn();
     }, ms);
   }
