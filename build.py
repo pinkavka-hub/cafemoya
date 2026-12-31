@@ -1736,7 +1736,9 @@ JANA_TIPS = [
          label=t("Dorty na objednávku")),
     dict(text=t("Obědy vám rádi přivezeme."), link="/rozvoz-obedu/", label=t("Rozvoz obědů")),
     dict(text=t("Obložené mísy a kanapky připravíme na každou oslavu."), link="/catering/", label=t("Catering")),
-    # o Vánocích (1. 12. – 6. 1., zapíná vanoce.js) pozdraví místo prvního textu tímhle
+    # sezónní pozdrav místo prvního textu (třídy zapíná vanoce.js); platí první, který sedí, proto nový rok první:
+    # od 27. 12. do 6. 1. přeje do nového roku, o Vánocích (1.–26. 12.) krásné Vánoce
+    dict(text=t("Dobrý den, já jsem Jáňa! Šťastný nový rok vám přeje celá Cafe Moya."), season="novy-rok"),
     dict(text=t("Dobrý den, já jsem Jáňa! Krásné Vánoce vám přeje celá Cafe Moya."), season="vanoce"),
 ]
 

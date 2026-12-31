@@ -1,6 +1,7 @@
 /* Christmas on the Cafe Moya website: snow falling in the black header section (1 December – 6 January),
    and on the home page from 1 to 26 December a gingerbread man in a Santa hat who peeks out from behind
-   the photo in the gold ring once per visit. It switches itself on and off. With reduced motion there is neither. */
+   the photo in the gold ring once per visit. It switches itself on and off. With reduced motion there is neither.
+   The class vanoce (1. 12. – 6. 1.) and from 27 December novy-rok choose Jáňa's seasonal greeting (build.py JANA_TIPS). */
 (function () {
   'use strict';
 
@@ -8,6 +9,7 @@
   if (!(window.MOYA_VANOCE || m === 12 || (m === 1 && day <= 6))) return;
   var html = document.documentElement;
   html.classList.add('vanoce');
+  if ((m === 12 && day > 26) || (m === 1 && day <= 6)) html.classList.add('novy-rok');   // Jáňa then wishes a happy new year
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var conn = navigator.connection;
   if (conn && conn.saveData) return;
