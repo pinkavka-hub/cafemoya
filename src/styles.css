@@ -489,7 +489,7 @@ p, ul, ol, dl, figure { margin: 0; }
 .snih { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .vanoce .hero { position: relative; }
 .vanoce .hero > .wrap { position: relative; z-index: 1; }
-/* perníček vykoukne zpoza fotky ve zlatém kolečku vpravo nahoře (úvodní stránka, jednou za návštěvu);
+/* perníček vykoukne zpoza fotky ve zlatém kolečku vpravo nahoře (úvodní stránka, 1.–26. 12., jednou za návštěvu);
    stojí za fotkou, nohama ve středu kolečka, a vysune se po své ose nakloněné o 35°.
    Délka 5,6 s musí sedět s GINGER_MS ve vanoce.js. */
 .ring .pernicek { position: absolute; left: 33%; bottom: 50%; width: 34%; aspect-ratio: 341 / 482; transform-origin: 50% 100%; visibility: hidden; pointer-events: none; }

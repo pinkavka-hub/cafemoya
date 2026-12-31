@@ -1,6 +1,6 @@
-/* Christmas on the Cafe Moya website: snow falling in the black header section, and on the home page
-   a gingerbread man in a Santa hat who peeks out from behind the photo in the gold ring once per visit.
-   It switches itself on from 1 December to 6 January. With reduced motion there is neither. */
+/* Christmas on the Cafe Moya website: snow falling in the black header section (1 December – 6 January),
+   and on the home page from 1 to 26 December a gingerbread man in a Santa hat who peeks out from behind
+   the photo in the gold ring once per visit. It switches itself on and off. With reduced motion there is neither. */
 (function () {
   'use strict';
 
@@ -155,6 +155,7 @@
     }, { threshold: .6 });
     load().then(function () { io.observe(ring); }).catch(function () {});
   }
+  // he wishes a merry Christmas, so he comes only until 26 December (the snow stays until 6 January)
   var ring = document.querySelector('.hero .ring'), photo = ring && ring.querySelector('img');
-  if (photo) gingerbread(ring, photo);
+  if (photo && (window.MOYA_VANOCE || (m === 12 && day <= 26))) gingerbread(ring, photo);
 })();
