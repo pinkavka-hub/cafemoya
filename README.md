@@ -1,6 +1,6 @@
 # Cvičné listy
 
-Webová aplikace na tvorbu cvičných listů psaní v PDF. Statická stránka bez serveru, hostovaná na Cloudflare Workers.
+Webová aplikace na tvorbu cvičných listů v PDF pro 2. až 4. třídu (Psaní, Matematika). Statická stránka bez serveru, hostovaná na Cloudflare Workers.
 
 - `public/index.html`: celá aplikace
 - `public/psaci.json`, `public/tiskaci.json`, `public/popis.json`: tvary písmen
