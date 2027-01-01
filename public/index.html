@@ -23,11 +23,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--akce);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>document.documentElement.dataset.v=["psani","matematika"].includes(location.hash.slice(1))?location.hash.slice(1):"uvod"</script>
+<script>document.documentElement.dataset.v=["psani","matematika","hodiny"].includes(location.hash.slice(1))?location.hash.slice(1):"uvod"</script>
 </head>
 <body>
 <style>
-html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=matematika]) #matematika{display:none}
+html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=matematika]) #matematika,html:not([data-v=hodiny]) #hodiny{display:none}
 #uvod{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.6vh,40px);padding:32px 16px 48px;text-align:center}
 #uvod h1{font-size:clamp(36px,7vw,52px);line-height:1.25}
 #uvod .trida{width:min(400px,100%);margin:30px auto 0}#uvod .trida+p{margin-top:8px}
@@ -37,6 +37,7 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
 .sesit svg{display:block;width:100%;height:auto;transform:rotate(var(--u,-2deg));transition:transform .18s ease-out}
 .sesit:hover svg,.sesit:focus-visible svg{transform:translateY(-6px)}
 .sesit p{margin-top:16px;font-size:15px}
+.temata.slovni b{font-size:16px;white-space:normal}.temata.slovni span{font-size:14px}.temata label:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 <div id="uvod">
   <div>
@@ -46,7 +47,7 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
       <label><input type="radio" name="trida" id="u-trida-3" value="3">3. třída</label>
       <label><input type="radio" name="trida" id="u-trida-4" value="4">4. třída</label>
     </div>
-    <p class="tise">Třída předvyplní výšku řádku a rozsah čísel. Všechno pak můžete změnit.</p>
+    <p class="tise">Třída předvyplní obtížnost. Všechno pak můžete změnit.</p>
   </div>
   <nav aria-label="Předměty">
     <a class="sesit" href="#psani" aria-label="Psaní">
@@ -83,6 +84,22 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
         <text x="157" y="295" text-anchor="middle" font-family="Playwrite CZ,Segoe Script,cursive" font-weight="300" font-size="27" fill="#1a1a1a">Matematika</text>
       </svg>
       <p>Počítání, násobilka, řady a porovnávání</p>
+    </a>
+    <a class="sesit" href="#hodiny" aria-label="Hodiny">
+      <svg viewBox="0 0 300 392" aria-hidden="true" style="--u:-1deg">
+        <path d="M14 12H280Q294 12 294 26V374Q294 388 280 388H14Z" fill="#5a1f33" opacity=".28"/>
+        <path d="M10 6H276Q290 6 290 20V368Q290 382 276 382H10Z" fill="#fff"/>
+        <path d="M10 2H270Q284 2 284 16V362Q284 376 270 376H10Q4 376 4 370V8Q4 2 10 2Z" fill="#f2ab1d"/>
+        <path d="M10 2H30V376H10Q4 376 4 370V8Q4 2 10 2Z" fill="#c67f06"/>
+        <circle cx="134" cy="108" r="66" fill="#8a5600" opacity=".3"/><circle cx="134" cy="104" r="66" fill="#17235c"/><circle cx="134" cy="108" r="58" fill="#fff"/>
+        <path d="M134.0 61.0L134.0 54.0M157.5 67.3L161.0 61.2M174.7 84.5L180.8 81.0M181.0 108.0L188.0 108.0M174.7 131.5L180.8 135.0M157.5 148.7L161.0 154.8M134.0 155.0L134.0 162.0M110.5 148.7L107.0 154.8M93.3 131.5L87.2 135.0M87.0 108.0L80.0 108.0M93.3 84.5L87.2 81.0M110.5 67.3L107.0 61.2" stroke="#17235c" stroke-width="4" stroke-linecap="round"/>
+        <path d="M134 108L111.1 91.9" stroke="#2740bd" stroke-width="8" stroke-linecap="round"/><path d="M134 108L170.4 87.0" stroke="#c8392b" stroke-width="5" stroke-linecap="round"/><circle cx="134" cy="108" r="5" fill="#17235c"/>
+        <rect x="158" y="136" width="106" height="52" rx="9" fill="#17235c"/><path d="M183.0 150.6L183.0 160.4M183.0 163.6L183.0 173.4M191.6 149.0L201.4 149.0M203.0 150.6L203.0 160.4M203.0 163.6L203.0 173.4M191.6 175.0L201.4 175.0M190.0 163.6L190.0 173.4M190.0 150.6L190.0 160.4M232.0 150.6L232.0 160.4M232.0 163.6L232.0 173.4M240.6 149.0L250.4 149.0M252.0 150.6L252.0 160.4M252.0 163.6L252.0 173.4M240.6 175.0L250.4 175.0M239.0 163.6L239.0 173.4M239.0 150.6L239.0 160.4" stroke="#f7e7b4" stroke-width="3.6" stroke-linecap="round" fill="none"/><circle cx="211" cy="156" r="2.4" fill="#f7e7b4"/><circle cx="211" cy="168" r="2.4" fill="#f7e7b4"/>
+        <rect x="52" y="222" width="210" height="112" rx="8" fill="#fff"/>
+        <path d="M68 302H246" stroke="#5c5c5c" stroke-width="1.2"/><path d="M68 281H246M68 260H246" stroke="#a9a9a9" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
+        <text x="157" y="302" text-anchor="middle" font-family="Playwrite CZ,Segoe Script,cursive" font-weight="300" font-size="42" fill="#1a1a1a">Hodiny</text>
+      </svg>
+      <p>Ručičkové, digitální a čas slovy</p>
     </a>
   </nav>
 </div>
@@ -326,6 +343,73 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
 <div id="m-nahled" class="plocha" tabindex="-1">
   <div class="lista"><p class="pocet" id="m-pocet-info">Načítám písma…</p><button class="nove" id="m-nove" type="button">Nové příklady</button></div>
   <div class="listy" id="m-listy"></div>
+</div>
+</main>
+</div>
+
+<div id="hodiny" class="predmet">
+<header>
+  <a class="domu" href="#uvod" aria-label="Zpět na výběr předmětů"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg></a>
+  <h1>Hodiny</h1>
+  <button class="nahled" id="h-knahledu" type="button">Náhled</button>
+  <button class="akce" id="h-stahnout" type="button" disabled>Stáhnout<span> PDF</span></button>
+  <p class="stav" id="h-stav" role="status"></p>
+</header>
+<main>
+<form id="h-nastaveni" class="panel" autocomplete="off">
+  <section>
+    <h2>Úkol</h2>
+    <div class="temata slovni" role="radiogroup" aria-label="Úkol">
+      <label><input type="radio" name="tema" id="h-tema-cteni" value="cteni"><b>Napiš čas</b><span>z ručiček na číslice</span></label>
+      <label><input type="radio" name="tema" id="h-tema-kresleni" value="kresleni"><b>Dokresli ručičky</b><span>z číslic na ručičky</span></label>
+      <label><input type="radio" name="tema" id="h-tema-spoj" value="spoj"><b>Spoj stejný čas</b><span>ručičkové a digitální</span></label>
+      <label><input type="radio" name="tema" id="h-tema-slovy" value="slovy"><b>Čas slovy</b><span>půl třetí, čtvrt na pět</span></label>
+      <label><input type="radio" name="tema" id="h-tema-posun" value="posun"><b>Kolik bude?</b><span>za 20 minut, před hodinou</span></label>
+    </div>
+    <div><span class="nad">Třída</span>
+    <div class="seg trida" role="radiogroup" aria-label="Třída">
+      <label><input type="radio" name="trida" id="h-trida-2" value="2">2. třída</label>
+      <label><input type="radio" name="trida" id="h-trida-3" value="3">3. třída</label>
+      <label><input type="radio" name="trida" id="h-trida-4" value="4">4. třída</label>
+    </div></div>
+  </section>
+  <section>
+    <h2>Čas</h2>
+    <label><span class="nad">Jak přesný čas</span><select name="presnost" id="h-presnost"><option value="cele">Celé hodiny (2:00)</option><option value="pul">Celé a půl (2:30)</option><option value="ctvrt">Čtvrthodiny (2:15)</option><option value="pet">Po 5 minutách (2:35)</option><option value="minuta">Na minuty (2:37)</option></select></label>
+    <div data-if="tema=slovy"><span class="nad">Co je zadané</span>
+      <div class="seg" role="radiogroup" aria-label="Co je zadané"><label><input type="radio" name="slova" id="h-slova-dane" value="dane">Slova</label><label><input type="radio" name="slova" id="h-slova-hledane" value="hledane">Hodiny</label></div></div>
+    <div data-if="tema=posun"><span class="nad">Na co se ptát</span>
+      <div class="seg" role="radiogroup" aria-label="Na co se ptát"><label><input type="radio" name="posun" id="h-posun-bude" value="bude">Kolik bude</label><label><input type="radio" name="posun" id="h-posun-bylo" value="bylo">Kolik bylo</label><label><input type="radio" name="posun" id="h-posun-oboji" value="oboji">Obojí</label></div></div>
+    <div data-if="format"><span class="nad">Digitální čas</span>
+      <div class="seg" role="radiogroup" aria-label="Digitální čas"><label><input type="radio" name="format" id="h-format-12" value="12">Do 12 hodin</label><label><input type="radio" name="format" id="h-format-24" value="24">Do 24 hodin</label></div></div>
+  </section>
+  <section>
+    <h2>Ciferník</h2>
+    <div><span class="nad">Čísla na ciferníku</span>
+      <div class="seg" role="radiogroup" aria-label="Čísla na ciferníku"><label><input type="radio" name="cisla" id="h-cisla-vse" value="vse">Všechna</label><label><input type="radio" name="cisla" id="h-cisla-ctyri" value="ctyri">12, 3, 6, 9</label><label><input type="radio" name="cisla" id="h-cisla-zadna" value="zadna">Žádná</label></div></div>
+    <label class="volba"><input type="checkbox" name="minuty" id="h-minuty">Minuty kolem ciferníku (5, 10, 15…)</label>
+    <label class="volba"><input type="checkbox" name="barevne" id="h-barevne">Hodinová ručička modrá, minutová červená</label>
+  </section>
+  <section>
+    <h2>List</h2>
+    <div><span class="nad">Velikost hodin</span>
+      <div class="seg" role="radiogroup" aria-label="Velikost hodin"><label><input type="radio" name="velikost" id="h-velikost-v" value="v">Velká</label><label><input type="radio" name="velikost" id="h-velikost-s" value="s">Střední</label><label><input type="radio" name="velikost" id="h-velikost-m" value="m">Malá</label></div></div>
+    <div class="krok"><span id="h-stran-l">Počet různých stran</span><div data-krok="stran" data-lab="h-stran-l" data-min="1" data-max="10"></div></div>
+    <label class="volba"><input type="checkbox" name="klic" id="h-klic">Přidat stránku s výsledky</label>
+    <label><span class="nad">Nadpis listu (nepovinný)</span><input type="text" id="h-nadpis" name="nadpis" maxlength="60"></label>
+    <label class="volba"><input type="checkbox" name="hlavicka" id="h-hlavicka">Jméno a datum nahoře</label>
+    <label class="volba"><input type="checkbox" name="skore" id="h-skore">Čas a počet správných dole</label>
+    <label class="volba"><input type="checkbox" name="hodnoceni" id="h-hodnoceni">„Jak mi to šlo?“ dole</label>
+    <div class="seg" role="radiogroup" aria-label="Otočení stránky">
+      <label><input type="radio" name="orient" id="h-orient-p" value="p">A4 na výšku</label>
+      <label><input type="radio" name="orient" id="h-orient-l" value="l">A4 na šířku</label>
+    </div>
+    <button type="button" class="ghost" id="h-vychozi">Vrátit výchozí nastavení třídy</button>
+  </section>
+</form>
+<div id="h-nahled" class="plocha" tabindex="-1">
+  <div class="lista"><p class="pocet" id="h-info">Načítám písma…</p><button class="nove" id="h-nove" type="button">Nové hodiny</button></div>
+  <div class="listy" id="h-listy"></div>
 </div>
 </main>
 </div>
@@ -628,16 +712,16 @@ async function pdf(strany,titul){
 }
 
 /* ---------- ovládání ---------- */
-// úvodní stránka a předměty: #psani a #matematika otevřou předmět, cokoli jiného úvod
+// úvodní stránka a předměty: #psani, #matematika a #hodiny otevřou předmět, cokoli jiného úvod
 const aktivni=()=>document.documentElement.dataset.v;
-function pohled(){const h=location.hash.slice(1);document.documentElement.dataset.v=['psani','matematika'].includes(h)?h:'uvod';scrollTo(0,0);kresli()}
-function kresli(){if(!F.psaci)return;if(aktivni()==='psani')prekresli();else if(aktivni()==='matematika')prekresliMat()}
+function pohled(){const h=location.hash.slice(1);document.documentElement.dataset.v=['psani','matematika','hodiny'].includes(h)?h:'uvod';scrollTo(0,0);kresli()}
+function kresli(){if(!F.psaci)return;if(aktivni()==='psani')prekresli();else if(aktivni()==='matematika')prekresliMat();else if(aktivni()==='hodiny')prekresliHod()}
 addEventListener('hashchange',pohled);
-for(const [b,n] of [['knahledu','nahled'],['m-knahledu','m-nahled']])$(b).addEventListener('click',()=>$(n).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+for(const [b,n] of [['knahledu','nahled'],['m-knahledu','m-nahled'],['h-knahledu','h-nahled']])$(b).addEventListener('click',()=>$(n).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 function stav(t,chyba,id='stav'){$(id).textContent=t;$(id).classList.toggle('chyba',!!chyba)}
 const cislo=(n,a,b,c)=>n+' '+(n===1?a:n<5?b:c);
 function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(S))}catch{}zazalohuj()}
-function zazalohuj(){window.claude?.hot?.snapshot?.(()=>({...S,_mat:MS,_trida:TR}))}
+function zazalohuj(){window.claude?.hot?.snapshot?.(()=>({...S,_mat:MS,_hod:HS,_trida:TR}))}
 function prekresli(){
   const v=sestav(S);strany=v.strany;
   $('listy').innerHTML=strany.map(svg).join('');
@@ -672,9 +756,9 @@ function synch(){
 function zmena(hned){stav('');synch();uloz();clearTimeout(casovac);if(hned)kresli();else casovac=setTimeout(kresli,140)}
 
 for(const d of document.querySelectorAll('[data-krok]')){
-  const k=d.dataset.krok, mat=!!d.closest('#matematika');
-  d.innerHTML=`<button type="button" aria-label="Méně">−</button><output aria-labelledby="${k}-l"></output><button type="button" aria-label="Více">+</button>`;
-  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=mat?M():S;o[k]=Math.max(+(d.dataset.min||0),Math.min(+d.dataset.max,o[k]+(b===d.firstElementChild?-1:1)));mat?zmenaMat(true):zmena(true)});
+  const k=d.dataset.krok, kde=d.closest('.predmet').id;
+  d.innerHTML=`<button type="button" aria-label="Méně">−</button><output aria-labelledby="${d.dataset.lab||k+'-l'}"></output><button type="button" aria-label="Více">+</button>`;
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=kde==='matematika'?M():kde==='hodiny'?Ho():S;o[k]=Math.max(+(d.dataset.min||0),Math.min(+d.dataset.max,o[k]+(b===d.firstElementChild?-1:1)));(kde==='matematika'?zmenaMat:kde==='hodiny'?zmenaHod:zmena)(true)});
 }
 $('sesity').innerHTML=SESITY.map(([v,n])=>`<button type="button" data-v="${v}">${v} mm<br>č. ${n}</button>`).join('');
 $('sesity').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.vyska=+b.dataset.v;zmena(true)}});
@@ -713,7 +797,7 @@ const TR={t:2,psani:{}};
 function nastavTridu(n){
   if(n===TR.t)return;
   TR.psani[TR.t]={vyska:S.vyska,linky:S.linky};TR.t=n;Object.assign(S,TR.psani[n]||PSANI_TRIDA[n]);
-  ulozMat();uloz();synch();synchMat();kresli();
+  ulozMat();uloz();synch();synchMat();synchHod();kresli();
 }
 for(const e of document.querySelectorAll('input[name=trida]'))e.addEventListener('change',()=>nastavTridu(+e.value));
 
@@ -826,6 +910,12 @@ function okenko(st,x,y,w,h,t){
 const sirkaOkna=(znaku,h)=>h*(.62*znaku+.75);
 const POKYNY={scitani:m=>m.chybi==='vysledek'?'Vypočítej.':'Doplň chybějící čísla.',nasobeni:m=>m.chybi==='vysledek'||m.zbytek&&m.opN==='deleno'?'Vypočítej.':'Doplň chybějící čísla.',rady:()=>'Doplň chybějící čísla v řadě.',porovnani:()=>'Doplň do kroužku <, > nebo =.'};
 
+function pataListu(st,m,s,klic,z,otazka){ // číslo listu, smajlíci, čas a počet správných
+  const t='List '+m.semeno+(m.stran>1?', strana '+(s+1):'');popisek(st,st.W-OKRAJ-sirkaP(t,2.4),st.H-7,2.4,t,'#777777');
+  if(klic)return;
+  if(m.hodnoceni)smajlici(st,st.H-22,otazka);
+  if(m.skore){const c='#444444',y=st.H-16.6;let x=m.hodnoceni?st.W-OKRAJ-76:OKRAJ;x=popisek(st,x,y,3.4,'Čas:',c)+1.5;st.p.push(['cara',x,y+.4,x+18,y+.4,.2,c]);x=popisek(st,x+22,y,3.4,'Správně:',c)+1.5;st.p.push(['cara',x,y+.4,x+10,y+.4,.2,c]);if(z)popisek(st,x+12,y,3.4,'z '+z,c)}
+}
 function matSestav(m){
   const [W,H]=m.orient==='p'?[210,297]:[297,210],sir=W-2*OKRAJ,h=VYSKA[m.velikost],info={volne:false,mene:false,n:0};
   const ulohy=[],reseni=[];
@@ -865,10 +955,7 @@ function matSestav(m){
       const odskok=sl2>1?(sir-jed)/(sl2-1):0;
       kus=(st,v)=>L.forEach((p,i)=>kresli1(st,p,OKRAJ+Math.floor(i/rad)*odskok,y0+(i%rad+.5)*roz+h*.5,v));
     }
-    const pata=(st,klic)=>{const t='List '+m.semeno+(m.stran>1?', strana '+(s+1):'');let w=0;for(const z of t)w+=(z===' '?F.popis.space:F.popis.chars[z][0])*2.4/702;popisek(st,W-OKRAJ-w,H-7,2.4,t,'#777777');
-      if(klic)return;
-      if(m.hodnoceni)smajlici(st,H-22,'Jak se mi počítalo?');
-      if(m.skore){const c='#444444',y=H-16.6;let x=m.hodnoceni?W-OKRAJ-76:OKRAJ;x=popisek(st,x,y,3.4,'Čas:',c)+1.5;st.p.push(['cara',x,y+.4,x+18,y+.4,.2,c]);x=popisek(st,x+22,y,3.4,'Správně:',c)+1.5;st.p.push(['cara',x,y+.4,x+10,y+.4,.2,c]);if(m.tema!=='rady')popisek(st,x+12,y,3.4,'z '+info.n,c)}};
+    const pata=(st,klic)=>pataListu(st,m,s,klic,m.tema==='rady'?0:info.n,'Jak se mi počítalo?');
     kus(A.st,false);pata(A.st);ulohy.push(A.st);
     if(B){kus(B.st,true);pata(B.st,true);reseni.push(B.st)}
   }
@@ -898,7 +985,7 @@ function synchMat(){
   podminky(f,m,{maobor:m.tema!=='nasobeni',madruhe:sc||po,maprechod:(sc||po)&&m.obor>=20,mazbytek:de,machybi:sc||m.tema==='nasobeni'&&!(m.opN==='deleno'&&m.zbytek),neradove:m.tema!=='rady'});
   $('m-pocetpopis').textContent=m.pocet;$('m-pocetRpopis').textContent=m.pocetR;
 }
-function ulozMat(){try{localStorage.setItem(KLIC_MAT,JSON.stringify(MS));localStorage.setItem(KLIC_TR,JSON.stringify(TR))}catch{}zazalohuj()}
+function ulozMat(){try{localStorage.setItem(KLIC_MAT,JSON.stringify(MS));localStorage.setItem(KLIC_HOD,JSON.stringify(HS));localStorage.setItem(KLIC_TR,JSON.stringify(TR))}catch{}zazalohuj()}
 function zmenaMat(hned){stav('',false,'m-stav');synchMat();ulozMat();clearTimeout(casovac);if(hned)kresli();else casovac=setTimeout(kresli,120)}
 function nactiMat(d){
   let a=null,b=null;try{a=JSON.parse(localStorage.getItem(KLIC_MAT));b=JSON.parse(localStorage.getItem(KLIC_TR))}catch{}
@@ -919,6 +1006,152 @@ $('m-nastaveni').addEventListener('input',e=>{
 $('m-nove').addEventListener('click',()=>{M().semeno=noveSemeno();zmenaMat(true)});
 $('m-vychozi').addEventListener('click',()=>{const m=M();MS[TR.t]={...matVychozi(TR.t),tema:m.tema,semeno:m.semeno};zmenaMat(true)});
 $('m-stahnout').addEventListener('click',()=>stahni($('m-stahnout'),'m-stav',()=>{prekresliMat();const m=M();return{strany:stranyMat,jmeno:`${doNazvu(m.nadpis)||'matematika-'+NAZEV_TEMA[m.tema]}-${m.semeno}`,titul:m.nadpis.trim()||'Matematika'}}));
+/* ========== HODINY ========== */
+const KLIC_HOD='cvicne-listy-hod';
+const HOD_ZAKLAD={tema:'cteni',presnost:'ctvrt',format:'12',slova:'dane',posun:'bude',cisla:'vse',minuty:false,barevne:true,velikost:'s',stran:1,klic:true,nadpis:'',hlavicka:true,skore:false,hodnoceni:false,orient:'p',semeno:0};
+const HOD_TRIDA={2:{},3:{presnost:'pet',format:'24',posun:'bude'},4:{presnost:'minuta',format:'24',posun:'oboji',barevne:false}};
+const hodVychozi=t=>({...HOD_ZAKLAD,...HOD_TRIDA[t],semeno:noveSemeno()});
+const HS={2:hodVychozi(2),3:hodVychozi(3),4:hodVychozi(4)};
+const Ho=()=>HS[TR.t];
+const MINUTY={cele:[0],pul:[0,30],ctvrt:[0,15,30,45],pet:[0,5,10,15,20,25,30,35,40,45,50,55],minuta:Array.from({length:60},(_,i)=>i)};
+const TEMA_HOD={cteni:'napis-cas',kresleni:'dokresli-rucicky',spoj:'spoj-cas',slovy:'cas-slovy',posun:'kolik-bude'};
+
+/* ---------- čas a jeho čtení ---------- */
+const DOBA=h=>h<9?'ráno':h<12?'dopoledne':h<18?'odpoledne':'večer';
+const ctiCas=(h,m)=>h+':'+String(m).padStart(2,'0');
+const na12=h=>(h+11)%12+1;
+const ZA=['','jednu','dvě','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct'];
+const PUL=['','jedné','druhé','třetí','čtvrté','páté','šesté','sedmé','osmé','deváté','desáté','jedenácté','dvanácté'];
+const celaHod=h=>(h===1?'jedna hodina':ZA[h]+(h<5?' hodiny':' hodin'));
+function casSlovy(h,m){ // h 1–12, m po pěti minutách
+  const n=h%12+1,Q='čtvrt na '+ZA[n],P='půl '+PUL[n],T='tři čtvrtě na '+ZA[n];
+  return{0:celaHod(h),5:celaHod(h)+' a pět minut',10:'za pět minut '+Q,15:Q,20:Q+' a pět minut',25:'za pět minut '+P,30:P,35:P+' a pět minut',40:'za pět minut '+T,45:T,50:'za deset minut '+celaHod(n),55:'za pět minut '+celaHod(n)}[m];
+}
+function oKolik(d,zpet){ // „za 20 minut“, „před 2 hodinami“
+  const hod=d%60===0,n=hod?d/60:d;
+  if(zpet)return`před ${n} ${hod?(n===1?'hodinou':'hodinami'):(n===1?'minutou':'minutami')}`;
+  return`za ${n} ${hod?(n===1?'hodinu':n<5?'hodiny':'hodin'):(n===1?'minutu':n<5?'minuty':'minut')}`;
+}
+const RUZNE={cele:[60,120,180],pul:[30,60,120],ctvrt:[15,30,45,60],pet:[5,10,15,20,25,30,35,40,45,50,55,60],minuta:null};
+function gCas(o,R){
+  const od=(a,b)=>a+Math.floor(R()*(b-a+1)),pr=o.tema==='slovy'&&o.presnost==='minuta'?'pet':o.presnost,mi=MINUTY[pr],m=mi[od(0,mi.length-1)];
+  const v24=o.format==='24'&&!(o.tema==='slovy'&&o.slova==='hledane');
+  // do 24 hodin: jen 5–11 a 13–22, aby „ráno / dopoledne / odpoledne / večer“ sedělo jednoznačně
+  let h=v24?[5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,21,22][od(0,16)]:od(1,12);
+  const p={h,m,doba:v24?DOBA(h):''};
+  if(o.tema==='posun'){
+    const zpet=o.posun==='bylo'||o.posun==='oboji'&&R()<.5;let d;
+    for(let i=0;i<50;i++){d=RUZNE[pr]?RUZNE[pr][od(0,RUZNE[pr].length-1)]:od(2,59);const c=h*60+m+(zpet?-d:d);if(!v24||c>=0&&c<1440)break}
+    const c=h*60+m+(zpet?-d:d);p.d=d;p.zpet=zpet;p.h2=v24?Math.floor(c/60):na12(Math.floor((c+720)/60));p.m2=(c+1440)%60;
+  }
+  return p;
+}
+function casy(o,n,strana){
+  const R=nahoda(o.semeno*6571+strana*15485863+Object.keys(TEMA_HOD).indexOf(o.tema)*97);
+  const L=sada(n,()=>gCas(o,R),p=>p.h%12+':'+p.m);      // na ciferníku se liší, i když jsou jednou ráno a jednou večer
+  if(o.tema==='spoj'){const P=L.map((_,i)=>i);for(let k=0;k<30;k++){for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[P[i],P[j]]=[P[j],P[i]]}if(P.every((x,i)=>x!==i))break}L.poradi=P}
+  return L;
+}
+
+/* ---------- kreslení hodin ---------- */
+const INK='#1a1a1a',CERV='#c8392b',SEDA='#8a8a92';
+const sirkaP=(t,v)=>{let w=0;for(const z of t)w+=(z===' '?F.popis.space:F.popis.chars[z][0])*v/702;return w};
+const napis=(st,cx,y,v,t,b)=>popisek(st,cx-sirkaP(t,v)/2,y,v,t,b);
+const bod=(cx,cy,r,uhel)=>{const a=uhel*Math.PI/180;return[cx+r*Math.sin(a),cy-r*Math.cos(a)]};
+function cifernik(st,cx,cy,R,o,cas,res){ // cas = {h,m} nebo nic (prázdný ciferník)
+  st.p.push(['tah',kruh(cx,cy,R),.3+R*.018,INK,'#ffffff']);
+  let a='',b='';
+  for(let i=0;i<60;i++){const h=i%5===0,p=bod(cx,cy,R*(h?.885:.93),i*6),q=bod(cx,cy,R*.965,i*6),s=`M${z2(p[0])} ${z2(p[1])}L${z2(q[0])} ${z2(q[1])}`;h?b+=s:a+=s}
+  st.p.push(['tah',a,.16,'#777777']);st.p.push(['tah',b,.25+R*.012,INK]);
+  if(cas)rucicky(st,cx,cy,R,cas.h,cas.m,o,res);
+  const v=R*.185;
+  for(let i=1;i<=12;i++){if(o.cisla==='zadna'||o.cisla==='ctyri'&&i%3)continue;const p=bod(cx,cy,R*.72,i*30),t=String(i);
+    if(cas&&i*5===(cas.m||60))st.p.push(['tah',kruh(p[0],p[1],Math.max(sirkaP(t,v),v)/2+R*.02),.1,'#ffffff','#ffffff']);
+    napis(st,p[0],p[1]+v/2,v,t,INK)}
+  if(o.minuty){const w=Math.max(1.9,R*.1);for(let i=1;i<=12;i++){const p=bod(cx,cy,R+w*1.25,i*30);napis(st,p[0],p[1]+w/2,w,String(i*5),o.barevne?CERV:'#777777')}}
+  if(!cas)st.p.push(['tah',kruh(cx,cy,R*.03),.2,INK,INK]);
+}
+function rucicky(st,cx,cy,R,h,m,o,res){
+  const hb=o.barevne||res?MODRA:INK,mb=o.barevne?CERV:res?MODRA:INK,a=bod(cx,cy,R*.43,(h%12+m/60)*30),b=bod(cx,cy,R*.82,m*6);
+  st.p.push(['cara',cx,cy,b[0],b[1],.3+R*.028,mb]);st.p.push(['cara',cx,cy,a[0],a[1],.4+R*.06,hb]);st.p.push(['tah',kruh(cx,cy,R*.045),.2,INK,INK]);
+}
+const SEGM={a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,1,1]},CIFRY=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+function displej(st,cx,y,w,h,cas,barva){ // cas=null: prázdné okénko jen s dvojtečkou
+  const r=h*.18,x=cx-w/2,f=z2;
+  st.p.push(['tah',`M${f(x+r)} ${f(y)}L${f(x+w-r)} ${f(y)}Q${f(x+w)} ${f(y)} ${f(x+w)} ${f(y+r)}L${f(x+w)} ${f(y+h-r)}Q${f(x+w)} ${f(y+h)} ${f(x+w-r)} ${f(y+h)}L${f(x+r)} ${f(y+h)}Q${f(x)} ${f(y+h)} ${f(x)} ${f(y+h-r)}L${f(x)} ${f(y+r)}Q${f(x)} ${f(y)} ${f(x+r)} ${f(y)}Z`,.4,cas&&barva===INK?INK:SEDA,cas&&barva===INK?'#eeeef2':'#ffffff']);
+  const d=h*.56,s=d*.5,g=d*.26,y0=y+(h-d)/2,tl=d*.115,cm=y+h/2;
+  for(const k of[-1,1])st.p.push(['tah',kruh(cx,cm+k*d*.2,tl*.55),.2,cas?barva:INK,cas?barva:INK]);
+  if(!cas)return;
+  const[hh,mm]=cas.split(':'),mista=[[cx+g,mm[0]],[cx+g*2+s,mm[1]],[cx-g-s,hh[hh.length-1]]];if(hh.length>1)mista.push([cx-g*2-2*s,hh[0]]);
+  for(const[px,c]of mista){let q='';for(const z of CIFRY[+c]){const[x1,y1,x2,y2]=SEGM[z],k=tl*.62,dx=x2>x1?k:0,dy=y2>y1?k:0;q+=`M${f(px+x1*s+dx)} ${f(y0+y1*d/2+dy)}L${f(px+x2*s-dx)} ${f(y0+y2*d/2-dy)}`}st.p.push(['tah',q,tl,barva])}
+}
+function radky(t,v,max){const o=[];let r='';for(const w of t.split(' ')){const q=r?r+' '+w:w;if(r&&sirkaP(q,v)>max){o.push(r);r=w}else r=q}o.push(r);return o}
+
+const POKYN_HOD={cteni:()=>'Napiš, kolik je hodin.',kresleni:()=>'Dokresli ručičky. Malá ukazuje hodiny, velká minuty.',spoj:()=>'Spoj hodiny, které ukazují stejný čas.',slovy:o=>o.slova==='dane'?'Dokresli ručičky a napiš čas číslicemi.':'Napiš slovy, kolik je hodin.',posun:o=>o.posun==='bude'?'Napiš, kolik bude hodin.':o.posun==='bylo'?'Napiš, kolik bylo hodin.':'Napiš, kolik bude nebo kolik bylo hodin.'};
+const MRIZ={p:{v:[2,3],s:[3,4],m:[4,5]},l:{v:[3,2],s:[4,3],m:[5,3]}}, MRIZ_SLOVA={p:{v:[2,3],s:[2,4],m:[3,5]},l:{v:[2,2],s:[3,2],m:[4,3]}}, RAD_SPOJ={p:{v:4,s:5,m:7},l:{v:3,s:4,m:5}};
+
+function hodSestav(o){
+  const [W,H]=o.orient==='p'?[210,297]:[297,210],sir=W-2*OKRAJ,ulohy=[],reseni=[],info={n:0};
+  for(let s=0;s<o.stran;s++){
+    const zaloz=klic=>{const st={W,H,p:[]};const y=hlava(st,12,{hlavicka:o.hlavicka&&!klic,nadpis:klic?'Výsledky':cistyNadpis(o.nadpis),pokyn:klic?cistyNadpis(o.nadpis):POKYN_HOD[o.tema](o)});return{st,y:y+2}};
+    const A=zaloz(false),B=o.klic?zaloz(true):null,y0=Math.max(A.y,B?.y??0),vys=H-12-(o.skore||o.hodnoceni?15:3)-y0;
+    const venku=R=>o.minuty?Math.max(1.9,R*.1)*1.9:0;     // místo pro minuty kolem ciferníku
+    let kus;
+    if(o.tema==='spoj'){
+      const n=RAD_SPOJ[o.orient][o.velikost],L=casy(o,n,s),rh=vys/n,pop=L[0].doba?4.5:0,R0=Math.min(24,(rh-pop-3)/2),R=R0-venku(R0);info.n=n;
+      const dh=Math.min(15,rh*.5),dw=dh*2.7,cx=OKRAJ+R0+8,dx=W-OKRAJ-dw/2-8,b1=cx+R0+6,b2=dx-dw/2-6,cy=i=>y0+i*rh+R0+1;
+      kus=(st,v)=>{L.forEach((p,i)=>{cifernik(st,cx,cy(i),R,o,p);if(p.doba)napis(st,cx,cy(i)+R0+4,2.8,p.doba,'#444444');st.p.push(['tah',kruh(b1,cy(i),1.1),.3,INK,INK])});
+        L.poradi.forEach((k,i)=>{displej(st,dx,cy(i)-dh/2,dw,dh,ctiCas(L[k].h,L[k].m),INK);st.p.push(['tah',kruh(b2,cy(i),1.1),.3,INK,INK]);if(v)st.p.push(['cara',b1,cy(k),b2,cy(i),.6,MODRA])})};
+    }else{
+      const slovaHl=o.tema==='slovy'&&o.slova==='hledane',slovaD=o.tema==='slovy'&&o.slova==='dane';
+      const[sl,ra]=(slovaHl?MRIZ_SLOVA:MRIZ)[o.orient][o.velikost],n=sl*ra,L=casy(o,n,s),cw=sir/sl,rh=vys/ra;info.n=n;
+      const dh=Math.min(15,Math.max(9,rh*.2)),dw=dh*2.7,tv={v:3.9,s:3.3,m:2.8}[o.velikost];
+      const text=p=>radky(casSlovy(na12(p.h),p.m)+(p.doba?' '+p.doba:''),tv,cw-3);
+      const nad=o.tema==='kresleni'?dh+2.5:slovaD?Math.max(...L.map(p=>text(p).length))*tv*1.55+1.8:0;
+      const pod=o.tema==='cteni'?(L[0].doba?tv+2:0)+dh+2.5:o.tema==='posun'?(L[0].doba?tv+2:0)+tv*1.9+dh+2.5:slovaD?dh+2.5:slovaHl?19:1;
+      const R0=Math.min((cw-5)/2,(rh-nad-pod-4)/2),R=R0-venku(R0);
+      kus=(st,v)=>L.forEach((p,i)=>{
+        const cx=OKRAJ+(i%sl+.5)*cw,vyska=nad+2*R0+pod,y=y0+Math.floor(i/sl)*rh+(rh-vyska)/2,cy=y+nad+R0;let yd=cy+R0+2.5;
+        const dano=o.tema==='cteni'||o.tema==='posun'||slovaHl;
+        if(o.tema==='kresleni')displej(st,cx,y,dw,dh,ctiCas(p.h,p.m),INK);
+        if(slovaD){const r=text(p);r.forEach((t,j)=>napis(st,cx,y+nad-2.2-(r.length-1-j)*tv*1.55,tv,t,INK))}
+        cifernik(st,cx,cy,R,o,dano||v?p:null,!dano);
+        if(p.doba&&(o.tema==='cteni'||o.tema==='posun')){napis(st,cx,yd+tv,tv*.85,p.doba,'#555555');yd+=tv+2}
+        if(o.tema==='posun'){napis(st,cx,yd+tv,tv,oKolik(p.d,p.zpet)+(p.zpet?' bylo':' bude'),INK);yd+=tv*1.9}
+        if(o.tema==='cteni'||slovaD)displej(st,cx,yd,dw,dh,v?ctiCas(p.h,p.m):null,MODRA);
+        if(o.tema==='posun')displej(st,cx,yd,dw,dh,v?ctiCas(p.h2,p.m2):null,MODRA);
+        if(slovaHl){const lw=cw-8;for(const k of[7,15])st.p.push(['cara',cx-lw/2,yd+k,cx+lw/2,yd+k,.25,SEDA]);if(v)radky(casSlovy(na12(p.h),p.m),tv,lw).slice(0,2).forEach((t,j)=>popisek(st,cx-lw/2+1,yd+6+j*8,tv,t,MODRA))}
+      });
+    }
+    kus(A.st,false);pataListu(A.st,o,s,false,info.n,'Jak mi to šlo?');ulohy.push(A.st);
+    if(B){kus(B.st,true);pataListu(B.st,o,s,true);reseni.push(B.st)}
+  }
+  return{strany:[...ulohy,...reseni],info};
+}
+
+/* ---------- ovládání hodin ---------- */
+let stranyHod=[];
+function prekresliHod(){
+  const o=Ho(),v=hodSestav(o);stranyHod=v.strany;$('h-listy').innerHTML=stranyHod.map(svg).join('');
+  $('h-info').textContent=cislo(stranyHod.length,'strana','strany','stran')+' A4'+(o.klic?' i s výsledky':'')+', '+cislo(v.info.n,...(o.tema==='spoj'?['dvojice','dvojice','dvojic']:['úloha','úlohy','úloh']))+' na stránce.';
+}
+function synchHod(){
+  const o=Ho(),f=$('h-nastaveni');vypln(f,o);
+  podminky(f,o,{format:!(o.tema==='slovy'&&o.slova==='hledane')});
+  const m=$('h-presnost').querySelector('[value=minuta]');m.textContent=o.tema==='slovy'?'Na minuty (slovy jen po 5)':'Na minuty (2:37)';
+}
+function zmenaHod(hned){stav('',false,'h-stav');synchHod();ulozMat();clearTimeout(casovac);if(hned)kresli();else casovac=setTimeout(kresli,120)}
+function nactiHod(d){
+  let a=null;try{a=JSON.parse(localStorage.getItem(KLIC_HOD))}catch{}a=d?._hod||a;
+  if(a)for(const t of[2,3,4])for(const k in HOD_ZAKLAD){const v=a[t]?.[k];if(typeof v===typeof HOD_ZAKLAD[k])HS[t][k]=v}
+  for(const t of[2,3,4]){if(!MINUTY[HS[t].presnost])HS[t].presnost='ctvrt';if(!TEMA_HOD[HS[t].tema])HS[t].tema='cteni';if(!(HS[t].semeno>0))HS[t].semeno=noveSemeno()}
+}
+$('h-nastaveni').addEventListener('submit',e=>e.preventDefault());
+$('h-nastaveni').addEventListener('input',e=>{const t=e.target;if(!t.name||t.name==='trida')return;Ho()[t.name]=t.type==='checkbox'?t.checked:t.value;zmenaHod(t.type!=='text')});
+$('h-nove').addEventListener('click',()=>{Ho().semeno=noveSemeno();zmenaHod(true)});
+$('h-vychozi').addEventListener('click',()=>{const o=Ho();HS[TR.t]={...hodVychozi(TR.t),tema:o.tema,semeno:o.semeno};zmenaHod(true)});
+$('h-stahnout').addEventListener('click',()=>stahni($('h-stahnout'),'h-stav',()=>{prekresliHod();const o=Ho();return{strany:stranyHod,jmeno:`${doNazvu(o.nadpis)||'hodiny-'+TEMA_HOD[o.tema]}-${o.semeno}`,titul:o.nadpis.trim()||'Hodiny'}}));
+
 const nacti=n=>fetch(n+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()});
 async function start(d){
   let u=null;try{u=JSON.parse(localStorage.getItem(KLIC))}catch{}
@@ -926,9 +1159,9 @@ async function start(d){
   if(u)for(const k in VYCHOZI)if(typeof u[k]===typeof VYCHOZI[k])S[k]=u[k];
   // starší uložené nastavení: nula řádků k obtažení = vypnuto
   if(u&&typeof u.obtahovat!=='boolean'){if(S[S.rezim==='text'?'obtah':'kopie']===0)S.obtahovat=false;S.obtah||=1;S.kopie||=4}
-  nactiMat(d);synch();synchMat();
-  try{const[a,b,c]=await Promise.all(['psaci','tiskaci','popis'].map(nacti));F={psaci:a,tiskaci:b,popis:c};pridejZnaky();kresli();$('stahnout').disabled=$('m-stahnout').disabled=false}
-  catch{$('pocet').textContent=$('m-pocet-info').textContent='Písma se nepodařilo načíst. Zkontrolujte připojení a načtěte stránku znovu.'}
+  nactiMat(d);nactiHod(d);synch();synchMat();synchHod();
+  try{const[a,b,c]=await Promise.all(['psaci','tiskaci','popis'].map(nacti));F={psaci:a,tiskaci:b,popis:c};pridejZnaky();kresli();$('stahnout').disabled=$('m-stahnout').disabled=$('h-stahnout').disabled=false}
+  catch{$('pocet').textContent=$('m-pocet-info').textContent=$('h-info').textContent='Písma se nepodařilo načíst. Zkontrolujte připojení a načtěte stránku znovu.'}
 }
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
