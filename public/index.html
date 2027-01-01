@@ -83,7 +83,7 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
         <path d="M60 295H254" stroke="#5c5c5c" stroke-width="1.2"/><path d="M60 281.5H254M60 268H254" stroke="#a9a9a9" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
         <text x="157" y="295" text-anchor="middle" font-family="Playwrite CZ,Segoe Script,cursive" font-weight="300" font-size="27" fill="#1a1a1a">Matematika</text>
       </svg>
-      <p>Počítání, násobilka, řady a porovnávání</p>
+      <p>Zpaměti i pod sebou, násobilka a řady</p>
     </a>
     <a class="sesit" href="#hodiny" aria-label="Hodiny">
       <svg viewBox="0 0 300 392" aria-hidden="true" style="--u:-1deg">
@@ -285,6 +285,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
     <div class="temata" role="radiogroup" aria-label="Téma">
       <label><input type="radio" name="tema" id="m-tema-scitani" value="scitani"><b>34 + 27</b><span>Sčítání a odčítání</span></label>
       <label><input type="radio" name="tema" id="m-tema-nasobeni" value="nasobeni"><b>4 · 5</b><span>Násobení a dělení</span></label>
+      <label><input type="radio" name="tema" id="m-tema-pod" value="pod"><b>Pod sebou</b><span>Písemné počítání</span></label>
       <label><input type="radio" name="tema" id="m-tema-rady" value="rady"><b>5, 10, 15, …</b><span>Číselné řady</span></label>
       <label><input type="radio" name="tema" id="m-tema-porovnani" value="porovnani"><b>34 &lt; 43</b><span>Porovnávání</span></label>
     </div>
@@ -301,10 +302,21 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <div class="seg" role="radiogroup" aria-label="Počítat"><label><input type="radio" name="opS" id="m-opS-plus" value="plus">Sčítání</label><label><input type="radio" name="opS" id="m-opS-minus" value="minus">Odčítání</label><label><input type="radio" name="opS" id="m-opS-oboji" value="oboji">Obojí</label></div></div>
     <div data-if="tema=nasobeni"><span class="nad">Počítat</span>
       <div class="seg" role="radiogroup" aria-label="Počítat"><label><input type="radio" name="opN" id="m-opN-krat" value="krat">Násobení</label><label><input type="radio" name="opN" id="m-opN-deleno" value="deleno">Dělení</label><label><input type="radio" name="opN" id="m-opN-oboji" value="oboji">Obojí</label></div></div>
+    <label data-if="tema=pod"><span class="nad">Počítat</span><select name="opP" id="m-opP"><option value="plus">Sčítání</option><option value="minus">Odčítání</option><option value="oboji">Sčítání i odčítání</option><option value="krat">Násobení</option><option value="deleno">Dělení</option></select></label>
+    <label data-if="maoborP"><span class="nad">Velikost čísel</span><select name="oborP" id="m-oborP"><option value="100">Dvojciferná (do 100)</option><option value="1000">Trojciferná (do 1 000)</option><option value="10000">Čtyřciferná (do 10 000)</option><option value="1000000">Do milionu</option></select></label>
+    <div data-if="mascitancu"><span class="nad">Kolik čísel sčítat</span>
+      <div class="seg" role="radiogroup" aria-label="Kolik čísel sčítat"><label><input type="radio" name="scitancu" id="m-scitancu-2" value="2">Dvě</label><label><input type="radio" name="scitancu" id="m-scitancu-3" value="3">Tři</label></div></div>
+    <div data-if="macinitel"><span class="nad">Násobit číslem</span>
+      <div class="seg" role="radiogroup" aria-label="Násobit číslem"><label><input type="radio" name="cinitel" id="m-cinitel-1" value="1">Jednociferným</label><label><input type="radio" name="cinitel" id="m-cinitel-2" value="2">Dvojciferným</label></div></div>
+    <label class="volba" data-if="mazbP"><input type="checkbox" name="zbP" id="m-zbP">Dělení se zbytkem</label>
     <label data-if="maobor"><span class="nad">Čísla do</span><select name="obor" id="m-obor"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="1000">1 000</option><option value="10000">10 000</option></select></label>
     <label data-if="madruhe"><span class="nad">Jaká čísla počítat</span><select name="druhe" id="m-druhe"><option value="lib">Libovolná (34 + 27)</option><option value="jedno">Druhé číslo jednociferné (34 + 7)</option><option value="d10">Celé desítky (40 + 30)</option><option value="d100">Celé stovky (400 + 300)</option><option value="d1000">Celé tisíce (4 000 + 3 000)</option></select></label>
     <div data-if="maprechod"><span class="nad">Přechod přes desítku</span>
       <div class="seg" role="radiogroup" aria-label="Přechod přes desítku"><label><input type="radio" name="prechod" id="m-prechod-oba" value="oba">Nezáleží</label><label><input type="radio" name="prechod" id="m-prechod-ne" value="ne">Bez</label><label><input type="radio" name="prechod" id="m-prechod-ano" value="ano">S přechodem</label></div></div>
+    <div data-if="tema=pod"><span class="nad">Podklad</span>
+      <div class="seg" role="radiogroup" aria-label="Podklad"><label><input type="radio" name="podklad" id="m-podklad-sit" value="sit">Čtverečky</label><label><input type="radio" name="podklad" id="m-podklad-cara" value="cara">Jen čára</label></div></div>
+    <label class="volba" data-if="papm"><input type="checkbox" name="prenos" id="m-prenos">Políčka na přenos nad příkladem</label>
+    <label class="volba" data-if="papm"><input type="checkbox" name="zkouska" id="m-zkouska">Místo na zkoušku</label>
     <div data-if="tema=nasobeni"><span class="nad">Které násobilky</span>
       <div class="nasob" id="m-nas" role="group" aria-label="Které násobilky"></div></div>
     <label class="volba" data-if="tema=nasobeni"><input type="checkbox" name="velka" id="m-velka">Přidat větší čísla do 100 (14 · 6)</label>
@@ -325,6 +337,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <div class="seg" role="radiogroup" aria-label="Velikost číslic"><label><input type="radio" name="velikost" id="m-velikost-v" value="v">Velká</label><label><input type="radio" name="velikost" id="m-velikost-s" value="s">Střední</label><label><input type="radio" name="velikost" id="m-velikost-m" value="m">Malá</label></div></div>
     <div data-if="neradove"><div class="radek"><label for="m-pocet">Příkladů na stránce</label><strong id="m-pocetpopis"></strong></div>
       <input type="range" name="pocet" id="m-pocet" min="6" max="80" step="2"></div>
+    <div data-if="tema=pod"><div class="radek"><label for="m-pocetP">Příkladů na stránce</label><strong id="m-pocetPpopis"></strong></div>
+      <input type="range" name="pocetP" id="m-pocetP" min="2" max="40" step="1"></div>
     <div data-if="tema=rady"><div class="radek"><label for="m-pocetR">Řad na stránce</label><strong id="m-pocetRpopis"></strong></div>
       <input type="range" name="pocetR" id="m-pocetR" min="3" max="16" step="1"></div>
     <div class="krok"><span id="stran-l">Počet různých stran</span><div data-krok="stran" data-min="1" data-max="10"></div></div>
@@ -803,19 +817,19 @@ for(const e of document.querySelectorAll('input[name=trida]'))e.addEventListener
 
 /* ========== MATEMATIKA ========== */
 const VSECHNY=[2,3,4,5,6,7,8,9,10];
-const MAT_ZAKLAD={tema:'scitani',opS:'oboji',opN:'oboji',obor:100,druhe:'lib',prechod:'oba',nas:[2,3,4,5],velka:false,zbytek:false,chybi:'vysledek',krok:'mix',smer:'nahoru',mezer:'malo',pTyp:'cisla',velikost:'s',pocet:30,pocetR:8,stran:1,klic:true,nadpis:'',hlavicka:true,skore:false,hodnoceni:false,orient:'p',semeno:0};
-const MAT_TRIDA={2:{},3:{obor:1000,druhe:'d10',nas:VSECHNY,smer:'stridat',pTyp:'stridat'},4:{obor:10000,druhe:'d100',nas:VSECHNY,velka:true,zbytek:true,smer:'stridat',mezer:'hodne',pTyp:'stridat'}};
+const MAT_ZAKLAD={tema:'scitani',opS:'oboji',opN:'oboji',obor:100,druhe:'lib',prechod:'oba',nas:[2,3,4,5],velka:false,zbytek:false,chybi:'vysledek',krok:'mix',smer:'nahoru',mezer:'malo',pTyp:'cisla',velikost:'s',pocet:30,pocetR:8,opP:'oboji',oborP:100,scitancu:'2',cinitel:'1',zbP:false,podklad:'sit',prenos:false,zkouska:false,pocetP:16,stran:1,klic:true,nadpis:'',hlavicka:true,skore:false,hodnoceni:false,orient:'p',semeno:0};
+const MAT_TRIDA={2:{},3:{obor:1000,druhe:'d10',nas:VSECHNY,smer:'stridat',pTyp:'stridat',oborP:1000},4:{obor:10000,druhe:'d100',nas:VSECHNY,velka:true,zbytek:true,smer:'stridat',mezer:'hodne',pTyp:'stridat',opP:'krat',oborP:1000,cinitel:'2'}};
 const noveSemeno=()=>1000+Math.floor(Math.random()*9000);
 const matVychozi=t=>({...MAT_ZAKLAD,...MAT_TRIDA[t],nas:[...(MAT_TRIDA[t].nas||MAT_ZAKLAD.nas)],semeno:noveSemeno()});
 const MS={2:matVychozi(2),3:matVychozi(3),4:matVychozi(4)};   // každá třída si drží svoje nastavení
 const M=()=>MS[TR.t];
-const NAZEV_TEMA={scitani:'scitani-odcitani',nasobeni:'nasobeni-deleni',rady:'ciselne-rady',porovnani:'porovnavani'};
+const NAZEV_TEMA={scitani:'scitani-odcitani',nasobeni:'nasobeni-deleni',rady:'ciselne-rady',porovnani:'porovnavani',pod:'pod-sebou'};   // nové téma přidávat na konec, pořadí vstupuje do semínka
 const KROKY={10:[1,2],20:[1,2,3],50:[2,3,4,5,10],100:[2,3,4,5,6,7,8,9,10],1000:[5,10,20,25,50,100],10000:[10,50,100,200,250,500,1000]};
 const MIX={10:[1,2],20:[1,2,3],50:[2,3,5],100:[2,3,4,5,10],1000:[5,10,20,50,100],10000:[50,100,250,500,1000]};
 
 function pridejZnaky(){ // znaménka, která písmo nemá: tah pera v jednotkách písma
   const T=F.tiskaci;
-  const tecka=(x,y)=>[x-16,y-16,x+16,y-16,x+16,y+16,x-16,y+16,x-16,y-16];   // výraznější tečka pro násobení a dělení
+  const tecka=(x,y)=>[x-21,y-21,x+21,y-21,x+21,y+21,x-21,y+21,x-21,y-21];   // výraznější tečka pro násobení a dělení
   for(const[z,w,t]of[['·',330,[tecka(165,470)]],['∶',330,[tecka(165,240),tecka(165,700)]],['<',640,[[500,800,130,500,500,200]]],['>',640,[[140,800,510,500,140,200]]]]){T.chars[z]=[w,T.glyphs.length];T.glyphs.push({s:t})}
   F.popis.chars['<']=[470,'M400 590L70 385L70 315L400 110L400 190L155 350L400 510Z'];F.popis.chars['>']=[470,'M70 590L400 385L400 315L70 110L70 190L315 350L70 510Z'];
 }
@@ -893,8 +907,79 @@ function sada(n,gen,klic){ // n příkladů, dokud to jde bez opakování
 function priklady(m,n,strana,delka){
   const R=nahoda(m.semeno*7919+strana*104729+Object.keys(NAZEV_TEMA).indexOf(m.tema)*31);
   if(m.tema==='rady')return sada(n,()=>gRada(m,R,delka),p=>p.c.join());
+  if(m.tema==='pod')return sada(n,()=>gPod(m,R),p=>p.op+p.cisla.join());
   if(m.tema==='porovnani')return sada(n,()=>gPorovnani(m,R),p=>p.l+p.z+p.p);
   return sada(n,()=>{const p=m.tema==='scitani'?gScitani(m,R):gNasobeni(m,R);p.skryte=skryj(m,p,R);return p},p=>p.c.slice(0,2).join(p.op));
+}
+
+/* ---------- počítání pod sebou ---------- */
+const OBORY_POD=[100,1000,10000,1000000];
+const cif=n=>[...String(n)].map(Number);
+// kolik se přenáší do každého řádu (odzadu: [0] jednotky, [1] desítky…)
+function prenosy(cisla){const o=[0];let p=0;const d=cisla.map(n=>cif(n).reverse()),max=Math.max(...d.map(x=>x.length));for(let i=0;i<max;i++){p=Math.floor((d.reduce((s,x)=>s+(x[i]||0),0)+p)/10);o.push(p)}return o}
+function gPod(m,R){
+  const od=(a,b)=>a+Math.floor(R()*(b-a+1)),N=m.oborP,D=String(N).length-1;
+  if(m.opP==='krat'){
+    const da=Math.min(D,5),b=m.cinitel==='1'?od(2,9):od(1,9)*10+od(1,9);let a;
+    do a=od(10**(da-1)+1,10**da-1);while(a%10**(da-1)===0);
+    return{op:'·',cisla:[a,b]};
+  }
+  if(m.opP==='deleno'){
+    const da=Math.min(D,5),lo=10**(da-1),hi=10**da-1;
+    for(;;){const b=od(2,9),q=Math.floor(od(lo,hi)/b),z=m.zbP?od(1,b-1):0,a=q*b+z;if(q>=11&&a>=lo&&a<=hi)return{op:':',cisla:[a,b],v:q,z}}
+  }
+  const op=m.opP==='oboji'?(R()<.5?'plus':'minus'):m.opP,k=op==='plus'&&m.scitancu==='3'?3:2;let c;
+  if(m.prechod==='ne'){ // skládat po řádech, aby se nikde nic nepřenášelo
+    c=Array(k).fill(0);
+    for(let i=0;i<D;i++){const prvni=i===0,t=od(prvni?k:0,9);let zb=t-(prvni?k:0);const dil=Array(k).fill(prvni?1:0);while(zb>0){dil[od(0,k-1)]++;zb--}c=c.map((x,j)=>x*10+dil[j])}
+  }else{
+    const min=Math.max(11,Math.ceil(N*.06));
+    for(let i=0;i<800;i++){
+      const s=od(Math.max(Math.ceil(N*.3),k*min+1),N-1);
+      if(k===2){const b=od(min,s-min);c=[s-b,b]}else{const b=od(min,s-2*min),e=od(min,s-b-min);c=[s-b-e,b,e]}
+      if(m.prechod!=='ano'||prenosy(c).some(x=>x))break;
+    }
+  }
+  const s=c.reduce((a,b)=>a+b,0);
+  return op==='plus'?{op:'+',cisla:c,v:s,pr:prenosy(c)}:{op:'–',cisla:[s,c[1]],v:c[0],pr:prenosy(c)};
+}
+// písemné dělení: pro každou číslici podílu {q, zbytek, sloupec, připsaná číslice}
+function krokyDeleni(a,b){const d=cif(a),o=[];let t=0,zac=false;d.forEach((x,i)=>{t=t*10+x;if(!zac&&t<b&&i<d.length-1)return;zac=true;const r=t%b;o.push({q:Math.floor(t/b),r,sl:i,dal:d[i+1]});t=r});return o}
+
+function podSebou(m,L,c){ // rozměry jednoho příkladu a jeho kreslení; c = velikost čtverečku v mm
+  const h=c*.66,sit=m.podklad==='sit',del=m.opP==='deleno',kr=m.opP==='krat',zk=m.zkouska&&!del&&!kr,pr=m.prenos&&!del&&!kr;
+  const cislice_=(st,x,y,sl,r,t,b,hh=h)=>cislo_(st,x+(sl+.5)*c-sirkaT(t,hh)/2,y+(r+.5)*c+hh/2,hh,t,b);
+  const pis=(st,x,y,konec,r,n,b)=>{const z=String(n);[...z].forEach((t,i)=>cislice_(st,x,y,konec-z.length+1+i,r,t,b))};
+  const mriz=(st,x,y,sl,ra)=>{if(!sit)return;let d='';for(let i=0;i<=sl;i++)d+=`M${z2(x+i*c)} ${z2(y)}L${z2(x+i*c)} ${z2(y+ra*c)}`;for(let i=0;i<=ra;i++)d+=`M${z2(x)} ${z2(y+i*c)}L${z2(x+sl*c)} ${z2(y+i*c)}`;st.p.push(['tah',d,.18,'#a9b6dc'])};
+  const cara=(st,x,y,sl,r)=>st.p.push(['cara',x,y+r*c,x+sl*c,y+r*c,.5,CERNA]);
+  if(del){
+    const da=Math.max(...L.map(p=>cif(p.cisla[0]).length)),dq=Math.max(...L.map(p=>cif(p.v).length)),sl=da+3+dq+(m.zbP?3:0),ra=1+dq;
+    return{w:sl*c,h:ra*c,kresli(st,p,x,y,v){
+      const[a,b]=p.cisla,q=da+3;mriz(st,x,y,sl,ra);
+      pis(st,x,y,da-1,0,a);cislice_(st,x,y,da,0,'∶');cislice_(st,x,y,da+1,0,String(b));cislice_(st,x,y,da+2,0,'=');
+      if(!sit)st.p.push(['cara',x+q*c,y+c*.95,x+(q+dq)*c-c*.1,y+c*.95,.25,'#8a8a92']);
+      if(m.zbP){const t='zb.',zx=x+(q+dq)*c;if(sit)st.p.push(['tah',`M${z2(zx+.1*c)} ${z2(y+.1*c)}L${z2(zx+1.9*c)} ${z2(y+.1*c)}L${z2(zx+1.9*c)} ${z2(y+.9*c)}L${z2(zx+.1*c)} ${z2(y+.9*c)}Z`,.1,'#ffffff','#ffffff']);cislo_(st,x+(q+dq+1)*c-sirkaT(t,h*.8)/2,y+.5*c+h/2,h*.8,t);if(!sit)st.p.push(['cara',x+(q+dq+2)*c,y+c*.95,x+(q+dq+3)*c,y+c*.95,.25,'#8a8a92'])}
+      if(!v)return;
+      krokyDeleni(a,b).forEach((k,i)=>{cislice_(st,x,y,q+i,0,String(k.q),MODRA);cislice_(st,x,y,k.sl,i+1,String(k.r),MODRA);if(k.dal!==undefined)cislice_(st,x,y,k.sl+1,i+1,String(k.dal),MODRA)});
+      if(m.zbP)cislice_(st,x,y,q+dq+2,0,String(p.z),MODRA);
+    }};
+  }
+  const vys=p=>p.op==='·'?p.cisla[0]*p.cisla[1]:p.v;
+  const sl=Math.max(...L.map(p=>Math.max(String(vys(p)).length,...p.cisla.map(n=>String(n).length+1)))),k=Math.max(...L.map(p=>p.cisla.length)),dva=kr&&m.cinitel==='2';
+  const r0=pr?1:0,ra=k+1+(dva?2:0),vel=sl;
+  const blok=(st,x,y,cisla,op,vysl,bz,bv,radky)=>{ // zadání (bz) a výsledek (bv); null = nechat prázdné
+    mriz(st,x,y,vel,radky);const od=radky-1-(dva?2:0)-cisla.length,ops=vel-1-Math.max(...cisla.map(n=>String(n).length));
+    if(bz){cisla.forEach((n,i)=>pis(st,x,y,vel-1,od+i,n,bz));cislice_(st,x,y,Math.max(0,ops),od+cisla.length-1,op,bz)}
+    cara(st,x,y,vel,od+cisla.length);
+    if(dva){cara(st,x,y,vel,radky-1);if(bv){const[a,b]=cisla;pis(st,x,y,vel-1,radky-3,a*(b%10),bv);pis(st,x,y,vel-2,radky-2,a*Math.floor(b/10),bv)}}
+    if(bv)pis(st,x,y,vel-1,radky-1,vysl,bv);
+  };
+  const w1=vel*c,mez=c*1.9;
+  return{w:zk?2*w1+mez:w1,h:(ra+r0)*c,kresli(st,p,x,y,v){
+    const y1=y+r0*c;blok(st,x,y1,p.cisla,p.op,vys(p),CERNA,v?MODRA:null,ra);
+    if(pr)for(let i=1;i<Math.max(...p.cisla.map(n=>String(n).length));i++){const s=c*.6,a=x+(vel-1-i+.5)*c-s/2,b=y+c*.25;st.p.push(['tah',`M${z2(a)} ${z2(b)}L${z2(a+s)} ${z2(b)}L${z2(a+s)} ${z2(b+s)}L${z2(a)} ${z2(b+s)}Z`,.2,'#a9b6dc']);if(v&&p.pr[i])cislo_(st,a+(s-sirkaT(String(p.pr[i]),h*.55))/2,b+s/2+h*.275,h*.55,String(p.pr[i]),MODRA)}
+    if(zk){const x2=x+w1+mez;cislo_(st,x+w1+mez/2-sirkaT('Zk.',h*.6)/2,y1+(ra-.5)*c+h*.3,h*.6,'Zk.');const o=p.op==='+'?[[...p.cisla].reverse(),vys(p)]:[[p.v,p.cisla[1]],p.cisla[0]];blok(st,x2,y1,o[0],'+',o[1],v?MODRA:null,v?MODRA:null,ra)}
+  }};
 }
 
 /* ---------- sazba listu ---------- */
@@ -908,7 +993,7 @@ function okenko(st,x,y,w,h,t){
   if(t!==undefined)cislo_(st,x+(w-sirkaT(t,h))/2,y,h,t,MODRA);
 }
 const sirkaOkna=(znaku,h)=>h*(.62*znaku+.75);
-const POKYNY={scitani:m=>m.chybi==='vysledek'?'Vypočítej.':'Doplň chybějící čísla.',nasobeni:m=>m.chybi==='vysledek'||m.zbytek&&m.opN==='deleno'?'Vypočítej.':'Doplň chybějící čísla.',rady:()=>'Doplň chybějící čísla v řadě.',porovnani:()=>'Doplň do kroužku <, > nebo =.'};
+const POKYNY={scitani:m=>m.chybi==='vysledek'?'Vypočítej.':'Doplň chybějící čísla.',nasobeni:m=>m.chybi==='vysledek'||m.zbytek&&m.opN==='deleno'?'Vypočítej.':'Doplň chybějící čísla.',rady:()=>'Doplň chybějící čísla v řadě.',porovnani:()=>'Doplň do kroužku <, > nebo =.',pod:m=>m.opP==='deleno'?'Vyděl písemně.':'Vypočítej pod sebou'+(m.zkouska&&m.opP!=='krat'?' a udělej zkoušku.':'.')};
 
 function pataListu(st,m,s,klic,z,otazka){ // číslo listu, smajlíci, čas a počet správných
   const t='List '+m.semeno+(m.stran>1?', strana '+(s+1):'');popisek(st,st.W-OKRAJ-sirkaP(t,2.4),st.H-7,2.4,t,'#777777');
@@ -934,6 +1019,12 @@ function matSestav(m){
         if(j)st.p.push(['cara',x-spoj,y-h*.5,x,y-h*.5,.3,'#8a8a92']);
         if(p.skryte.includes(j))okenko(st,x,y,cw,h,vypln?t:undefined);
         else{okenko(st,x,y,cw,h);st.p[st.p.length-1][4]='#eeeef2';cislo_(st,x+(cw-sirkaT(t,h))/2,y,h,t)}})});
+    }else if(m.tema==='pod'){
+      const c={v:9,s:7.5,m:6}[m.velikost],L0=priklady(m,m.pocetP,s),b=podSebou(m,L0,c),mx=c*1.1,my=c*.9;
+      const maxS=Math.max(1,Math.floor((sir+mx)/(b.w+mx))),rad=Math.max(1,Math.floor((vys+my)/(b.h+my))),n=Math.min(m.pocetP,maxS*rad),L=L0.slice(0,n);
+      const slo=Math.min(maxS,Math.ceil(n/Math.min(rad,4))),uz=Math.ceil(n/slo);   // radši čtyři řady s místem než dvě namačkané nahoře
+      const dx=slo>1?(sir-b.w)/(slo-1):0,dy=uz>1?Math.min((vys-b.h)/(uz-1),b.h+c*5):0;info.mene=n<m.pocetP;info.n=n;
+      kus=(st,v)=>L.forEach((p,i)=>b.kresli(st,p,OKRAJ+i%slo*dx,y0+Math.floor(i/slo)*dy,v));
     }else{
       const chci=m.pocet,mez=h*.42,por=m.tema==='porovnani';
       let L=priklady(m,chci,s),jed,kresli1;
@@ -982,8 +1073,9 @@ function synchMat(){
   vypln(f,m);
   for(const e of f.querySelectorAll('.nasob input'))e.checked=m.nas.includes(+e.value);
   const sc=m.tema==='scitani',po=m.tema==='porovnani'&&m.pTyp!=='cisla',de=m.tema==='nasobeni'&&m.opN!=='krat';
-  podminky(f,m,{maobor:m.tema!=='nasobeni',madruhe:sc||po,maprechod:(sc||po)&&m.obor>=20,mazbytek:de,machybi:sc||m.tema==='nasobeni'&&!(m.opN==='deleno'&&m.zbytek),neradove:m.tema!=='rady'});
-  $('m-pocetpopis').textContent=m.pocet;$('m-pocetRpopis').textContent=m.pocetR;
+  const pod=m.tema==='pod',pm=pod&&!['krat','deleno'].includes(m.opP);
+  podminky(f,m,{maoborP:pod,mascitancu:pod&&m.opP!=='minus'&&pm,macinitel:pod&&m.opP==='krat',mazbP:pod&&m.opP==='deleno',papm:pm,maobor:m.tema!=='nasobeni'&&!pod,madruhe:sc||po,maprechod:(sc||po)&&m.obor>=20||pm,mazbytek:de,machybi:sc||m.tema==='nasobeni'&&!(m.opN==='deleno'&&m.zbytek),neradove:m.tema!=='rady'&&!pod});
+  $('m-pocetpopis').textContent=m.pocet;$('m-pocetRpopis').textContent=m.pocetR;$('m-pocetPpopis').textContent=m.pocetP;
 }
 function ulozMat(){try{localStorage.setItem(KLIC_MAT,JSON.stringify(MS));localStorage.setItem(KLIC_HOD,JSON.stringify(HS));localStorage.setItem(KLIC_TR,JSON.stringify(TR))}catch{}zazalohuj()}
 function zmenaMat(hned){stav('',false,'m-stav');synchMat();ulozMat();clearTimeout(casovac);if(hned)kresli();else casovac=setTimeout(kresli,120)}
@@ -992,7 +1084,7 @@ function nactiMat(d){
   a=d?._mat||a;b=d?._trida||b;
   if(b&&[2,3,4].includes(b.t)){TR.t=b.t;if(b.psani&&typeof b.psani==='object')TR.psani=b.psani}
   if(a)for(const t of[2,3,4])for(const k in MAT_ZAKLAD){const v=a[t]?.[k];if(k==='nas'){if(Array.isArray(v))MS[t].nas=v.filter(x=>x>=1&&x<=10)}else if(typeof v===typeof MAT_ZAKLAD[k])MS[t][k]=v}
-  for(const t of[2,3,4]){if(!KROKY[MS[t].obor])MS[t].obor=matVychozi(t).obor;if(!(MS[t].semeno>0))MS[t].semeno=noveSemeno()}
+  for(const t of[2,3,4]){if(!KROKY[MS[t].obor])MS[t].obor=matVychozi(t).obor;if(!OBORY_POD.includes(MS[t].oborP))MS[t].oborP=matVychozi(t).oborP;if(!(MS[t].semeno>0))MS[t].semeno=noveSemeno()}
 }
 $('m-nas').innerHTML=[1,...VSECHNY].map(n=>`<label><input type="checkbox" id="m-nas-${n}" value="${n}" aria-label="Násobilka ${n}">${n}</label>`).join('');
 $('m-nastaveni').addEventListener('submit',e=>e.preventDefault());
@@ -1000,7 +1092,7 @@ $('m-nastaveni').addEventListener('input',e=>{
   const t=e.target,m=M();
   if(t.closest('.nasob')){const n=+t.value;m.nas=t.checked?[...m.nas,n].sort((a,b)=>a-b):m.nas.filter(x=>x!==n);if(!m.nas.length)m.nas=[n];return zmenaMat(true)}
   if(!t.name||t.name==='trida')return;
-  m[t.name]=t.type==='checkbox'?t.checked:t.type==='range'||t.name==='obor'?+t.value:t.value;
+  m[t.name]=t.type==='checkbox'?t.checked:t.type==='range'||t.name==='obor'||t.name==='oborP'?+t.value:t.value;
   zmenaMat(t.type!=='range'&&t.type!=='text');
 });
 $('m-nove').addEventListener('click',()=>{M().semeno=noveSemeno();zmenaMat(true)});
