@@ -1,0 +1,1831 @@
+{
+"texty": {
+"2": [
+{
+"n": "Papoušek Kiki",
+"t": "Anička má doma papouška. Jmenuje se Kiki. Kiki je zelený a má červený zobák. Ráno volá: „Dobré jitro!“ Nejraději jí jablka a slunečnicová semínka.\nJednou nechala Anička otevřenou klec. Kiki vyletěl a sedl si na lampu. Anička mu ukázala kousek jablka. Kiki hned přiletěl zpátky.",
+"q": [
+{
+"o": "Jakou barvu má Kiki?",
+"m": [
+"zelenou",
+"modrou",
+"žlutou"
+]
+},
+{
+"o": "Kam si Kiki sedl?",
+"m": [
+"na lampu",
+"na skříň",
+"na okno"
+]
+},
+{
+"v": "Kiki má červený zobák.",
+"a": true
+},
+{
+"v": "Kiki má nejraději sýr.",
+"a": false
+},
+{
+"o": "Proč mohl Kiki vyletět?",
+"a": "Anička nechala otevřenou klec."
+},
+{
+"o": "Jak Anička přilákala Kikiho zpátky?",
+"a": "Ukázala mu kousek jablka."
+}
+]
+},
+{
+"n": "Ztracená čepice",
+"t": "Venku napadl sníh. Tomáš chce stavět sněhuláka. Nemůže ale najít čepici. Dívá se do skříně, pod postel i za dveře. Čepice nikde není.\nVtom přiběhne pes Ben. Na hlavě má Tomášovu modrou čepici! Tomáš se směje. Půjčí si starou čepici od táty a jdou všichni ven. Sněhulák nakonec dostane na hlavu hrnec.",
+"q": [
+{
+"o": "Co chce Tomáš stavět?",
+"m": [
+"sněhuláka",
+"domek",
+"hrad"
+]
+},
+{
+"o": "Kdo měl Tomášovu čepici?",
+"m": [
+"pes Ben",
+"táta",
+"sněhulák"
+]
+},
+{
+"v": "Tomášova čepice je modrá.",
+"a": true
+},
+{
+"v": "Tomáš hledal čepici na zahradě.",
+"a": false
+},
+{
+"o": "Co dostal sněhulák na hlavu?",
+"a": "Sněhulák dostal na hlavu hrnec."
+},
+{
+"o": "Od koho si Tomáš půjčil čepici?",
+"a": "Půjčil si ji od táty."
+}
+]
+},
+{
+"n": "Vejce z pravěku",
+"t": "Eliška jede s dědou do muzea. V muzeu stojí velký dinosaurus. Má dlouhý krk a malou hlavu. Děda říká: „Ten jedl jenom rostliny.“\nVedle leží zkamenělé vejce. Je větší než míč. Eliška si představuje, jak se z něj líhne malý dinosaurus. Doma si ho namaluje. Dá mu jméno Krček.",
+"q": [
+{
+"o": "S kým jede Eliška do muzea?",
+"m": [
+"s dědou",
+"s maminkou",
+"se třídou"
+]
+},
+{
+"o": "Co jedl velký dinosaurus?",
+"m": [
+"rostliny",
+"ryby",
+"maso"
+]
+},
+{
+"v": "V muzeu leží zkamenělé vejce.",
+"a": true
+},
+{
+"v": "Dinosaurus má velkou hlavu.",
+"a": false
+},
+{
+"o": "Jaké jméno dala Eliška svému dinosaurovi?",
+"a": "Dala mu jméno Krček."
+},
+{
+"o": "Co má velký dinosaurus dlouhé?",
+"a": "Má dlouhý krk."
+}
+]
+},
+{
+"n": "Ježek v zimě",
+"t": "Ježek má na zádech bodliny. Když se bojí, stočí se do klubíčka. Ve dne spí a v noci hledá potravu. Jí brouky, žížaly a slimáky.\nNa podzim si dělá pelíšek z listí. V něm prospí celou zimu. Mléko ježkovi nedávej, bolí ho po něm břicho. Můžeš mu ale nechat na zahradě hromadu listí.",
+"q": [
+{
+"o": "Kdy ježek hledá potravu?",
+"m": [
+"v noci",
+"ráno",
+"v poledne"
+]
+},
+{
+"o": "Z čeho si ježek dělá pelíšek?",
+"m": [
+"z listí",
+"ze sněhu",
+"z kamení"
+]
+},
+{
+"v": "Ježek celou zimu spí.",
+"a": true
+},
+{
+"v": "Mléko je pro ježka zdravé.",
+"a": false
+},
+{
+"o": "Co udělá ježek, když se bojí?",
+"a": "Stočí se do klubíčka."
+},
+{
+"o": "Čím můžeš ježkovi na zahradě pomoct?",
+"a": "Mohu mu nechat hromadu listí."
+}
+]
+},
+{
+"n": "Koláč pro babičku",
+"t": "Babička má dnes svátek. Ema a Adam jí chtějí upéct koláč. Ema nasype do mísy mouku a cukr. Adam přidá vejce a mléko. Maminka dá koláč do trouby.\nZa chvíli voní celý dům. Babička má velkou radost. Každému ukrojí jeden kus. Poslední kousek dostane děda.",
+"q": [
+{
+"o": "Co má dnes babička?",
+"m": [
+"svátek",
+"narozeniny",
+"volno"
+]
+},
+{
+"o": "Kdo dal koláč do trouby?",
+"m": [
+"maminka",
+"Ema",
+"Adam"
+]
+},
+{
+"v": "Adam přidal vejce a mléko.",
+"a": true
+},
+{
+"v": "Děda koláč nedostal.",
+"a": false
+},
+{
+"o": "Co nasypala Ema do mísy?",
+"a": "Nasypala tam mouku a cukr."
+},
+{
+"o": "Pro koho je koláč?",
+"a": "Koláč je pro babičku."
+}
+]
+},
+{
+"n": "Nový spolužák",
+"t": "Do třídy přišel nový chlapec. Jmenuje se Marek. Je trochu smutný, protože tu nikoho nezná. O přestávce sedí sám v lavici.\nVojta si toho všimne. Nabídne Markovi půlku svačiny. Potom si spolu zahrají fotbal. Marek dá dva góly. Domů už jdou jako kamarádi.",
+"q": [
+{
+"o": "Proč je Marek smutný?",
+"m": [
+"nikoho nezná",
+"ztratil svačinu",
+"prohrál ve fotbale"
+]
+},
+{
+"o": "Kolik gólů dal Marek?",
+"m": [
+"dva",
+"jeden",
+"tři"
+]
+},
+{
+"v": "Vojta dal Markovi půlku svačiny.",
+"a": true
+},
+{
+"v": "O přestávce Marek běhal po chodbě.",
+"a": false
+},
+{
+"o": "Co si kluci spolu zahráli?",
+"a": "Zahráli si fotbal."
+},
+{
+"o": "Jak šli kluci domů?",
+"a": "Šli domů jako kamarádi."
+}
+]
+}
+],
+"3": [
+{
+"n": "Mluvící papoušci",
+"t": "Papoušci patří k nejchytřejším ptákům. Žijí hlavně v teplých krajinách, kde létají v hejnech. Silným zobákem rozlousknou i tvrdý ořech. Používají ho také při šplhání, skoro jako třetí nohu.\nNěkteří papoušci umějí napodobovat lidskou řeč. Nejlépe to jde papouškovi šedému, kterému se říká žako. Dokáže se naučit stovky slov.\nPapoušek, který žije doma, potřebuje společnost. Když je dlouho sám, nudí se a začne si škubat peří. Velcí papoušci se mohou dožít i padesáti let. Kdo si papouška pořídí, měl by si to dobře rozmyslet.",
+"q": [
+{
+"o": "K čemu papoušek používá zobák kromě jídla?",
+"m": [
+"ke šplhání",
+"k plavání",
+"k hrabání"
+]
+},
+{
+"o": "Kterému papouškovi jde mluvení nejlépe?",
+"m": [
+"žakovi",
+"andulce",
+"arovi"
+]
+},
+{
+"v": "Velký papoušek se může dožít padesáti let.",
+"a": true
+},
+{
+"v": "Papoušci žijí hlavně ve studených krajinách.",
+"a": false
+},
+{
+"o": "Co dělá papoušek, když je dlouho sám?",
+"a": "Nudí se a začne si škubat peří."
+},
+{
+"o": "Proč si má člověk pořízení papouška rozmyslet?",
+"a": "Papoušek žije dlouho a potřebuje společnost."
+}
+]
+},
+{
+"n": "Tajemný zvuk na půdě",
+"t": "Každý večer se z půdy ozývalo divné škrábání. Bára a její bratr Filip se trochu báli. „Určitě je tam strašidlo,“ šeptal Filip. Bára vzala baterku a pomalu otevřela dveře. Schody vrzaly a ve tmě se zaleskly dvě oči. Filip vykřikl.\nSvětlo baterky však ukázalo malé kotě. Třáslo se zimou a mělo hlad. Děti ho zabalily do svetru a odnesly do kuchyně. Maminka mu nalila vodu a dala kousek masa.\nDruhý den se děti ptaly sousedů, jestli jim kotě nechybí. Nikdo se nepřihlásil, a tak kotě zůstalo u nich. Dostalo jméno Půdík.",
+"q": [
+{
+"o": "Co se zalesklo ve tmě?",
+"m": [
+"dvě oči",
+"klíč",
+"okno"
+]
+},
+{
+"o": "Kdo si myslel, že je na půdě strašidlo?",
+"m": [
+"Filip",
+"Bára",
+"maminka"
+]
+},
+{
+"v": "Kotě mělo hlad.",
+"a": true
+},
+{
+"v": "Bára si na půdu vzala svíčku.",
+"a": false
+},
+{
+"o": "Do čeho děti kotě zabalily?",
+"a": "Zabalily ho do svetru."
+},
+{
+"o": "Proč dostalo kotě jméno Půdík?",
+"a": "Protože ho děti našly na půdě."
+}
+]
+},
+{
+"n": "Obři z pravěku",
+"t": "Kdysi dávno žili na Zemi dinosauři. Někteří byli malí jako slepice, jiní větší než dům. K těm největším patřil brachiosaurus. Přední nohy měl delší než zadní a krk natahoval vysoko do korun stromů. Živil se jen rostlinami a každý den jich musel sníst obrovské množství.\nTyranosaurus byl naopak masožravec. Měl krátké přední končetiny, ale velmi silné čelisti.\nVelcí dinosauři vyhynuli asi před 66 miliony let. Víme o nich díky zkamenělinám, které vědci nacházejí v zemi. Potomky některých dinosaurů jsou dnešní ptáci.",
+"q": [
+{
+"o": "Čím se živil brachiosaurus?",
+"m": [
+"rostlinami",
+"masem",
+"rybami"
+]
+},
+{
+"o": "Co měl tyranosaurus krátké?",
+"m": [
+"přední končetiny",
+"zadní nohy",
+"čelisti"
+]
+},
+{
+"v": "Ptáci jsou potomky některých dinosaurů.",
+"a": true
+},
+{
+"v": "Všichni dinosauři byli obrovští.",
+"a": false
+},
+{
+"o": "Díky čemu o dinosaurech víme?",
+"a": "Víme o nich díky zkamenělinám."
+},
+{
+"o": "Kdy velcí dinosauři vyhynuli?",
+"a": "Vyhynuli asi před 66 miliony let."
+}
+]
+},
+{
+"n": "Výlet na rozhlednu",
+"t": "V sobotu vyrazila rodina Novákových na rozhlednu. Cesta vedla lesem do prudkého kopce. Jakub cestou našel tři hřiby a dal je do čepice. Jeho sestra Klára sbírala šišky.\nNa rozhlednu vedlo sto dvacet schodů. Tatínek se zadýchal nejvíc a Klára se mu smála. Shora viděli řeku, hrad i svůj dům. Vypadal malý jako krabička od sirek.\nKdyž scházeli dolů, začalo pršet. Všichni běželi do chaty na čaj. Hřiby si večer dali s vajíčkem.",
+"q": [
+{
+"o": "Kolik schodů vedlo na rozhlednu?",
+"m": [
+"sto dvacet",
+"sto",
+"dvě stě deset"
+]
+},
+{
+"o": "Co sbírala Klára?",
+"m": [
+"šišky",
+"hřiby",
+"borůvky"
+]
+},
+{
+"v": "Z rozhledny viděli svůj dům.",
+"a": true
+},
+{
+"v": "Jakub dal hřiby do batohu.",
+"a": false
+},
+{
+"o": "Proč všichni běželi do chaty?",
+"a": "Protože začalo pršet."
+},
+{
+"o": "Jak malý se zdál jejich dům?",
+"a": "Byl malý jako krabička od sirek."
+}
+]
+},
+{
+"n": "Jak vzniká med",
+"t": "Na jaře vylétají včely z úlu za potravou. Sbírají sladkou šťávu z květů, které se říká nektar. Odnesou ji do úlu. Tam si ji předávají a postupně ji zahušťují. Potom ji uloží do buněk z vosku. Když je med hotový, zavřou buňku víčkem.\nNa jednu lžičku medu musí včely navštívit tisíce květů. Včelař jim část medu vezme, ale na zimu se musí postarat, aby včely měly co jíst.\nVčely jsou užitečné i jinak. Když létají z květu na květ, opylují je. Díky tomu máme jablka, třešně i hrušky.",
+"q": [
+{
+"o": "Jak se říká sladké šťávě z květů?",
+"m": [
+"nektar",
+"vosk",
+"sirup"
+]
+},
+{
+"o": "Z čeho jsou buňky na med?",
+"m": [
+"z vosku",
+"ze dřeva",
+"z listí"
+]
+},
+{
+"v": "Včely opylují květy.",
+"a": true
+},
+{
+"v": "Na lžičku medu stačí jeden květ.",
+"a": false
+},
+{
+"o": "Čím včely zavřou hotový med?",
+"a": "Zavřou ho víčkem."
+},
+{
+"o": "Které ovoce máme díky včelám?",
+"a": "Máme jablka, třešně a hrušky."
+}
+]
+},
+{
+"n": "První plavání",
+"t": "Matěj se vody vždycky bál. Když ho rodiče přihlásili na plavání, skoro celou noc nespal. Na bazénu na něj čekala trenérka Hana. „Dneska nemusíš plavat, stačí, když si namočíš nohy,“ řekla.\nMatěj seděl na okraji a kopal nohama. Po chvíli vlezl do vody, která mu sahala jen po pás. Hana mu dala žlutou desku a ukázala mu, jak se na vodě leží. Poprvé se Matěj napil vody a rozkašlal se. Podruhé už to šlo lépe.\nNa konci hodiny přeplaval s deskou celý malý bazén. „Kdy půjdeme zase?“ ptal se cestou domů.",
+"q": [
+{
+"o": "Co stačilo Matějovi udělat jako první?",
+"m": [
+"namočit si nohy",
+"skočit do vody",
+"potopit hlavu"
+]
+},
+{
+"o": "Jakou barvu měla deska?",
+"m": [
+"žlutou",
+"modrou",
+"červenou"
+]
+},
+{
+"v": "Voda sahala Matějovi po pás.",
+"a": true
+},
+{
+"v": "Matěj se na plavání odjakživa těšil.",
+"a": false
+},
+{
+"o": "Co dokázal Matěj na konci hodiny?",
+"a": "Přeplaval s deskou celý malý bazén."
+},
+{
+"o": "Jak poznáš, že se Matějovi plavání líbilo?",
+"a": "Ptal se, kdy půjdou zase."
+}
+]
+}
+],
+"4": [
+{
+"n": "Papoušek Alex",
+"t": "Šedý papoušek Alex patřil k nejslavnějším papouškům na světě. Vědkyně Irene Pepperbergová ho koupila v roce 1977 v obchodě se zvířaty. Chtěla zjistit, jestli papoušek slova jen opakuje, nebo jim i rozumí. Pracovala s ním třicet let.\nAlex se naučil pojmenovat přes sto věcí, barev a tvarů. Když mu ukázala tác s předměty, dokázal říct, kolik je na něm zelených kostek. Uměl počítat do šesti. Poznal také, co je větší a co menší. Když ho cvičení nebavilo, oznámil, že chce zpátky do klece. Někdy odpovídal špatně, a to schválně.\nDíky Alexovi začali vědci přemýšlet o rozumu ptáků jinak. Ukázal, že i mozek velký jako vlašský ořech zvládne opravdu hodně.",
+"q": [
+{
+"o": "Co chtěla vědkyně zjistit?",
+"m": [
+"jestli papoušek slovům rozumí",
+"jak rychle papoušek létá",
+"čím se papoušek živí"
+]
+},
+{
+"o": "Do kolika uměl Alex počítat?",
+"m": [
+"do šesti",
+"do deseti",
+"do sta"
+]
+},
+{
+"v": "Vědkyně pracovala s Alexem třicet let.",
+"a": true
+},
+{
+"v": "Alex nikdy neodpověděl špatně.",
+"a": false
+},
+{
+"o": "Co Alex říkal, když ho cvičení nebavilo?",
+"a": "Říkal, že chce zpátky do klece."
+},
+{
+"o": "K čemu text přirovnává Alexův mozek?",
+"a": "Přirovnává ho k vlašskému ořechu."
+}
+]
+},
+{
+"n": "Pošta s křídly",
+"t": "Dříve než lidé znali telefon, posílali naléhavé zprávy po holubech. Poštovní holub má výjimečnou schopnost. I ze vzdálenosti několika set kilometrů najde cestu domů. Létá však jen jedním směrem, a to ke svému holubníku. Kdo chtěl zprávu dostat, musel proto své holuby nejdřív předat odesílateli.\nVzkaz se napsal na tenký papírek a připevnil se holubovi k noze. Vědci dodnes zkoumají, jak se holubi orientují. Zdá se, že jim pomáhá slunce, magnetické pole Země i známá místa v krajině, například řeky a silnice.\nDnes už holubi poštu nenosí. Chovatelé s nimi ale pořádají závody, při kterých vyhrává holub s nejvyšší průměrnou rychlostí.",
+"q": [
+{
+"o": "Kam poštovní holub vždycky letí?",
+"m": [
+"ke svému holubníku",
+"k nejbližší řece",
+"za odesílatelem"
+]
+},
+{
+"o": "Na co se psal vzkaz?",
+"m": [
+"na tenký papírek",
+"na kousek kůry",
+"na lístek stromu"
+]
+},
+{
+"v": "Holubům pomáhá v orientaci i slunce.",
+"a": true
+},
+{
+"v": "Zpráva se připevnila holubovi ke křídlu.",
+"a": false
+},
+{
+"o": "Co dělají s holuby chovatelé dnes?",
+"a": "Pořádají s nimi závody."
+},
+{
+"o": "Proč musel příjemce holuby nejdřív předat?",
+"a": "Protože holub letí jen ke svému holubníku."
+}
+]
+},
+{
+"n": "Záhada zmizelého klíče",
+"t": "Ve škole se ztratil klíč od tělocvičny. Pan školník prohledal kapsy, stůl i koš, ale marně. Tereza a Adam se rozhodli, že záhadu vyřeší. Nejdřív se zeptali, kdy školník klíč viděl naposledy. „Ráno, když jsem na chodbě krmil rybičky,“ vzpomínal.\nDěti běžely k akváriu. Vedle něj stála krabička s krmivem, klíč tam však nebyl. Adam si všiml, že se rybičky jednomu místu na dně vyhýbají. Tereza posvítila do vody a v písku se něco zablýsklo. Klíč! Školník ho nejspíš upustil, když sypal krmivo.\nVylovili ho síťkou a celá třída mohla jít cvičit. Za odměnu si děti směly vymyslet jméno pro nejmenší rybičku. Říkají jí Stopa.",
+"q": [
+{
+"o": "Kde klíč ležel?",
+"m": [
+"v akváriu",
+"v koši",
+"v tělocvičně"
+]
+},
+{
+"o": "Čím klíč vylovili?",
+"m": [
+"síťkou",
+"rukou",
+"naběračkou"
+]
+},
+{
+"v": "Školník krmil rybičky ráno.",
+"a": true
+},
+{
+"v": "Klíč se blýskal v krabičce s krmivem.",
+"a": false
+},
+{
+"o": "Čeho si všiml Adam?",
+"a": "Že se rybičky jednomu místu na dně vyhýbají."
+},
+{
+"o": "Jakou odměnu děti dostaly?",
+"a": "Směly vymyslet jméno pro nejmenší rybičku."
+}
+]
+},
+{
+"n": "Proč ptáci odlétají",
+"t": "Na podzim vidíme hejna ptáků, která míří na jih. Vlaštovky ani čápi neodlétají jen kvůli mrazu. Hlavním důvodem je nedostatek potravy. Vlaštovka se živí létajícím hmyzem a ten u nás v zimě nenajde.\nCesta do Afriky měří tisíce kilometrů a trvá několik týdnů. Ptáci při ní překonávají moře i pouště, a proto si předem vytvoří zásobu tuku. Někteří cestují ve dne, jiní v noci, kdy se řídí podle hvězd.\nPtákům, kteří u nás zůstávají, se říká stálí. Patří k nim třeba sýkora, vrabec nebo straka. Těm můžeme v zimě pomoci krmítkem. Hodí se do něj slunečnicová semínka, pečivo tam ale nepatří.",
+"q": [
+{
+"o": "Proč vlaštovky hlavně odlétají?",
+"m": [
+"nemají u nás potravu",
+"bojí se sněhu",
+"hledají nové hnízdo"
+]
+},
+{
+"o": "Který pták u nás zůstává?",
+"m": [
+"sýkora",
+"čáp",
+"vlaštovka"
+]
+},
+{
+"v": "Někteří ptáci létají v noci podle hvězd.",
+"a": true
+},
+{
+"v": "Do krmítka patří pečivo.",
+"a": false
+},
+{
+"o": "Proč si ptáci před cestou dělají zásobu tuku?",
+"a": "Čeká je dlouhá cesta přes moře a pouště."
+},
+{
+"o": "Jak se říká ptákům, kteří u nás zůstávají?",
+"a": "Říká se jim stálí."
+}
+]
+},
+{
+"n": "Pes, lopuch a suchý zip",
+"t": "Když si zapínáš boty na suchý zip, málokdy tě napadne, že za něj může pes a lopuch. V roce 1941 se švýcarský inženýr Georges de Mestral vrátil z procházky v přírodě. Jeho pes měl srst plnou bodláčků lopuchu a držely i na kalhotách.\nInženýr si je prohlédl pod mikroskopem. Zjistil, že každá bodlinka má na konci malinký háček. Háčky se zachytily za smyčky v látce a nepustily. Napadlo ho vyrobit stejné zapínání. Jedna strana měla mít háčky, druhá smyčky.\nTrvalo ale řadu let, než takovou látku dokázal vyrobit. Dnes najdeme suchý zip na botách, bundách i taškách. Používali ho dokonce kosmonauti, aby jim ve stavu beztíže neuletěly věci.",
+"q": [
+{
+"o": "Co měl pes v srsti?",
+"m": [
+"bodláčky lopuchu",
+"suché listí",
+"bláto"
+]
+},
+{
+"o": "Čím si inženýr bodláčky prohlédl?",
+"m": [
+"mikroskopem",
+"dalekohledem",
+"brýlemi"
+]
+},
+{
+"v": "Bodlinky měly na konci háček.",
+"a": true
+},
+{
+"v": "Suchý zip byl hotový hned druhý den.",
+"a": false
+},
+{
+"o": "K čemu používali suchý zip kosmonauti?",
+"a": "Aby jim ve stavu beztíže neuletěly věci."
+},
+{
+"o": "Jak suchý zip drží?",
+"a": "Háčky se zachytí za smyčky."
+}
+]
+},
+{
+"n": "Dopis z tábora",
+"t": "Milá mami, milý tati,\npíšu vám z tábora u rybníka. Bydlím ve stanu s Vojtou a Honzou. První noc jsme skoro nespali, protože venku houkala sova a Honza tvrdil, že je to medvěd. V pondělí jsme stavěli vor z prken a barelů. Náš oddíl skončil v závodě druhý, protože jsme ztratili pádlo. V úterý celý den pršelo, tak jsme hráli deskové hry a učili se vázat uzly.\nJídlo je dobré, jen krupicová kaše byla připálená. Ve čtvrtek nás čeká noční bojovka. Trochu se bojím, ale nikomu to neříkejte. Pošlete mi prosím baterky do svítilny a nějaké sušenky.\nPusu posílá Kuba",
+"q": [
+{
+"o": "Proč kluci první noc skoro nespali?",
+"m": [
+"houkala sova",
+"pršelo do stanu",
+"byla jim zima"
+]
+},
+{
+"o": "Kolikátý skončil Kubův oddíl v závodě?",
+"m": [
+"druhý",
+"první",
+"poslední"
+]
+},
+{
+"v": "V úterý celý den pršelo.",
+"a": true
+},
+{
+"v": "Ve čtvrtek budou kluci stavět vor.",
+"a": false
+},
+{
+"o": "Co mají rodiče Kubovi poslat?",
+"a": "Baterky do svítilny a sušenky."
+},
+{
+"o": "Které tajemství Kuba rodičům prozradil?",
+"a": "Že se trochu bojí noční bojovky."
+}
+]
+}
+]
+},
+"serad": {
+"2": [
+[
+"Cesta do školy",
+"Jakub se ráno probudí.",
+"Vstane z postele a oblékne se.",
+"Potom se nasnídá.",
+"Po snídani si vyčistí zuby.",
+"Nakonec vezme tašku a jde do školy."
+],
+[
+"Sněhulák",
+"V noci napadl sníh.",
+"Ráno si děti vzaly rukavice a běžely ven.",
+"Uválely tři velké koule.",
+"Postavily je na sebe.",
+"Nakonec daly sněhulákovi mrkev místo nosu."
+],
+[
+"Slunečnice",
+"Ema zasadila do květináče semínko.",
+"Potom ho zalila vodou.",
+"Za týden vykoukl malý zelený lístek.",
+"Stonek rostl výš a výš.",
+"V létě rozkvetla velká slunečnice."
+],
+[
+"Špinavý pes",
+"Pes Rek vběhl do louže.",
+"Byl celý od bláta.",
+"Táta napustil vodu do vany.",
+"Rek se ve vaně vykoupal.",
+"Nakonec se oklepal a všechny postříkal."
+],
+[
+"Papoušek má hlad",
+"Anička otevřela klec.",
+"Vyndala prázdnou misku.",
+"Nasypala do ní čerstvé zrní.",
+"Plnou misku vrátila do klece.",
+"Papoušek se hned pustil do jídla."
+],
+[
+"Míchaná vejce",
+"Maminka vytáhla z lednice vejce.",
+"Rozklepla je do misky.",
+"Vejce rozmíchala a osolila.",
+"Potom je vylila na horkou pánev.",
+"Hotovou večeři dala na talíř."
+]
+],
+"3": [
+[
+"Babiččina bábovka",
+"Babička si připravila mouku, vejce a cukr.",
+"Všechno smíchala v míse na těsto.",
+"Těsto vylila do vymazané formy.",
+"Formu dala do horké trouby.",
+"Po hodině bábovku vytáhla a nechala ji vychladnout.",
+"Nakonec ji pocukrovala a ukrojila první kousek."
+],
+[
+"Výlet vlakem",
+"Tomáš a děda přišli na nádraží.",
+"U okénka si koupili jízdenky.",
+"Potom našli správné nástupiště.",
+"Za chvíli přijel vlak a oni nastoupili.",
+"Cestou si prohlíželi krajinu z okna.",
+"Když vlak zastavil u hradu, vystoupili."
+],
+[
+"Jak se rodí motýl",
+"Motýl naklade na list drobná vajíčka.",
+"Z vajíčka se vylíhne housenka.",
+"Housenka žere listy a roste.",
+"Velká housenka se zakuklí.",
+"V kukle se promění v motýla.",
+"Nakonec motýl kuklu opustí a odletí."
+],
+[
+"Dopis pro babičku",
+"Klára napsala babičce dopis.",
+"Složila ho a dala do obálky.",
+"Na obálku napsala adresu a nalepila známku.",
+"Potom dopis hodila do schránky.",
+"Pošťačka ho odvezla na poštu.",
+"Za dva dny si ho babička přečetla."
+],
+[
+"Pes se ztratil",
+"Adam šel se psem do parku.",
+"Pes tam uviděl kočku a utekl za ní.",
+"Adam ho dlouho volal, ale marně.",
+"Doma s maminkou napsali leták s fotkou.",
+"Večer zavolala paní, která psa našla.",
+"Adam si pro něj hned běžel."
+],
+[
+"Objev v lomu",
+"Dělníci našli v lomu zvláštní kost.",
+"Zavolali vědce z muzea.",
+"Vědci kost opatrně vykopali.",
+"V dílně ji očistili štětečky.",
+"Zjistili, že patřila dinosaurovi.",
+"Dnes si ji můžeš v muzeu prohlédnout."
+]
+],
+"4": [
+[
+"Od stromu k papíru",
+"Dřevorubci v lese pokácejí strom.",
+"Kmeny se odvezou do papírny.",
+"Stroje tam dřevo rozdrtí na malé štěpky.",
+"Ze štěpek a vody se uvaří kaše.",
+"Kaše se rozlije na síto, kde z ní odteče voda.",
+"Vlhký papír se vylisuje a usuší.",
+"Hotový papír se navine na velké role."
+],
+[
+"Ptačí budka",
+"Děda a Filip si nejdřív nakreslili plán budky.",
+"Podle plánu nařezali prkénka.",
+"Do předního prkénka vyvrtali otvor.",
+"Prkénka stloukli hřebíky k sobě.",
+"Hotovou budku natřeli barvou.",
+"Když barva uschla, pověsili budku na strom.",
+"Na jaře se do ní nastěhovaly sýkorky."
+],
+[
+"Koloběh vody",
+"Slunce ohřívá vodu v moři.",
+"Voda se vypařuje a stoupá vzhůru.",
+"Vysoko nad zemí se pára ochladí.",
+"Promění se v drobné kapky a vzniknou mraky.",
+"Když kapky ztěžknou, začne pršet.",
+"Dešťová voda steče do potoků a řek.",
+"Řeky ji odnesou zpátky do moře."
+],
+[
+"Pomoc pro ptáče",
+"Bára uviděla na chodníku ptáče.",
+"Podívala se kolem, ale hnízdo nikde nebylo.",
+"Zavolala tedy do záchranné stanice.",
+"Tam jí poradili, ať dá ptáče do krabice.",
+"Za hodinu si pro něj přijela pracovnice stanice.",
+"Ve stanici ptáče krmili, dokud nezesílilo.",
+"Po měsíci ho vypustili zpátky do přírody."
+]
+]
+},
+"slabiky": {
+"2": [
+"ja-ho-da",
+"ma-li-na",
+"ko-py-to",
+"no-vi-ny",
+"ho-di-ny",
+"ka-me-ra",
+"te-le-fon",
+"ra-ke-ta",
+"zá-hra-da",
+"pa-pou-šek",
+"ve-ver-ka",
+"tu-li-pán",
+"ko-le-no",
+"pe-ři-na",
+"lo-pa-ta",
+"ci-bu-le",
+"vo-do-pád",
+"sně-hu-lák",
+"dě-de-ček",
+"ba-bič-ka",
+"ho-lu-bi",
+"so-bo-ta",
+"ne-dě-le",
+"ma-min-ka",
+"po-lév-ka",
+"ko-lá-če"
+],
+"3": [
+"ze-le-ni-na",
+"te-le-vi-ze",
+"ko-lo-běž-ka",
+"ča-ro-děj",
+"di-no-sau-rus",
+"po-moc-ník",
+"stra-ši-dlo",
+"le-ta-dlo",
+"zr-ca-dlo",
+"di-va-dlo",
+"ho-ro-le-zec",
+"ja-zy-ko-lam",
+"vy-ná-lez-ce",
+"ka-ma-rá-di",
+"pro-cház-ka",
+"pa-ne-lák",
+"zmr-zli-na",
+"ře-di-tel-na",
+"ta-bu-le",
+"žel-vič-ka",
+"po-hád-ka",
+"mra-ve-nec",
+"kro-ko-dýl",
+"ne-to-pýr"
+],
+"4": [
+"ma-te-ma-ti-ka",
+"ne-vi-di-tel-ný",
+"zá-hrad-ní-ček",
+"vy-svěd-če-ní",
+"do-bro-druž-ství",
+"pří-ro-do-pis",
+"na-ro-ze-ni-ny",
+"fo-to-a-pa-rát",
+"he-li-kop-té-ra",
+"lo-ko-mo-ti-va",
+"o-bra-zov-ka",
+"vzdu-cho-loď",
+"vy-prá-vě-ní",
+"ne-bez-pe-čí",
+"po-moc-ni-ce",
+"te-le-fo-no-vat",
+"za-po-me-nout",
+"ta-jem-ství",
+"vy-ná-le-zy",
+"ces-to-va-tel",
+"o-pa-ko-vá-ní",
+"zvě-ro-lé-kař"
+]
+},
+"podobna": {
+"2": [
+[
+"les",
+"lev",
+"led",
+"let",
+"lem"
+],
+[
+"pes",
+"pas",
+"pec",
+"ples",
+"bez"
+],
+[
+"dům",
+"dub",
+"důl",
+"dým",
+"dno"
+],
+[
+"kos",
+"kost",
+"kus",
+"koš",
+"nos"
+],
+[
+"víla",
+"vila",
+"síla",
+"bílá",
+"pila"
+],
+[
+"koza",
+"kosa",
+"rosa",
+"váza",
+"koze"
+],
+[
+"ryba",
+"ryby",
+"rýma",
+"rýže",
+"hřiby"
+],
+[
+"máma",
+"mává",
+"mísa",
+"máme",
+"maso"
+],
+[
+"bota",
+"plot",
+"boty",
+"noty"
+],
+[
+"hrad",
+"hrát",
+"hrom",
+"hrady",
+"drak"
+],
+[
+"sova",
+"slova",
+"sovy",
+"slovo",
+"nová"
+],
+[
+"nos",
+"nůž",
+"nes",
+"noc",
+"nás"
+],
+[
+"kolo",
+"kola",
+"koule",
+"koleno"
+],
+[
+"zima",
+"zimy",
+"změna",
+"žíla"
+]
+],
+"3": [
+[
+"kočka",
+"kapka",
+"kostka",
+"kočár",
+"kolečka"
+],
+[
+"zebra",
+"žebra",
+"žebro",
+"brzda",
+"zebry"
+],
+[
+"babička",
+"balíček",
+"bábovka",
+"bublina",
+"babičce"
+],
+[
+"houska",
+"housle",
+"housenka",
+"houser",
+"houpačka"
+],
+[
+"pramen",
+"kámen",
+"plamen",
+"prameny",
+"ramen"
+],
+[
+"krtek",
+"krček",
+"krátce",
+"krotký"
+],
+[
+"lopata",
+"lopuch",
+"lopaty",
+"lapač",
+"lopatka"
+],
+[
+"hodina",
+"hodiny",
+"hostina",
+"rodina",
+"houština"
+],
+[
+"pohár",
+"požár",
+"pohyb",
+"pohled",
+"poháry"
+],
+[
+"sklenka",
+"skládka",
+"sklenice",
+"skříňka"
+],
+[
+"borovice",
+"borůvka",
+"bojovnice",
+"borovička",
+"borůvky"
+],
+[
+"kapr",
+"kapsa",
+"kapky",
+"káva",
+"kapři"
+]
+],
+"4": [
+[
+"přední",
+"předně",
+"přesný",
+"přísný",
+"předek"
+],
+[
+"sklenice",
+"skleník",
+"skleněný",
+"sklenička",
+"sklizeň"
+],
+[
+"pohádka",
+"pokladna",
+"pohoda",
+"podložka",
+"pohánka"
+],
+[
+"vesnice",
+"vesmír",
+"vesnický",
+"veslař",
+"vesničan"
+],
+[
+"zahrada",
+"záhada",
+"zahrádka",
+"náhrada",
+"zahradník"
+],
+[
+"pozorovat",
+"pozdravit",
+"podporovat",
+"pokračovat",
+"pozorný"
+],
+[
+"strašidlo",
+"straka",
+"strašák",
+"stavidlo",
+"strašit"
+],
+[
+"proměna",
+"proměnit",
+"pomněnka",
+"prominout",
+"přeměna"
+],
+[
+"dopravní",
+"dopisní",
+"opravný",
+"doprovod",
+"dopravit"
+],
+[
+"výprava",
+"vypravěč",
+"výklad",
+"výpravy",
+"úprava"
+],
+[
+"kouzelník",
+"koupelna",
+"kouzelný",
+"kuchyně",
+"kouzlo"
+],
+[
+"nádraží",
+"nádoba",
+"nádrž",
+"náramek",
+"nádvoří"
+]
+]
+},
+"anone": {
+"2": [
+[
+"Pes má čtyři nohy.",
+1
+],
+[
+"V zimě padá sníh.",
+1
+],
+[
+"Ryba žije ve vodě.",
+1
+],
+[
+"Kráva dává mléko.",
+1
+],
+[
+"Týden má sedm dní.",
+1
+],
+[
+"Jablko roste na stromě.",
+1
+],
+[
+"Pták má křídla.",
+1
+],
+[
+"Led je studený.",
+1
+],
+[
+"Včely dělají med.",
+1
+],
+[
+"Slunce svítí ve dne.",
+1
+],
+[
+"Papoušek má zobák.",
+1
+],
+[
+"Ponožky nosíme na nohou.",
+1
+],
+[
+"Kočka umí číst noviny.",
+0
+],
+[
+"Slon je menší než myš.",
+0
+],
+[
+"V létě stavíme sněhuláky.",
+0
+],
+[
+"Auto jezdí na mléko.",
+0
+],
+[
+"Hruška je zvíře.",
+0
+],
+[
+"Stůl má uši.",
+0
+],
+[
+"Had má šest nohou.",
+0
+],
+[
+"Čepici nosíme na koleni.",
+0
+],
+[
+"Oheň je studený.",
+0
+],
+[
+"Zralý banán je modrý.",
+0
+],
+[
+"Dinosaurus chodí k nám do školy.",
+0
+],
+[
+"Kůň bydlí v rybníku.",
+0
+]
+],
+"3": [
+[
+"Pavouk má osm nohou.",
+1
+],
+[
+"Rok má dvanáct měsíců.",
+1
+],
+[
+"Netopýr létá v noci.",
+1
+],
+[
+"Velryba není ryba, ale savec.",
+1
+],
+[
+"Z housenky se stane motýl.",
+1
+],
+[
+"Papír se vyrábí ze dřeva.",
+1
+],
+[
+"Únor je nejkratší měsíc v roce.",
+1
+],
+[
+"Tučňák neumí létat.",
+1
+],
+[
+"Kaktus potřebuje jen málo vody.",
+1
+],
+[
+"Po středě následuje čtvrtek.",
+1
+],
+[
+"Sova vidí dobře i za šera.",
+1
+],
+[
+"Teploměr měří teplotu.",
+1
+],
+[
+"Hodina má sto minut.",
+0
+],
+[
+"Pštros si staví hnízdo na stromě.",
+0
+],
+[
+"Máslo se vyrábí z jahod.",
+0
+],
+[
+"Ryby dýchají nosem jako my.",
+0
+],
+[
+"U nás začíná zima v červenci.",
+0
+],
+[
+"Do houslí se fouká.",
+0
+],
+[
+"Lední medvěd žije v poušti.",
+0
+],
+[
+"Trojúhelník má čtyři strany.",
+0
+],
+[
+"Krtek bydlí v korunách stromů.",
+0
+],
+[
+"Hadi mají srst.",
+0
+],
+[
+"Na Měsíci rostou smrky.",
+0
+],
+[
+"Papoušci žijí pod zemí.",
+0
+]
+],
+"4": [
+[
+"Praha leží na řece Vltavě.",
+1
+],
+[
+"Nejvyšší hora České republiky je Sněžka.",
+1
+],
+[
+"Delfín se chodí nadechnout nad hladinu.",
+1
+],
+[
+"Světlo je rychlejší než zvuk.",
+1
+],
+[
+"Kosti tvoří kostru.",
+1
+],
+[
+"Mléčné zuby časem vypadají.",
+1
+],
+[
+"Střelka kompasu ukazuje na sever.",
+1
+],
+[
+"Pavouci nepatří mezi hmyz.",
+1
+],
+[
+"Sopka může chrlit lávu.",
+1
+],
+[
+"Zvíře, které žere jen rostliny, je býložravec.",
+1
+],
+[
+"Řeka Morava se vlévá do Dunaje.",
+1
+],
+[
+"Potomky některých dinosaurů jsou dnešní ptáci.",
+1
+],
+[
+"Slunce obíhá kolem Země.",
+0
+],
+[
+"Minuta má devadesát sekund.",
+0
+],
+[
+"Mořská voda je sladká.",
+0
+],
+[
+"Brno je hlavní město České republiky.",
+0
+],
+[
+"Netopýr je pták, protože umí létat.",
+0
+],
+[
+"Polovina ze dvaceti je pět.",
+0
+],
+[
+"Dinosauři žili ve stejné době jako rytíři.",
+0
+],
+[
+"Všechny jehličnaté stromy na zimu opadají.",
+0
+],
+[
+"Kilometr je kratší než metr.",
+0
+],
+[
+"Většina rostlin roste nejlépe úplně bez světla.",
+0
+],
+[
+"Nejrychlejší zvíře na světě je želva.",
+0
+],
+[
+"Tyranosaurus se živil jen trávou.",
+0
+]
+]
+},
+"nepatri": {
+"2": [
+[
+"jablko",
+"hruška",
+"švestka",
+"třešeň",
+"mrkev"
+],
+[
+"pes",
+"kočka",
+"kráva",
+"kůň",
+"stůl"
+],
+[
+"červená",
+"modrá",
+"zelená",
+"žlutá",
+"velká"
+],
+[
+"auto",
+"vlak",
+"autobus",
+"letadlo",
+"strom"
+],
+[
+"jaro",
+"léto",
+"podzim",
+"zima",
+"pondělí"
+],
+[
+"ruka",
+"noha",
+"hlava",
+"ucho",
+"bota"
+],
+[
+"talíř",
+"lžíce",
+"vidlička",
+"hrnek",
+"postel"
+],
+[
+"papoušek",
+"vrabec",
+"sova",
+"čáp",
+"žába"
+],
+[
+"tužka",
+"pero",
+"pastelka",
+"fixa",
+"polévka"
+],
+[
+"máma",
+"táta",
+"babička",
+"děda",
+"škola"
+],
+[
+"kabát",
+"svetr",
+"čepice",
+"kalhoty",
+"koláč"
+],
+[
+"pondělí",
+"úterý",
+"středa",
+"pátek",
+"leden"
+],
+[
+"rohlík",
+"houska",
+"chleba",
+"koláč",
+"kámen"
+],
+[
+"panenka",
+"míč",
+"kostky",
+"autíčko",
+"mléko"
+]
+],
+"3": [
+[
+"housle",
+"kytara",
+"klavír",
+"flétna",
+"kladivo"
+],
+[
+"smrk",
+"borovice",
+"jedle",
+"modřín",
+"pampeliška"
+],
+[
+"leden",
+"březen",
+"červen",
+"září",
+"neděle"
+],
+[
+"učitel",
+"kuchař",
+"řidič",
+"lékař",
+"hrad"
+],
+[
+"řeka",
+"potok",
+"rybník",
+"moře",
+"kopec"
+],
+[
+"mrkev",
+"petržel",
+"brambora",
+"cibule",
+"malina"
+],
+[
+"křeslo",
+"židle",
+"stůl",
+"skříň",
+"kalhoty"
+],
+[
+"kilometr",
+"metr",
+"centimetr",
+"milimetr",
+"kilogram"
+],
+[
+"tygr",
+"lev",
+"gepard",
+"kočka",
+"vlk"
+],
+[
+"skočit",
+"běžet",
+"lézt",
+"plavat",
+"veselý"
+],
+[
+"hokej",
+"tenis",
+"fotbal",
+"volejbal",
+"pekárna"
+],
+[
+"motýl",
+"včela",
+"moucha",
+"brouk",
+"ještěrka"
+],
+[
+"hrad",
+"zámek",
+"dům",
+"chata",
+"loď"
+],
+[
+"sůl",
+"pepř",
+"skořice",
+"kmín",
+"písek"
+]
+],
+"4": [
+[
+"Vltava",
+"Labe",
+"Morava",
+"Odra",
+"Sněžka"
+],
+[
+"tyranosaurus",
+"brachiosaurus",
+"triceratops",
+"stegosaurus",
+"mamut"
+],
+[
+"veselý",
+"smutný",
+"rychlý",
+"hodný",
+"běhat"
+],
+[
+"čtverec",
+"obdélník",
+"trojúhelník",
+"kruh",
+"krychle"
+],
+[
+"Česko",
+"Slovensko",
+"Polsko",
+"Německo",
+"Evropa"
+],
+[
+"žula",
+"pískovec",
+"vápenec",
+"mramor",
+"dub"
+],
+[
+"zmije",
+"užovka",
+"želva",
+"ještěrka",
+"žába"
+],
+[
+"srdce",
+"plíce",
+"žaludek",
+"mozek",
+"koleno"
+],
+[
+"Brno",
+"Praha",
+"Ostrava",
+"Plzeň",
+"Dunaj"
+],
+[
+"básník",
+"spisovatel",
+"malíř",
+"sochař",
+"kniha"
+],
+[
+"Merkur",
+"Venuše",
+"Mars",
+"Saturn",
+"Měsíc"
+],
+[
+"žehlička",
+"pračka",
+"vysavač",
+"lednička",
+"kbelík"
+],
+[
+"pohádka",
+"bajka",
+"báseň",
+"pověst",
+"pastelka"
+],
+[
+"tučňák",
+"pštros",
+"slepice",
+"papoušek",
+"netopýr"
+]
+]
+},
+"nakresli": {
+"2": [
+"Nakresli zeleného papouška, který sedí na větvi.",
+"Nakresli dům s červenou střechou a dvěma okny.",
+"Nakresli žluté slunce a pod ním tři květiny.",
+"Nakresli psa, který má na hlavě klobouk.",
+"Nakresli modrou rybu a čtyři bubliny.",
+"Nakresli strom, na kterém roste pět jablek.",
+"Nakresli sněhuláka s hrncem na hlavě.",
+"Nakresli auto, které veze velkou mrkev.",
+"Nakresli dinosaura, který si čte knihu.",
+"Nakresli kočku schovanou za krabicí.",
+"Nakresli dva balonky, jeden modrý a jeden červený.",
+"Nakresli stůl a pod ním míč."
+],
+"3": [
+"Nakresli hrad se dvěma věžemi. Nad levou věží letí drak.",
+"Nakresli loď na moři. Na stěžni sedí papoušek.",
+"Nakresli stůl. Na stole je dort se sedmi svíčkami a pod stolem spí pes.",
+"Nakresli robota, který má tři nohy a místo nosu žárovku.",
+"Nakresli dva stromy. Mezi nimi visí houpačka.",
+"Nakresli dinosaura s dlouhým krkem, který okusuje strom.",
+"Nakresli ostrov s palmou. Vpravo od palmy stojí truhla.",
+"Nakresli raketu, která letí ke třem hvězdám.",
+"Nakresli okno. Venku prší a na parapetu sedí kočka.",
+"Nakresli vlak se třemi vagony. V prostředním jede slon."
+],
+"4": [
+"Nakresli mapu pokladu. Cesta vede od mostu kolem jezera ke křížku pod skálou.",
+"Nakresli zvíře, které má tělo slona, křídla papouška a ocas krokodýla.",
+"Nakresli ulici se třemi domy. Prostřední je nejvyšší a na střeše hnízdí čáp.",
+"Nakresli krajinu po dešti. Na obloze je duha a v kaluži se odráží strom.",
+"Nakresli stůl pro obra. Vedle talíře stojí malý člověk se žebříkem.",
+"Nakresli stroj na domácí úkoly. Popiš na něm aspoň dvě tlačítka.",
+"Nakresli tyranosaura na ledě. Na předních tlapkách má rukavice.",
+"Nakresli podmořské město. Místo aut tam jezdí mušle.",
+"Nakresli pokoj, kde je všechno vzhůru nohama kromě kočky.",
+"Nakresli dva kopce. Přes údolí mezi nimi vede lanovka se čtyřmi kabinkami."
+]
+}
+}
