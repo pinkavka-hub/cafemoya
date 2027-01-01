@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cvičné listy psaní</title>
+<meta name="description" content="Cvičné listy pro školáky: vložte text, vyberte psací nebo tiskací písmo a linkování a stáhněte PDF na A4.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f5bcc3'/%3E%3Cpath d='M5 9h22M5 23h22' stroke='%231f35a3' stroke-width='1.5'/%3E%3Cpath d='M5 16h22' stroke='%231f35a3' stroke-width='1.2' stroke-dasharray='2 2'/%3E%3Cpath d='M20 16c-5-2-9 1-9 4s5 4 9-3c-1 4 0 6 4 5' fill='none' stroke='%231a1a1a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Playwrite+CZ:wght@300&display=swap">
+<style>
+/* Piják, inkoust a bílý papír. */
+:root{color-scheme:light dark;--pijak:light-dark(#f5bcc3,#3a1c2b);--papir:light-dark(#fff,#211a30);--ink:light-dark(#17235c,#f6e3e8);--tlum:light-dark(#555d85,#c3adbd);--linka:light-dark(#d5d9ea,#463a58);--pole:light-dark(#f4f5fb,#2b2340);--akce:light-dark(#1f35a3,#f5bcc3);--naakci:light-dark(#fff,#2a1020);--zvol:light-dark(#e3e8fb,#4a2f49);--chyba:light-dark(#b3261e,#ffb4a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pijak);color:var(--ink);font:16px/1.5 Andika,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1{font:300 30px/1.3 "Playwrite CZ","Segoe Script",cursive;margin:0}
+h2{font-size:18px;line-height:1.3;margin:0 0 10px}
+p{margin:0}[hidden]{display:none!important}
+.tise{color:var(--tlum);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--akce);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(16px,2.2vw);position:sticky;top:0;z-index:2;background:var(--pijak)}
+header h1{flex:1 1 200px}
+.akce{min-height:48px;padding:8px 22px;border:0;border-radius:6px;background:var(--akce);color:var(--naakci);font-weight:700;cursor:pointer;text-decoration:none}
+.akce:disabled{opacity:.5;cursor:default}
+.nahled{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:var(--ink)}
+@media(max-width:480px){header{gap:6px 10px}header h1{flex:1 1 auto;font-size:21px}.akce{padding:8px 14px}}
+#stav{flex:1 0 100%;font-size:15px}#stav:empty{display:none}#stav.chyba{color:var(--chyba);font-weight:700}
+</style>
+<header>
+  <h1>Cvičné listy</h1>
+  <a class="nahled" href="#nahled">Náhled</a>
+  <button class="akce" id="stahnout" type="button" disabled>Stáhnout PDF</button>
+  <p id="stav" role="status"></p>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#nastaveni{background:var(--papir);padding:22px max(16px,2.2vw) 32px}
+section{padding-block:20px;border-top:1px solid var(--linka)}section:first-child{border:0;padding-top:0}
+section>*+*{margin-top:12px}section>label{display:block}section>label.volba{display:flex}
+textarea,select,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--linka);border-radius:6px;background:var(--pole);min-height:44px}
+textarea{min-height:132px;resize:vertical;line-height:1.55;display:block}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--pole);border:1px solid var(--linka);border-radius:8px}
+.seg label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 6px;border-radius:5px;cursor:pointer;line-height:1.25}
+.seg input,.karty input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked),.karty label:has(:checked){background:var(--akce);color:var(--naakci)}
+.seg label:has(:focus-visible),.karty label:has(:focus-visible){outline:3px solid var(--akce);outline-offset:2px}
+.psaci{font-family:"Playwrite CZ",cursive;font-weight:300;font-size:17px}
+.karty{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.karty label{position:relative;border:1px solid var(--linka);border-radius:8px;background:var(--pole);padding:8px 10px;cursor:pointer;line-height:1.25}
+.karty svg{display:block;width:100%;height:62px;margin-bottom:6px;stroke:currentColor;stroke-width:1.3}
+.volba{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.volba input{width:22px;height:22px;flex:none;accent-color:var(--akce);margin:0}
+.krok{display:flex;align-items:center;gap:12px;min-height:44px}.krok>span:first-child{flex:1}
+.krok div{display:flex;align-items:center;border:1px solid var(--linka);border-radius:8px;background:var(--pole)}
+.krok button{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.krok output{width:28px;text-align:center;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;display:block}
+.radek{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sesity{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sesity button,.ghost{min-height:44px;padding:4px 8px;border:1px solid var(--linka);border-radius:6px;background:var(--pole);cursor:pointer;line-height:1.2;font-size:14px}
+.sesity button{padding-inline:1px;white-space:nowrap}.sesity button[aria-pressed=true]{background:var(--zvol);border-color:var(--akce);font-weight:700}
+.nad{display:block;margin-bottom:6px}
+</style>
+<main>
+<form id="nastaveni" autocomplete="off">
+  <section>
+    <h2><label for="text" id="textpopis">Text k přepsání</label></h2>
+    <div class="seg" role="radiogroup" aria-label="Co se bude psát">
+      <label><input type="radio" name="rezim" id="rezim-text" value="text">Souvislý text</label>
+      <label><input type="radio" name="rezim" id="rezim-pismena" value="pismena">Písmena a slova</label>
+    </div>
+    <textarea id="text" spellcheck="true" lang="cs"></textarea>
+    <p class="tise" data-if="rezim=pismena">Každá položka dostane vlastní řádek. Oddělujte je čárkou nebo novým řádkem.</p>
+    <label><span class="nad">Vložit hotový obsah</span><select id="vlozit"></select></label>
+    <button type="button" class="ghost" id="zpet" hidden>Vrátit předchozí text</button>
+  </section>
+
+  <section>
+    <h2>Písmo</h2>
+    <div class="seg" role="radiogroup" aria-label="Písmo">
+      <label class="psaci"><input type="radio" name="pismo" id="pismo-psaci" value="psaci">Psací</label>
+      <label><input type="radio" name="pismo" id="pismo-tiskaci" value="tiskaci">Tiskací</label>
+    </div>
+    <label class="volba" data-if="pismo=tiskaci"><input type="checkbox" id="hul" name="hul">Jen velká (hůlková) písmena</label>
+  </section>
+
+  <section>
+    <h2>Linkování</h2>
+    <div class="karty" role="radiogroup" aria-label="Linkování">
+      <label><input type="radio" name="linky" id="linky-pomocne" value="pomocne">
+        <svg viewBox="0 0 120 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1H120M0 31H120M0 61H120" vector-effect="non-scaling-stroke"/><path d="M0 11H120M0 21H120M0 41H120M0 51H120" stroke-dasharray="2 3" opacity=".75" vector-effect="non-scaling-stroke"/></svg>S pomocnými linkami</label>
+      <label><input type="radio" name="linky" id="linky-jedna" value="jedna">
+        <svg viewBox="0 0 120 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1H120M0 31H120M0 61H120" vector-effect="non-scaling-stroke"/></svg>Klasické, jedna linka</label>
+    </div>
+    <div>
+      <div class="radek"><label for="vyska">Výška řádku</label><strong id="vyskapopis"></strong></div>
+      <input type="range" id="vyska" name="vyska" min="8" max="26" step="1">
+      <div class="sesity" id="sesity" aria-label="Výška jako ve školním sešitu"></div>
+      <p class="tise" id="vyskainfo" style="margin-top:8px"></p>
+    </div>
+    <label class="volba" data-if="pismo=psaci"><input type="checkbox" id="sikme" name="sikme">Šikmé čáry pro sklon písma</label>
+    <div><span class="nad">Barva linek</span>
+    <div class="seg" role="radiogroup" aria-label="Barva linek">
+      <label><input type="radio" name="barva" id="barva-seda" value="seda">Šedá</label>
+      <label><input type="radio" name="barva" id="barva-modra" value="modra">Modrá</label>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>Cvičení</h2>
+    <label data-if="rezim=text"><span class="nad">Úkol</span><select id="ukol" name="ukol">
+      <option value="opis">Opsat text</option>
+      <option value="prepis" id="prepisvolba">Přepsat z tiskacího na psací</option>
+      <option value="iy">Doplnit i, í nebo y, ý</option>
+      <option value="uu">Doplnit ú nebo ů</option>
+      <option value="parove">Doplnit souhlásku na konci slova</option>
+      <option value="hacky">Doplnit háčky a čárky</option>
+      <option value="velka">Opravit velká písmena</option>
+      <option value="mezery">Najít mezery mezi slovy</option>
+    </select></label>
+    <label class="volba"><input type="checkbox" id="vzor" name="vzor"><span id="vzorpopis">Zobrazit vzor</span></label>
+    <p class="tise" data-if="vzorpevny" style="margin-top:0">U tohoto úkolu je vzor zadáním, proto zůstává zobrazený.</p>
+    <label class="volba" data-if="obtahmuze"><input type="checkbox" id="obtahovat" name="obtahovat">Zobrazit světlý text k obtažení</label>
+    <div class="krok" data-if="obtahlze"><span id="obtah-l">Řádky k obtažení</span><div data-krok="obtah" data-min="1" data-max="5"></div></div>
+    <div class="krok" data-if="kopielze"><span id="kopie-l">Obtáhnout v řádku</span><div data-krok="kopie" data-min="1" data-max="15"></div></div>
+    <div class="krok" data-if="rezim=text"><span id="prazdne-l">Prázdné řádky na psaní</span><div data-krok="prazdne" data-max="8"></div></div>
+    <div class="krok" data-if="rezim=pismena"><span id="navic-l">Prázdné řádky navíc</span><div data-krok="navic" data-max="8"></div></div>
+    <div data-if="obtahuje"><span class="nad">Vzhled písmen k obtažení</span>
+      <div class="seg" role="radiogroup" aria-label="Vzhled písmen k obtažení">
+        <label><input type="radio" name="styl" id="styl-seda" value="seda">Šedá</label>
+        <label><input type="radio" name="styl" id="styl-tecky" value="tecky">Tečky</label>
+        <label><input type="radio" name="styl" id="styl-obrys" value="obrys">Obrys</label>
+      </div></div>
+    <label class="volba" data-if="levaklze"><input type="checkbox" id="levak" name="levak">Pro leváka: vzor i na pravém okraji</label>
+    <label class="volba" data-if="resi"><input type="checkbox" id="klic" name="klic">Přidat list s řešením</label>
+  </section>
+
+  <section>
+    <h2>Stránka</h2>
+    <label><span class="nad">Nadpis listu (nepovinný)</span><input type="text" id="nadpis" name="nadpis" maxlength="60"></label>
+    <label class="volba"><input type="checkbox" id="hlavicka" name="hlavicka">Jméno a datum nahoře</label>
+    <label class="volba"><input type="checkbox" id="hodnoceni" name="hodnoceni">„Jak se mi psalo?“ dole</label>
+    <div class="seg" role="radiogroup" aria-label="Otočení stránky">
+      <label><input type="radio" name="orient" id="orient-p" value="p">A4 na výšku</label>
+      <label><input type="radio" name="orient" id="orient-l" value="l">A4 na šířku</label>
+    </div>
+    <button type="button" class="ghost" id="vychozi">Vrátit výchozí nastavení</button>
+  </section>
+  <p class="tise">Psací písmo Playwrite Česko (TypeTogether). Tiskací je odvozené z písma Andika (SIL). Obě pod licencí OFL.</p>
+</form>
+
+<style>
+#nahled{padding:8px max(16px,2.2vw) 40px;scroll-margin-top:90px}
+#listy{display:grid;gap:22px;max-width:780px;margin:0 auto}
+#listy svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 2px 0 rgba(60,10,30,.18),0 14px 30px -12px rgba(60,10,30,.45)}
+#pocet{max-width:780px;margin:0 auto 10px;font-size:15px}
+@media(min-width:680px){
+  html,body{height:100%}body{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  header{position:static}.nahled{display:none}
+  main{grid-template-columns:clamp(290px,34vw,400px) minmax(0,1fr);min-height:0}
+  #nastaveni{overflow-y:auto;border-top-right-radius:10px;padding-inline:max(16px,1.6vw)}
+  #nahled{overflow-y:auto}
+}
+</style>
+<div id="nahled" tabindex="-1">
+  <p id="pocet">Načítám písma…</p>
+  <div id="listy"></div>
+</div>
+</main>
+<svg id="sklad" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const GAP='\uE000';                       // okénko k doplnění
+const VYCHOZI={rezim:'text',text:'Dnes je pěkný den.\nPůjdeme ven a budeme si hrát.',pismena:'a A, b B, c C, d D, e E, f F, g G, h H',pismo:'psaci',hul:false,linky:'pomocne',sikme:false,vyska:16,barva:'seda',ukol:'opis',vzor:true,obtahovat:true,obtah:1,prazdne:1,kopie:4,navic:0,styl:'seda',levak:false,klic:true,nadpis:'',hlavicka:true,hodnoceni:false,orient:'p'};
+const KLIC='cvicne-listy-1';
+const SESITY=[[20,511],[16,512],[12,513],[8,524]];
+const SADY={
+ text:[
+  ['Dny v týdnu','pondělí, úterý, středa, čtvrtek, pátek, sobota, neděle'],
+  ['Měsíce','leden, únor, březen, duben, květen, červen, červenec, srpen, září, říjen, listopad, prosinec'],
+  ['Jazykolamy','Strč prst skrz krk.\nOd poklopu ku poklopu Kyklop kouli koulí.\nTři sta třicet tři stříbrných stříkaček stříkalo přes tři sta třicet tři stříbrných střech.'],
+  ['Pozdrav z prázdnin','Milá babičko a milý dědečku,\nposílám vám pozdrav z prázdnin. Je tu hezky a každý den se koupeme.\nMoc se na vás těším.'],
+  ['Vyjmenovaná slova po B','být, bydlit, obyvatel, byt, příbytek, nábytek, dobytek, obyčej, bystrý, bylina, kobyla, býk, Přibyslav'],
+  ['Vyjmenovaná slova po L','slyšet, mlýn, blýskat se, polykat, plynout, plýtvat, vzlykat, lysý, lýtko, lýko, lyže, pelyněk, plyš'],
+  ['Vyjmenovaná slova po M','my, mýt, myslit, mýlit se, hmyz, myš, hlemýžď, mýtit, zamykat, smýkat, dmýchat, chmýří, nachomýtnout se, Litomyšl'],
+  ['Vyjmenovaná slova po P','pýcha, pytel, pysk, netopýr, slepýš, pyl, kopyto, klopýtat, třpytit se, zpytovat, pykat, pýr, pýřit se, čepýřit se'],
+  ['Vyjmenovaná slova po S','syn, sytý, sýr, syrový, sychravý, usychat, sýkora, sýček, sysel, syčet, sypat'],
+  ['Vyjmenovaná slova po V','vy, vysoký, výt, výskat, zvykat, žvýkat, vydra, výr, vyžle, povyk, výheň'],
+  ['Vyjmenovaná slova po Z','brzy, jazyk, nazývat se, Ruzyně']],
+ pismena:[
+  ['Malá a velká abeceda','a A, b B, c C, č Č, d D, ď Ď, e E, f F, g G, h H, ch Ch, i I, j J, k K, l L, m M, n N, ň Ň, o O, p P, q Q, r R, ř Ř, s S, š Š, t T, ť Ť, u U, v V, w W, x X, y Y, z Z, ž Ž'],
+  ['Malá písmena','a, b, c, d, e, f, g, h, ch, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z'],
+  ['Velká písmena','A, B, C, D, E, F, G, H, Ch, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z'],
+  ['Písmena s háčkem a čárkou','á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž'],
+  ['Číslice','0, 1, 2, 3, 4, 5, 6, 7, 8, 9'],
+  ['Slabiky','ma, me, mi, mo, mu, la, le, li, lo, lu, sa, se, si, so, su, pa, pe, pi, po, pu'],
+  ['Písmena, která se pletou','b d, p q, m n, a o, s z, h k, u n, g y'],
+  ['Spojování písmen','ob, br, vr, ov, or, oz, bo, ve, be, vy, by, os'],
+  ['První slova','máma, táta, pes, kočka, les, dům, auto, míč']]};
+
+let F={}, S={...VYCHOZI}, minuly=null, strany=[], casovac=0, neznama=new Set();
+const pamet=new Map();
+
+/* ---------- písmo: text → tvary ---------- */
+// Psací písmo: tvar písmene a spojka závisí na sousedech, tabulka je v psaci.json.
+function znaky(s){return [...s]}
+function slovo(font,w){
+  const k=font+w; let r=pamet.get(k); if(r) return r;
+  const T=F[font], g=[], mezery=[]; let x=0;
+  for(const cast of w.split(new RegExp('('+GAP+')'))){
+    if(cast===GAP){mezery.push(x+110);x+=580;continue}
+    const c=znaky(cast);
+    c.forEach((z,i)=>{
+      if(font==='psaci'){
+        let n=c[i+1]??''; if(n&&T.lower.includes(c[i+2]??'-')) n+='a';
+        const v=T.variants[T.table[z][T.prev[c[i-1]??'']*T.nextCount+T.next[n]]];
+        for(let j=1;j<v.length;j+=3) g.push([v[j],x+v[j+1],v[j+2]]);
+        x+=v[0];
+      }else{
+        x+=T.kern[c[i-1]]?.[z]??0;
+        g.push([T.chars[z][1],x,0]); x+=T.chars[z][0];
+      }
+    });
+  }
+  r={g,mezery,w:x}; if(pamet.size>6000) pamet.clear(); pamet.set(k,r); return r;
+}
+function radek(font,s){
+  const g=[],mezery=[];let x=0;
+  s.split(' ').forEach((w,i)=>{if(i)x+=F[font].space;const r=slovo(font,w);for(const a of r.g)g.push([a[0],a[1]+x,a[2]]);for(const m of r.mezery)mezery.push(m+x);x+=r.w});
+  return {g,mezery,w:x};
+}
+const sirka=(font,s)=>radek(font,s).w;
+function cisti(s){
+  s=s.normalize('NFC').replace(/"([^"\n]*)"/g,'„$1“').replace(/[—−]/g,'–').replace(/[’`´]/g,'‘').replace(/”/g,'“').replace(/\t/g,' ');
+  let o=''; for(const z of s){ if(z===' '||z==='\n'||z==='\r'||z==='\u00a0') o+=z==='\r'?'':z==='\u00a0'?' ':z; else if(F.psaci.table[z]) o+=z; else if(z!=='\uFE0F'&&z!=='\u200D') neznama.add(z); }
+  return o.replace(/ +([.,!?…])/g,'$1');
+}
+
+/* ---------- úkoly ---------- */
+const BEZ=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const UKOLY={
+  opis:s=>s, prepis:s=>s,
+  iy:s=>s.replace(/[\p{L}]+/gu,w=>w.length<2?w:w.replace(/[iíyý]/g,GAP)),
+  uu:s=>s.replace(/[úů]/g,GAP),
+  parove:s=>s.replace(/[\p{L}]+/gu,w=>w.length>2&&!/ch$/.test(w)?w.replace(/[bpdtďťghkzsžšvf]$/,GAP):w),
+  hacky:BEZ, velka:s=>s.toLocaleLowerCase('cs'), mezery:s=>s.replace(/ /g,'')};
+const NAZVY={iy:'Doplň i, í nebo y, ý.',uu:'Doplň ú nebo ů.',parove:'Doplň souhlásku na konci slova.',hacky:'Doplň háčky a čárky.',velka:'Oprav velká písmena.',mezery:'Najdi mezery mezi slovy a napiš text správně.'};
+
+/* ---------- sazba ---------- */
+function zalom(odst,sirky,max){
+  const out=[];let rad='';
+  const vejde=s=>sirky.every(f=>f(s)<=max);
+  // jednopísmenné předložky a spojky nenechávat na konci řádku
+  const slova=odst.split(/ +/).filter(Boolean).reduce((a,w)=>{const p=a[a.length-1];if(p&&/^(.* )?[ksvzouai]$/i.test(p)&&/\p{L}/u.test(w)&&vejde(p+' '+w)&&p.length<8)a[a.length-1]=p+' '+w;else a.push(w);return a},[]);
+  for(let w of slova){
+    const spolu=rad?rad+' '+w:w;
+    if(vejde(spolu)){rad=spolu;continue}
+    if(rad)out.push(rad);
+    while(!vejde(w)){const z=znaky(w);let n=z.length-1;while(n>1&&!vejde(z.slice(0,n).join('')))n--;out.push(z.slice(0,n).join(''));w=z.slice(n).join('')}
+    rad=w;
+  }
+  if(rad)out.push(rad);return out;
+}
+const druhe=p=>p==='psaci'?'tiskaci':'psaci';
+const resi=s=>s.rezim==='text'&&s.ukol in NAZVY;
+const vzorPevny=s=>s.rezim==='text'&&s.ukol!=='opis';   // vzor je tu zadáním úkolu, nejde skrýt
+
+function skupiny(s,sirkaMm,m){             // m = mm na jednotku písma
+  const max=sirkaMm/m-2*ODSAZ, cil=s.pismo, velke=t=>cil==='tiskaci'&&s.hul?t.toLocaleUpperCase('cs'):t, out=[];
+  if(s.rezim==='text'){
+    const vzorPismo=s.ukol==='prepis'?druhe(cil):cil, fce=UKOLY[s.ukol], upr=t=>vzorPismo===cil?velke(t):t;
+    const obtah=resi(s)||!s.obtahovat?0:s.obtah, vzor=s.vzor||vzorPevny(s);
+    for(const odst of cisti(s.text).split('\n')){
+      for(const r of zalom(odst.trim(),[t=>sirka(cil,velke(t)),t=>sirka(vzorPismo,fce(upr(t)))],max)){
+        const g=[];
+        if(vzor)g.push([{x:0,t:fce(upr(r)),f:vzorPismo,styl:'plna'}]);
+        for(let i=0;i<obtah;i++)g.push([{x:0,t:velke(r),f:cil,styl:s.styl}]);
+        for(let i=0;i<s.prazdne;i++)g.push([]);
+        g.reseni=velke(r);out.push(g);
+      }
+    }
+  }else{
+    for(const pol of cisti(s.pismena).split(/[,\n]/)){
+      for(const r of zalom(velke(pol.trim()),[t=>sirka(cil,t)],max)){
+        const w=sirka(cil,r), krok=w+Math.max(520,w*.16), od=s.vzor?1:0, rad=s.vzor?[{x:0,t:r,f:cil,styl:'plna'}]:[];
+        const pravy=s.vzor&&s.levak&&max-w>krok?max-w:null, konec=pravy===null?max:pravy-520;
+        for(let i=od;i<(s.obtahovat?s.kopie:0)+od&&(!i||i*krok+w<=konec);i++)rad.push({x:i*krok*m,t:r,f:cil,styl:s.styl});
+        if(pravy!==null)rad.push({x:pravy*m,t:r,f:cil,styl:'plna'});
+        const g=[rad];for(let i=0;i<s.navic;i++)g.push([]);out.push(g);
+      }
+    }
+  }
+  return out;
+}
+
+const OKRAJ=14, ODSAZ=130, MAXSTRAN=40;   // ODSAZ: jednotky písma, ať první tah nevyčnívá z linky
+function sestav(s){
+  neznama=new Set();
+  const [W,H]=s.orient==='p'?[210,297]:[297,210], m=s.vyska/3/500, sir=W-2*OKRAJ;
+  const gr=skupiny(s,sir,m), vse=[];
+  let prekroceno=false;
+  const sazej=(groups,o)=>{
+    const P=o.vyska, mm=P/3/500; let st=null,i=0,n=0,prvni=true;
+    const nova=()=>{
+      st={W,H,p:[]};vse.push(st);let y=12;
+      if(prvni)y=hlava(st,y,o);
+      const dno=H-11-(o.hodnoceni?15:0)-P/3;
+      n=Math.max(1,Math.floor((dno-y)/P));st.y=y;st.n=n;i=0;prvni=false;
+      linky(st,y,n,P,s);
+      if(o.hodnoceni)smajlici(st,H-15);
+    };
+    nova();
+    for(const g of groups){
+      if(i&&i+g.length>n)nova();
+      for(const r of g){
+        if(i>=n){if(vse.length>=MAXSTRAN){prekroceno=true;return}nova()}
+        const yb=st.y+(i+1)*P;
+        for(const b of r)beh(st,OKRAJ+ODSAZ*mm+b.x,yb,mm,b);
+        i++;
+      }
+      if(vse.length>MAXSTRAN){vse.length=MAXSTRAN;prekroceno=true;return}
+    }
+  };
+  sazej(gr,{vyska:s.vyska,nadpis:cistyNadpis(s.nadpis),pokyn:resi(s)?NAZVY[s.ukol]:'',hlavicka:s.hlavicka,hodnoceni:s.hodnoceni});
+  if(resi(s)&&s.klic&&gr.length&&!prekroceno)
+    sazej(gr.map(g=>[[{x:0,t:g.reseni,f:s.pismo,styl:'plna'}]]),{vyska:s.vyska,nadpis:'Řešení',pokyn:cistyNadpis(s.nadpis),hlavicka:false,hodnoceni:false});
+  return {strany:vse,prekroceno};
+}
+const cistyNadpis=t=>[...t.normalize('NFC')].filter(z=>z===' '||F.popis.chars[z]).join('').trim();
+
+/* ---------- kreslení: společné pro náhled i PDF ----------
+   Prvky: ['cara',x1,y1,x2,y2,tloušťka,barva,čárkování]
+          ['tvar',klíč,x,y,měřítko,výplň,tah,tloušťka v jednotkách písma]
+          ['tah',cesta v mm,tloušťka,barva,výplň]                          */
+const CERNA='#1a1a1a';
+function popisek(st,x,y,v,t,barva=CERNA){                // v = výška velkého písmene v mm
+  const m=v/702;
+  for(const z of t){ if(z===' '){x+=F.popis.space*m;continue} st.p.push(['tvar','popis/'+z,x,y,m,barva]); x+=F.popis.chars[z][0]*m } return x;
+}
+function hlava(st,y,o){
+  const P=st.W-OKRAJ;
+  if(o.hlavicka){const c='#666666',pul=P-62;let x=popisek(st,OKRAJ,y+5,3.1,'Jméno:',c);st.p.push(['cara',x+2,y+5.4,pul-6,y+5.4,.2,c]);x=popisek(st,pul,y+5,3.1,'Datum:',c);st.p.push(['cara',x+2,y+5.4,P,y+5.4,.2,c]);y+=12}
+  if(o.nadpis){popisek(st,OKRAJ,y+6,5.4,o.nadpis);y+=11}
+  if(o.pokyn){popisek(st,OKRAJ,y+4,3.4,o.pokyn,'#444444');y+=8.5}
+  return y;
+}
+function linky(st,y,n,P,s){
+  const a=OKRAJ,b=st.W-OKRAJ,modra=s.barva==='modra',plna=modra?'#7d97d1':'#5c5c5c',pom=modra?'#9db2e0':'#8d8d8d';
+  if(s.linky==='pomocne'){
+    if(s.sikme&&s.pismo==='psaci'){
+      const dno=y+n*P,k=1/Math.tan(72*Math.PI/180),kr=Math.max(5,P*.5);
+      for(let x=a-(0);x<b+(dno-y)*k;x+=kr){ // x = pata čáry dole
+        let x1=x,y1=dno,x2=x+(dno-y)*k,y2=y; if(x2>b){y2=dno-(b-x1)/k;x2=b} if(x1<=b)st.p.push(['cara',x1,y1,x2,y2,.12,modra?'#bccbec':'#bdbdbd']);
+      }
+      for(let x=a-kr;x+(dno-y)*k>a;x-=kr)st.p.push(['cara',a,dno-(a-x)/k,x+(dno-y)*k,y,.12,modra?'#bccbec':'#bdbdbd']);
+    }
+    st.p.push(['cara',a,y,b,y,.25,plna]);
+    for(let i=0;i<n;i++)for(const t of[1,2])st.p.push(['cara',a,y+(i+t/3)*P,b,y+(i+t/3)*P,.2,pom,[.25,.75]]);
+  }else if(s.sikme&&s.pismo==='psaci'){
+    const k=1/Math.tan(72*Math.PI/180),kr=Math.max(5,P*.5);
+    for(let i=0;i<n;i++){const d=y+(i+1)*P;for(let x=a;x+P*2/3*k<b;x+=kr)st.p.push(['cara',x,d,x+P*2/3*k,d-P*2/3,.12,modra?'#bccbec':'#bdbdbd'])}
+  }
+  for(let i=1;i<=n;i++)st.p.push(['cara',a,y+i*P,b,y+i*P,.25,plna]);
+}
+function smajlici(st,y){
+  let x=popisek(st,OKRAJ,y+5.4,3.4,'Jak se mi psalo?','#444444')+6;const c='#555555';
+  for(const u of[2.1,0,-2.1]){const cx=x+5,cy=y+4.2;
+    st.p.push(['tah',kruh(cx,cy,5),.35,c]);
+    st.p.push(['tah',kruh(cx-1.7,cy-1.3,.35)+kruh(cx+1.7,cy-1.3,.35),.3,c,c]);
+    const yk=cy+1.9-u*.25;st.p.push(['tah',`M${z2(cx-2.3)} ${z2(yk)}C${z2(cx-1.1)} ${z2(yk+u*.75)} ${z2(cx+1.1)} ${z2(yk+u*.75)} ${z2(cx+2.3)} ${z2(yk)}`,.35,c]);x+=15}
+}
+const z2=v=>Math.round(v*100)/100;
+function kruh(x,y,r){const k=r*.5523;return `M${z2(x+r)} ${z2(y)}C${z2(x+r)} ${z2(y+k)} ${z2(x+k)} ${z2(y+r)} ${z2(x)} ${z2(y+r)}C${z2(x-k)} ${z2(y+r)} ${z2(x-r)} ${z2(y+k)} ${z2(x-r)} ${z2(y)}C${z2(x-r)} ${z2(y-k)} ${z2(x-k)} ${z2(y-r)} ${z2(x)} ${z2(y-r)}C${z2(x+k)} ${z2(y-r)} ${z2(x+r)} ${z2(y-k)} ${z2(x+r)} ${z2(y)}Z`}
+
+function beh(st,x0,y0,m,b){
+  const r=radek(b.f,b.t),T=F[b.f],tisk=b.f==='tiskaci';
+  for(const g of r.mezery){const x=x0+g*m,w=390*m,h=500*m,y=y0-h;st.p.push(['tah',`M${z2(x)} ${z2(y)}L${z2(x+w)} ${z2(y)}L${z2(x+w)} ${z2(y0)}L${z2(x)} ${z2(y0)}Z`,.3,'#8a8a92','#ffffff'])}
+  const kazdy=(fce)=>{for(const[g,gx,gy]of r.g)fce(g,x0+gx*m,y0-gy*m)};
+  const vrstva=(barva,navic)=>kazdy((g,x,y)=>{
+    if(tisk){const t=T.glyphs[g].s;if(t.some(q=>q.length>2))st.p.push(['tvar','tahy/'+g,x,y,m,null,barva,T.pen+navic]);if(t.some(q=>q.length===2))st.p.push(['tvar','body/'+g,x,y,m,null,barva,T.pen*1.5+navic])}
+    else st.p.push(['tvar','psaci/'+g,x,y,m,barva,navic?barva:null,navic]);
+  });
+  if(b.styl==='plna')vrstva(CERNA,0);
+  else if(b.styl==='seda')vrstva('#c3c3c9',0);
+  else if(b.styl==='obrys'){const l=.22/m;vrstva('#85858d',26+2*l);vrstva('#ffffff',26)}
+  else{ // tečky po ose tahu
+    const krok=Math.max(.5,Math.min(1.05,500*m*.165)),body=[],mriz=new Map(),c=krok*.62;let d='';
+    const pridej=(x,y)=>{const i=Math.floor(x/c),j=Math.floor(y/c);
+      for(let a=-1;a<2;a++)for(let e=-1;e<2;e++)for(const q of mriz.get((i+a)+','+(j+e))||[])if(Math.hypot(q[0]-x,q[1]-y)<c)return;
+      const k=i+','+j;(mriz.get(k)||mriz.set(k,[]).get(k)).push([x,y]);d+=`M${z2(x)} ${z2(y)}L${z2(x)} ${z2(y)}`};
+    kazdy((g,x,y)=>{for(const q of T.glyphs[g].s){
+      const p=[];for(let i=0;i<q.length;i+=2)p.push([x+q[i]*m,y-q[i+1]*m]);
+      if(p.length===1){pridej(...p[0]);continue}
+      let L=0;const dl=[];for(let i=1;i<p.length;i++){dl.push(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));L+=dl[i-1]}
+      const n=Math.max(1,Math.round(L/krok)),k=L/n;let pos=0,i=0;
+      for(let j=0;j<=n;j++){const cil=j*k;while(i<dl.length-1&&pos+dl[i]<cil-1e-9){pos+=dl[i];i++}const t=dl[i]?Math.min(1,(cil-pos)/dl[i]):0;pridej(p[i][0]+(p[i+1][0]-p[i][0])*t,p[i][1]+(p[i+1][1]-p[i][1])*t)}
+    }});
+    st.p.push(['tah',d,krok*.52,'#66666f']);
+  }
+}
+// cesta tvaru v jednotkách písma (osa y nahoru)
+function cesta(k){const i=k.indexOf('/'),t=k.slice(0,i),g=k.slice(i+1);
+  if(t==='popis')return F.popis.chars[g][1];if(t==='psaci')return F.psaci.glyphs[g].d;
+  return F.tiskaci.glyphs[g].s.filter(q=>(q.length===2)===(t==='body')).map(q=>{let o=`M${q[0]} ${q[1]}`;if(q.length===2)return o+`L${q[0]} ${q[1]}`;for(let j=2;j<q.length;j+=2)o+=`L${q[j]} ${q[j+1]}`;return o}).join('')}
+
+/* ---------- náhled (SVG) ---------- */
+const vSkladu=new Map();
+function tvarId(k){let id=vSkladu.get(k);if(!id){id='t'+vSkladu.size;vSkladu.set(k,id);const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.id=id;p.setAttribute('d',cesta(k));$('sklad').firstElementChild.append(p)}return id}
+function svg(st,i){
+  let o='';
+  for(const e of st.p){
+    if(e[0]==='cara')o+=`<path d="M${z2(e[1])} ${z2(e[2])}L${z2(e[3])} ${z2(e[4])}" stroke="${e[6]}" stroke-width="${e[5]}"${e[7]?` stroke-dasharray="${e[7].join(' ')}"`:''}/>`;
+    else if(e[0]==='tah')o+=`<path d="${e[1]}" stroke="${e[3]}" stroke-width="${z2(e[2])}" fill="${e[4]||'none'}"/>`;
+    else o+=`<use href="#${tvarId(e[1])}" transform="translate(${z2(e[2])} ${z2(e[3])}) scale(${e[4].toFixed(6)} -${e[4].toFixed(6)})" fill="${e[5]||'none'}"${e[6]?` stroke="${e[6]}" stroke-width="${z2(e[7])}"`:''}/>`;
+  }
+  return `<svg viewBox="0 0 ${st.W} ${st.H}" role="img" aria-label="Náhled strany ${i+1}" stroke-linecap="round" stroke-linejoin="round" fill="none">${o}</svg>`;
+}
+
+/* ---------- PDF ---------- */
+const rgb=h=>[1,3,5].map(i=>+(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+function pdfCesta(d,y=v=>v){ // SVG cesta (M L Q C Z, absolutně) → operátory PDF
+  const o=[];let px=0,py=0;const n=v=>+v.toFixed(3);
+  for(const [,c,a] of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)){
+    const v=a.trim()?a.trim().split(/[ ,]+/).map(Number):[];
+    if(c==='Z'){o.push('h');continue}
+    for(let i=1;i<v.length;i+=2)v[i]=y(v[i]);
+    if(c==='M')o.push(`${n(v[0])} ${n(v[1])} m`);else if(c==='L')o.push(`${n(v[0])} ${n(v[1])} l`);
+    else if(c==='C')o.push(v.map(n).join(' ')+' c');
+    else o.push([px+2/3*(v[0]-px),py+2/3*(v[1]-py),v[2]+2/3*(v[0]-v[2]),v[3]+2/3*(v[1]-v[3]),v[2],v[3]].map(n).join(' ')+' c');
+    px=v[v.length-2];py=v[v.length-1];
+  }
+  return o.join('\n');
+}
+async function pdf(strany,titul){
+  const enc=new TextEncoder(),obj=[],tv=new Map();
+  const zabal=async s=>{const b=enc.encode(s);if(!self.CompressionStream)return[b,''];const z=new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate')));return[new Uint8Array(await z.arrayBuffer()),'/Filter/FlateDecode']};
+  const novy=()=>obj.push(null);                       // vrací číslo objektu
+  const proud=async(i,slovnik,s)=>{const[b,f]=await zabal(s);obj[i-1]=[`<<${slovnik}${f}/Length ${b.length}>>\nstream\n`,b,'\nendstream']};
+  const kat=novy(),str=novy(),info=novy(),zdroje=novy(),kids=[];
+  const K=72/25.4;
+  for(const st of strany){
+    const o=[`${K.toFixed(6)} 0 0 ${K.toFixed(6)} 0 0 cm 1 J 1 j`],y=v=>st.H-v,ted={};
+    const nast=(k,v)=>{if(ted[k]!==v){ted[k]=v;o.push(v)}};
+    for(const e of st.p){
+      if(e[0]==='cara'){nast('t',rgb(e[6])+' RG');nast('w',e[5]+' w');nast('d',e[7]?`[${e[7].join(' ')}] 0 d`:'[] 0 d');o.push(`${z2(e[1])} ${z2(y(e[2]))} m ${z2(e[3])} ${z2(y(e[4]))} l S`)}
+      else if(e[0]==='tah'){nast('t',rgb(e[3])+' RG');nast('w',z2(e[2])+' w');nast('d','[] 0 d');if(e[4])nast('f',rgb(e[4])+' rg');o.push(pdfCesta(e[1],y)+(e[4]?' B':' S'))}
+      else{const vyp=e[5],tah=e[6],op=vyp&&tah?'B':vyp?'f':'S',k=e[1]+'|'+op;let t=tv.get(k);if(!t){t={jm:'T'+tv.size,i:novy(),op,d:e[1]};tv.set(k,t)}
+        if(vyp)nast('f',rgb(vyp)+' rg');if(tah){nast('t',rgb(tah)+' RG');nast('w',z2(e[7])+' w');nast('d','[] 0 d')}
+        o.push(`q ${e[4].toFixed(6)} 0 0 ${e[4].toFixed(6)} ${z2(e[2])} ${z2(y(e[3]))} cm /${t.jm} Do Q`)}
+    }
+    const obsah=novy(),s=novy();await proud(obsah,'',o.join('\n'));
+    obj[s-1]=[`<</Type/Page/Parent ${str} 0 R/MediaBox[0 0 ${(st.W*K).toFixed(3)} ${(st.H*K).toFixed(3)}]/Resources ${zdroje} 0 R/Contents ${obsah} 0 R>>`];kids.push(s);
+  }
+  for(const t of tv.values())await proud(t.i,'/Type/XObject/Subtype/Form/BBox[-1500 -1500 3500 2500]/Resources<<>>',pdfCesta(cesta(t.d))+' '+t.op);
+  obj[zdroje-1]=[`<</XObject<<${[...tv.values()].map(t=>`/${t.jm} ${t.i} 0 R`).join('')}>>>>`];
+  obj[kat-1]=[`<</Type/Catalog/Pages ${str} 0 R/Lang(cs)/ViewerPreferences<</PrintScaling/None/DisplayDocTitle true>>>>`];
+  obj[str-1]=[`<</Type/Pages/Count ${kids.length}/Kids[${kids.map(k=>k+' 0 R').join(' ')}]>>`];
+  obj[info-1]=[`<</Title<FEFF${[...Array(titul.length)].map((_,i)=>titul.charCodeAt(i).toString(16).padStart(4,'0')).join('')}>/Creator(Cvicne listy)>>`];
+  const casti=[],mista=[];let p=0;const pis=b=>{b=typeof b==='string'?enc.encode(b):b;casti.push(b);p+=b.length};
+  pis('%PDF-1.5\n');pis(new Uint8Array([37,226,227,207,211,10]));
+  obj.forEach((c,i)=>{mista.push(p);pis(`${i+1} 0 obj\n`);c.forEach(pis);pis('\nendobj\n')});
+  const x=p;pis(`xref\n0 ${obj.length+1}\n0000000000 65535 f \n`+mista.map(m=>String(m).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${obj.length+1}/Root ${kat} 0 R/Info ${info} 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(casti,{type:'application/pdf'});
+}
+
+/* ---------- ovládání ---------- */
+function stav(t,chyba){$('stav').textContent=t;$('stav').classList.toggle('chyba',!!chyba)}
+const cislo=(n,a,b,c)=>n+' '+(n===1?a:n<5?b:c);
+function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>S)}
+function prekresli(){
+  const v=sestav(S);strany=v.strany;
+  $('listy').innerHTML=strany.map(svg).join('');
+  let t=cislo(strany.length,'strana','strany','stran')+' A4. Tiskněte ve skutečné velikosti (100 %), ať sedí výška linek.';
+  if(v.prekroceno)t+=` Text je moc dlouhý, končím na straně ${MAXSTRAN}.`;
+  if(neznama.size)t+=' Tyto znaky písmo nemá, vynechal jsem je: '+[...neznama].slice(0,12).join(' ');
+  $('pocet').textContent=t;
+}
+function synch(){ // stav → ovládací prvky
+  for(const e of $('nastaveni').querySelectorAll('input[name],select[name]')){
+    if(e.type==='radio')e.checked=S[e.name]===e.value;else if(e.type==='checkbox')e.checked=S[e.name];else if(e.value!==String(S[e.name]))e.value=S[e.name];
+  }
+  const ta=$('text'),hod=S[S.rezim];if(ta.value!==hod)ta.value=hod;
+  $('textpopis').textContent=S.rezim==='text'?'Text k přepsání':'Písmena a slova k procvičení';
+  const muze=S.rezim==='pismena'||!resi(S);
+  const podm={obtahmuze:muze,obtahlze:S.rezim==='text'&&muze&&S.obtahovat,kopielze:S.rezim==='pismena'&&S.obtahovat,vzorpevny:vzorPevny(S),levaklze:S.rezim==='pismena'&&S.vzor,obtahuje:muze&&S.obtahovat,resi:resi(S)};
+  for(const e of document.querySelectorAll('[data-if]')){const[k,v]=e.dataset.if.split('=');e.hidden=!(v?S[k]===v:podm[k])}
+  for(const o of document.querySelectorAll('[data-krok] output')){const k=o.parentNode.dataset.krok;o.textContent=S[k];o.previousElementSibling.disabled=S[k]<=+(o.parentNode.dataset.min||0);o.nextElementSibling.disabled=S[k]>=+o.parentNode.dataset.max}
+  $('prepisvolba').textContent=S.pismo==='psaci'?'Přepsat z tiskacího na psací':'Přepsat z psacího na tiskací';
+  $('vzor').disabled=vzorPevny(S);if(vzorPevny(S))$('vzor').checked=true;
+  $('vzorpopis').textContent=S.rezim==='text'?'Zobrazit černý vzor nad řádky':'Zobrazit černý vzor na začátku řádku';
+  const se=SESITY.find(x=>x[0]===S.vyska);$('vyskapopis').textContent=S.vyska+' mm'+(se?' (sešit '+se[1]+')':'');
+  const c=(S.vyska/3).toFixed(1).replace('.',',').replace(',0','');$('vyskainfo').textContent=`Malé písmeno bude vysoké ${c} mm, velké ${(S.vyska*2/3).toFixed(1).replace('.',',').replace(',0','')} mm.`;
+  for(const b of $('sesity').children)b.setAttribute('aria-pressed',+b.dataset.v===S.vyska);
+  if($('vlozit').dataset.r!==S.rezim){$('vlozit').dataset.r=S.rezim;$('vlozit').innerHTML='<option value="">Vyberte…</option>'+SADY[S.rezim].map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}
+}
+function zmena(hned){stav('');synch();uloz();clearTimeout(casovac);if(!F.psaci)return;if(hned)prekresli();else casovac=setTimeout(prekresli,140)}
+
+for(const d of document.querySelectorAll('[data-krok]')){
+  const k=d.dataset.krok;
+  d.innerHTML=`<button type="button" aria-label="Méně">−</button><output aria-labelledby="${k}-l"></output><button type="button" aria-label="Více">+</button>`;
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=Math.max(+(d.dataset.min||0),Math.min(+d.dataset.max,S[k]+(b===d.firstElementChild?-1:1)));zmena(true)});
+}
+$('sesity').innerHTML=SESITY.map(([v,n])=>`<button type="button" data-v="${v}">${v} mm<br>č. ${n}</button>`).join('');
+$('sesity').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.vyska=+b.dataset.v;zmena(true)}});
+$('nastaveni').addEventListener('submit',e=>e.preventDefault());
+$('nastaveni').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='text'){S[S.rezim]=t.value;minuly=null;$('zpet').hidden=true;return zmena()}
+  if(t.id==='vlozit'){if(t.value!==''){minuly={r:S.rezim,t:S[S.rezim]};S[S.rezim]=SADY[S.rezim][t.value][1];$('zpet').hidden=false;t.value='';zmena(true)}return}
+  if(!t.name)return;
+  if(t.name==='rezim'){$('zpet').hidden=true;minuly=null}
+  S[t.name]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;zmena(t.type!=='range'&&t.type!=='text');
+});
+$('zpet').addEventListener('click',()=>{if(minuly){S[minuly.r]=minuly.t;minuly=null}$('zpet').hidden=true;zmena(true)});
+$('vychozi').addEventListener('click',()=>{S={...VYCHOZI,rezim:S.rezim,text:S.text,pismena:S.pismena};zmena(true)});
+
+const CHYBY={declined:'Stažení jste zrušili.',rate_limited:'Jedno stahování už čeká na potvrzení.',host_unavailable:'Tahle aplikace neumí ukládat soubory. Otevřete stránku v prohlížeči na počítači.'};
+const stahovani=Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
+$('stahnout').addEventListener('click',async()=>{
+  const b=$('stahnout');b.disabled=true;stav('Připravuji PDF…');
+  try{
+    clearTimeout(casovac);prekresli();
+    const jmeno=(BEZ(S.nadpis).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||(S.rezim==='text'?'cvicny-list':'cvicny-list-pismena'))+'.pdf';
+    const data=await pdf(strany,S.nadpis.trim()||'Cvičný list');
+    const d=await stahovani;
+    if(d)await d.save({filename:jmeno,data});
+    else if(window.claude)throw{code:'host_unavailable'};
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=jmeno;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    stav('Hotovo. Při tisku zvolte skutečnou velikost (100 %).');
+  }catch(e){stav(CHYBY[e?.code]||'PDF se nepodařilo uložit. Zkuste to znovu.',e?.code!=='declined')}
+  b.disabled=false;
+});
+
+const nacti=n=>fetch(n+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()});
+async function start(d){
+  let u=null;try{u=JSON.parse(localStorage.getItem(KLIC))}catch{}
+  u=d&&d.rezim?d:u;
+  if(u)for(const k in VYCHOZI)if(typeof u[k]===typeof VYCHOZI[k])S[k]=u[k];
+  // starší uložené nastavení: nula řádků k obtažení = vypnuto
+  if(u&&typeof u.obtahovat!=='boolean'){if(S[S.rezim==='text'?'obtah':'kopie']===0)S.obtahovat=false;S.obtah||=1;S.kopie||=4}
+  synch();
+  try{const[a,b,c]=await Promise.all(['psaci','tiskaci','popis'].map(nacti));F={psaci:a,tiskaci:b,popis:c};prekresli();$('stahnout').disabled=false}
+  catch{$('pocet').textContent='Písma se nepodařilo načíst. Zkontrolujte připojení a načtěte stránku znovu.'}
+}
+const hot=window.claude?.hot;if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
