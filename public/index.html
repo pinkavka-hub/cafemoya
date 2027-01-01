@@ -83,7 +83,7 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
         <path d="M60 295H254" stroke="#5c5c5c" stroke-width="1.2"/><path d="M60 281.5H254M60 268H254" stroke="#a9a9a9" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
         <text x="157" y="295" text-anchor="middle" font-family="Playwrite CZ,Segoe Script,cursive" font-weight="300" font-size="27" fill="#1a1a1a">Matematika</text>
       </svg>
-      <p>Zpaměti i pod sebou, násobilka a řady</p>
+      <p>Příklady, násobilka i slovní úlohy</p>
     </a>
     <a class="sesit" href="#hodiny" aria-label="Hodiny">
       <svg viewBox="0 0 300 392" aria-hidden="true" style="--u:-1deg">
@@ -155,6 +155,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
 .nasob{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .nasob label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--linka);border-radius:6px;background:var(--pole);cursor:pointer}
 .nasob input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.nasob label:has(:checked){background:var(--akce);color:var(--naakci);font-weight:700}
+.typy .volba{min-height:38px}
 .sesity{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .sesity button,.ghost{min-height:44px;padding:4px 8px;border:1px solid var(--linka);border-radius:6px;background:var(--pole);cursor:pointer;line-height:1.2;font-size:14px}
 .sesity button{padding-inline:1px;white-space:nowrap}.sesity button[aria-pressed=true]{background:var(--zvol);border-color:var(--akce);font-weight:700}
@@ -288,6 +289,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <label><input type="radio" name="tema" id="m-tema-pod" value="pod"><b>Pod sebou</b><span>Písemné počítání</span></label>
       <label><input type="radio" name="tema" id="m-tema-rady" value="rady"><b>5, 10, 15, …</b><span>Číselné řady</span></label>
       <label><input type="radio" name="tema" id="m-tema-porovnani" value="porovnani"><b>34 &lt; 43</b><span>Porovnávání</span></label>
+      <label><input type="radio" name="tema" id="m-tema-slovni" value="slovni"><b>Kolik zbude?</b><span>Slovní úlohy</span></label>
     </div>
     <div><span class="nad">Třída</span>
     <div class="seg trida" role="radiogroup" aria-label="Třída">
@@ -302,6 +304,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <div class="seg" role="radiogroup" aria-label="Počítat"><label><input type="radio" name="opS" id="m-opS-plus" value="plus">Sčítání</label><label><input type="radio" name="opS" id="m-opS-minus" value="minus">Odčítání</label><label><input type="radio" name="opS" id="m-opS-oboji" value="oboji">Obojí</label></div></div>
     <div data-if="tema=nasobeni"><span class="nad">Počítat</span>
       <div class="seg" role="radiogroup" aria-label="Počítat"><label><input type="radio" name="opN" id="m-opN-krat" value="krat">Násobení</label><label><input type="radio" name="opN" id="m-opN-deleno" value="deleno">Dělení</label><label><input type="radio" name="opN" id="m-opN-oboji" value="oboji">Obojí</label></div></div>
+    <div data-if="tema=slovni"><span class="nad">Druhy úloh</span><div class="typy" id="m-typy" role="group" aria-label="Druhy úloh"></div></div>
+    <label data-if="tema=slovni"><span class="nad">Čísla do</span><select name="oborU" id="m-oborU"><option value="20">20</option><option value="100">100</option><option value="1000">1 000</option><option value="10000">10 000</option></select></label>
+    <label data-if="tema=slovni"><span class="nad">O čem budou</span><select name="prostredi" id="m-prostredi"><option value="ruzne">Různé</option><option value="zvirata">Papoušci, dinosauři a zvířata</option><option value="hracky">Hračky a škola</option><option value="sport">Sport</option><option value="jidlo">Dobroty a ovoce</option></select></label>
+    <label data-if="tema=slovni"><span class="nad">Jména do úloh (nepovinná)</span><input type="text" name="jmena" id="m-jmena" maxlength="120" placeholder="Anička, Tomáš"></label>
+    <div data-if="tema=slovni"><span class="nad">Místo na řešení</span>
+      <div class="seg" role="radiogroup" aria-label="Místo na řešení"><label><input type="radio" name="misto" id="m-misto-kratke" value="kratke">Výpočet, odpověď</label><label><input type="radio" name="misto" id="m-misto-zapis" value="zapis">I zápis</label><label><input type="radio" name="misto" id="m-misto-mriz" value="mriz">Čtverečky</label></div></div>
     <label data-if="tema=pod"><span class="nad">Počítat</span><select name="opP" id="m-opP"><option value="plus">Sčítání</option><option value="minus">Odčítání</option><option value="oboji">Sčítání i odčítání</option><option value="krat">Násobení</option><option value="deleno">Dělení</option></select></label>
     <label data-if="maoborP"><span class="nad">Velikost čísel</span><select name="oborP" id="m-oborP"><option value="100">Dvojciferná (do 100)</option><option value="1000">Trojciferná (do 1 000)</option><option value="10000">Čtyřciferná (do 10 000)</option><option value="1000000">Do milionu</option></select></label>
     <div data-if="mascitancu"><span class="nad">Kolik čísel sčítat</span>
@@ -317,7 +325,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <div class="seg" role="radiogroup" aria-label="Podklad"><label><input type="radio" name="podklad" id="m-podklad-sit" value="sit">Čtverečky</label><label><input type="radio" name="podklad" id="m-podklad-cara" value="cara">Jen čára</label></div></div>
     <label class="volba" data-if="papm"><input type="checkbox" name="prenos" id="m-prenos">Políčka na přenos nad příkladem</label>
     <label class="volba" data-if="papm"><input type="checkbox" name="zkouska" id="m-zkouska">Místo na zkoušku</label>
-    <div data-if="tema=nasobeni"><span class="nad">Které násobilky</span>
+    <div data-if="manas"><span class="nad">Které násobilky</span>
       <div class="nasob" id="m-nas" role="group" aria-label="Které násobilky"></div></div>
     <label class="volba" data-if="tema=nasobeni"><input type="checkbox" name="velka" id="m-velka">Přidat větší čísla do 100 (14 · 6)</label>
     <label class="volba" data-if="mazbytek"><input type="checkbox" name="zbytek" id="m-zbytek">Dělení se zbytkem</label>
@@ -337,6 +345,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
       <div class="seg" role="radiogroup" aria-label="Velikost číslic"><label><input type="radio" name="velikost" id="m-velikost-v" value="v">Velká</label><label><input type="radio" name="velikost" id="m-velikost-s" value="s">Střední</label><label><input type="radio" name="velikost" id="m-velikost-m" value="m">Malá</label></div></div>
     <div data-if="neradove"><div class="radek"><label for="m-pocet">Příkladů na stránce</label><strong id="m-pocetpopis"></strong></div>
       <input type="range" name="pocet" id="m-pocet" min="6" max="80" step="2"></div>
+    <div data-if="tema=slovni"><div class="radek"><label for="m-pocetU">Úloh na stránce</label><strong id="m-pocetUpopis"></strong></div>
+      <input type="range" name="pocetU" id="m-pocetU" min="1" max="10" step="1"></div>
     <div data-if="tema=pod"><div class="radek"><label for="m-pocetP">Příkladů na stránce</label><strong id="m-pocetPpopis"></strong></div>
       <input type="range" name="pocetP" id="m-pocetP" min="2" max="40" step="1"></div>
     <div data-if="tema=rady"><div class="radek"><label for="m-pocetR">Řad na stránce</label><strong id="m-pocetRpopis"></strong></div>
@@ -817,13 +827,13 @@ for(const e of document.querySelectorAll('input[name=trida]'))e.addEventListener
 
 /* ========== MATEMATIKA ========== */
 const VSECHNY=[2,3,4,5,6,7,8,9,10];
-const MAT_ZAKLAD={tema:'scitani',opS:'oboji',opN:'oboji',obor:100,druhe:'lib',prechod:'oba',nas:[2,3,4,5],velka:false,zbytek:false,chybi:'vysledek',krok:'mix',smer:'nahoru',mezer:'malo',pTyp:'cisla',velikost:'s',pocet:30,pocetR:8,opP:'oboji',oborP:100,scitancu:'2',cinitel:'1',zbP:false,podklad:'sit',prenos:false,zkouska:false,pocetP:16,stran:1,klic:true,nadpis:'',hlavicka:true,skore:false,hodnoceni:false,orient:'p',semeno:0};
-const MAT_TRIDA={2:{},3:{obor:1000,druhe:'d10',nas:VSECHNY,smer:'stridat',pTyp:'stridat',oborP:1000},4:{obor:10000,druhe:'d100',nas:VSECHNY,velka:true,zbytek:true,smer:'stridat',mezer:'hodne',pTyp:'stridat',opP:'krat',oborP:1000,cinitel:'2'}};
+const MAT_ZAKLAD={tema:'scitani',opS:'oboji',opN:'oboji',obor:100,druhe:'lib',prechod:'oba',nas:[2,3,4,5],velka:false,zbytek:false,chybi:'vysledek',krok:'mix',smer:'nahoru',mezer:'malo',pTyp:'cisla',velikost:'s',pocet:30,pocetR:8,opP:'oboji',oborP:100,scitancu:'2',cinitel:'1',zbP:false,podklad:'sit',prenos:false,zkouska:false,pocetP:16,oborU:100,typyU:['zmena','rozdil','nasobeni','penize'],prostredi:'ruzne',jmena:'',misto:'kratke',pocetU:5,stran:1,klic:true,nadpis:'',hlavicka:true,skore:false,hodnoceni:false,orient:'p',semeno:0};
+const MAT_TRIDA={2:{},3:{obor:1000,druhe:'d10',nas:VSECHNY,smer:'stridat',pTyp:'stridat',oborP:1000,oborU:1000,typyU:['zmena','rozdil','nasobeni','krat','penize','dva']},4:{obor:10000,druhe:'d100',nas:VSECHNY,velka:true,zbytek:true,smer:'stridat',mezer:'hodne',pTyp:'stridat',opP:'krat',oborP:1000,cinitel:'2',oborU:10000,typyU:['rozdil','nasobeni','krat','penize','dva','cas']}};
 const noveSemeno=()=>1000+Math.floor(Math.random()*9000);
-const matVychozi=t=>({...MAT_ZAKLAD,...MAT_TRIDA[t],nas:[...(MAT_TRIDA[t].nas||MAT_ZAKLAD.nas)],semeno:noveSemeno()});
+const matVychozi=t=>({...MAT_ZAKLAD,...MAT_TRIDA[t],nas:[...(MAT_TRIDA[t].nas||MAT_ZAKLAD.nas)],typyU:[...(MAT_TRIDA[t].typyU||MAT_ZAKLAD.typyU)],semeno:noveSemeno()});
 const MS={2:matVychozi(2),3:matVychozi(3),4:matVychozi(4)};   // každá třída si drží svoje nastavení
 const M=()=>MS[TR.t];
-const NAZEV_TEMA={scitani:'scitani-odcitani',nasobeni:'nasobeni-deleni',rady:'ciselne-rady',porovnani:'porovnavani',pod:'pod-sebou'};   // nové téma přidávat na konec, pořadí vstupuje do semínka
+const NAZEV_TEMA={scitani:'scitani-odcitani',nasobeni:'nasobeni-deleni',rady:'ciselne-rady',porovnani:'porovnavani',pod:'pod-sebou',slovni:'slovni-ulohy'};   // nové téma přidávat na konec, pořadí vstupuje do semínka
 const KROKY={10:[1,2],20:[1,2,3],50:[2,3,4,5,10],100:[2,3,4,5,6,7,8,9,10],1000:[5,10,20,25,50,100],10000:[10,50,100,200,250,500,1000]};
 const MIX={10:[1,2],20:[1,2,3],50:[2,3,5],100:[2,3,4,5,10],1000:[5,10,20,50,100],10000:[50,100,250,500,1000]};
 
@@ -831,7 +841,7 @@ function pridejZnaky(){ // znaménka, která písmo nemá: tah pera v jednotkác
   const T=F.tiskaci;
   const tecka=(x,y)=>[x-21,y-21,x+21,y-21,x+21,y+21,x-21,y+21,x-21,y-21];   // výraznější tečka pro násobení a dělení
   for(const[z,w,t]of[['·',330,[tecka(165,470)]],['∶',330,[tecka(165,240),tecka(165,700)]],['<',640,[[500,800,130,500,500,200]]],['>',640,[[140,800,510,500,140,200]]]]){T.chars[z]=[w,T.glyphs.length];T.glyphs.push({s:t})}
-  F.popis.chars['<']=[470,'M400 590L70 385L70 315L400 110L400 190L155 350L400 510Z'];F.popis.chars['>']=[470,'M70 590L400 385L400 315L70 110L70 190L315 350L70 510Z'];
+  F.popis.chars['·']=[330,'M115 360L135 308L187 288L239 308L259 360L239 412L187 432L135 412Z'];F.popis.chars['<']=[470,'M400 590L70 385L70 315L400 110L400 190L155 350L400 510Z'];F.popis.chars['>']=[470,'M70 590L400 385L400 315L70 110L70 190L315 350L70 510Z'];
 }
 // náhoda ze semínka: stejné číslo listu = stejné příklady v náhledu, v PDF i ve výsledcích
 function nahoda(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -907,6 +917,7 @@ function sada(n,gen,klic){ // n příkladů, dokud to jde bez opakování
 function priklady(m,n,strana,delka){
   const R=nahoda(m.semeno*7919+strana*104729+Object.keys(NAZEV_TEMA).indexOf(m.tema)*31);
   if(m.tema==='rady')return sada(n,()=>gRada(m,R,delka),p=>p.c.join());
+  if(m.tema==='slovni')return slovniUlohy(m,n,R);
   if(m.tema==='pod')return sada(n,()=>gPod(m,R),p=>p.op+p.cisla.join());
   if(m.tema==='porovnani')return sada(n,()=>gPorovnani(m,R),p=>p.l+p.z+p.p);
   return sada(n,()=>{const p=m.tema==='scitani'?gScitani(m,R):gNasobeni(m,R);p.skryte=skryj(m,p,R);return p},p=>p.c.slice(0,2).join(p.op));
@@ -982,6 +993,111 @@ function podSebou(m,L,c){ // rozměry jednoho příkladu a jeho kreslení; c = v
   }};
 }
 
+/* ---------- slovní úlohy ----------
+   Věty jsou v přítomném čase a jména jen v 1. pádě, takže sedí pro kluky, holky i vlastní jména.
+   Tvary: n1 jeden (kdo, co), n2 dva až čtyři (kdo, co), a1/a2 totéž ve 4. pádě, g pět a víc. */
+const tvar=(n,a,b,c)=>n===1?a:n>=2&&n<=4?b:c;
+const sloveso=(n,jed,mno)=>n>=2&&n<=4?mno:jed;                       // 3 kuličky jsou, 5 kuliček je
+const kdo=(n,X)=>cz(n)+' '+tvar(n,X.n1,X.n2,X.g), koho=(n,X)=>cz(n)+' '+tvar(n,X.a1||X.n1,X.a2||X.n2,X.g);
+const ve=n=>([2,3,4,12,13,14].includes(n)||n>=20&&n<50?'ve ':'v ')+n;
+const Velke=t=>t[0].toLocaleUpperCase('cs')+t.slice(1);
+const V=(n1,a1,n2,g,a2)=>({n1,a1,n2,a2:a2||n2,g});
+const VECI={
+ hracky:[V('kulička','kuličku','kuličky','kuliček'),V('autíčko','autíčko','autíčka','autíček'),V('nálepka','nálepku','nálepky','nálepek'),V('pastelka','pastelku','pastelky','pastelek'),V('knížka','knížku','knížky','knížek'),V('kostka','kostku','kostky','kostek')],
+ zvirata:[V('figurka dinosaura','figurku dinosaura','figurky dinosaurů','figurek dinosaurů'),V('obrázek papouška','obrázek papouška','obrázky papoušků','obrázků papoušků'),V('kartička se zvířaty','kartičku se zvířaty','kartičky se zvířaty','kartiček se zvířaty'),V('papouščí pírko','papouščí pírko','papouščí pírka','papouščích pírek'),V('plyšové zvířátko','plyšové zvířátko','plyšová zvířátka','plyšových zvířátek')],
+ sport:[V('medaile','medaili','medaile','medailí'),V('míček','míček','míčky','míčků'),V('hokejová kartička','hokejovou kartičku','hokejové kartičky','hokejových kartiček'),V('sportovní samolepka','sportovní samolepku','sportovní samolepky','sportovních samolepek')],
+ jidlo:[V('bonbon','bonbon','bonbony','bonbonů'),V('jablko','jablko','jablka','jablek'),V('švestka','švestku','švestky','švestek'),V('sušenka','sušenku','sušenky','sušenek'),V('ořech','ořech','ořechy','ořechů')]};
+const Z_=(n1,a1,n2,a2,g,kde,je,pryc,prid,kdy)=>({n1,a1,n2,a2,g,kde,je,pryc,prid,kdy});
+const ZVIRATA=[
+ Z_('papoušek','papouška','papoušci','papoušky','papoušků','Na stromě',['sedí','sedí'],['odletí','odletí'],['přiletí','přiletí']),
+ Z_('vrabec','vrabce','vrabci','vrabce','vrabců','Na střeše',['sedí','sedí'],['odletí','odletí'],['přiletí','přiletí']),
+ Z_('kachna','kachnu','kachny','kachny','kachen','Na rybníku',['plave','plavou'],['odletí','odletí'],['přiletí','přiletí']),
+ Z_('dinosaurus','dinosaura','dinosauři','dinosaury','dinosaurů','U jezera',['pije','pijí'],['odejde','odejdou'],['přijde','přijdou']),
+ Z_('opice','opici','opice','opice','opic','Ve výběhu',['běhá','běhají'],['odběhne','odběhnou'],['přiběhne','přiběhnou'])];
+const NOHY=[['pavouk','pavouci','pavouků',8],['pes','psi','psů',4],['mravenec','mravenci','mravenců',6],['papoušek','papoušci','papoušků',2]];
+const LIDE=V('člověk','člověka','lidé','lidí','lidi'),DETI=V('dítě','dítě','děti','dětí'),SEDADLO=V('sedadlo','sedadlo','sedadla','sedadel');
+const OBALY=[{n1:'sáček',a1:'sáček',n2:'sáčky',a2:'sáčky',g:'sáčků',vj:'v jednom sáčku',vk:'V každém sáčku',d1:'Do jednoho sáčku'},{n1:'krabice',a1:'krabici',n2:'krabice',a2:'krabice',g:'krabic',vj:'v jedné krabici',vk:'V každé krabici',d1:'Do jedné krabice'},{n1:'košík',a1:'košík',n2:'košíky',a2:'košíky',g:'košíků',vj:'v jednom košíku',vk:'V každém košíku',d1:'Do jednoho košíku'}];
+const ZBOZI={20:[V('rohlík','rohlík','rohlíky','rohlíků'),V('lízátko','lízátko','lízátka','lízátek'),V('pohled','pohled','pohledy','pohledů')],100:[V('sešit','sešit','sešity','sešitů'),V('pero','pero','pera','per'),V('zmrzlina','zmrzlinu','zmrzliny','zmrzlin'),V('časopis','časopis','časopisy','časopisů')],1000:[V('kniha','knihu','knihy','knih'),V('míč','míč','míče','míčů'),V('tričko','tričko','trička','triček'),V('batoh','batoh','batohy','batohů')],10000:[V('kolo','kolo','kola','kol'),V('stan','stan','stany','stanů'),V('tablet','tablet','tablety','tabletů'),V('koloběžka','koloběžku','koloběžky','koloběžek')]};
+const PLATIDLA=[[20,'dvacetikorunou'],[50,'padesátikorunou'],[100,'stokorunou'],[200,'dvousetkorunou'],[500,'pětisetkorunou'],[1000,'tisícikorunou'],[2000,'dvoutisícikorunou']];
+const JMENA=['Anička','Tomáš','Eliška','Matěj','Klára','Filip','Tereza','Adam','Ema','Vojta','Bára','Jakub'];
+const TYPY_U={zmena:'Přidávání a ubírání',rozdil:'O kolik víc, o kolik méně',nasobeni:'Násobení a rozdělování',krat:'Kolikrát víc, kolikrát méně',penize:'Peníze a nákupy',dva:'Dva výpočty v jedné úloze',cas:'Čas'};
+
+// každá šablona: p = pomůcky, vrací {t: zadání, k: kroky [a, znaménko, b, výsledek], o: odpověď}
+const SABLONY={
+ zmena:[
+  p=>{const[a,b,s]=p.soucet(p.M),X=p.X;return{t:`${p.J} má ${koho(a,X)}. Dostane ještě ${b}. Kolik ${X.g} má teď?`,k:[[a,'+',b,s]],o:`${p.J} má teď ${koho(s,X)}.`}},
+  p=>{const[r,b,a]=p.soucet(p.M),X=p.X;return{t:`${p.J} má ${koho(a,X)}. Kamarádovi dá ${b}. Kolik ${X.g} má potom?`,k:[[a,'–',b,r]],o:`${p.J} má potom ${koho(r,X)}.`}},
+  p=>{const[a,r,s]=p.soucet(p.M),X=p.X;return{t:`${p.J} chce mít ${koho(s,X)}. Zatím má ${a}. Kolik ${X.g} ještě chybí?`,k:[[s,'–',a,r]],o:`Ještě chybí ${kdo(r,X)}.`}},
+  p=>{const[r,b,a]=p.soucet(Math.min(p.M,60)),Z=p.Z;return{t:`${Z.kde} ${sloveso(a,...Z.je)} ${kdo(a,Z)}. Potom jich ${b} ${sloveso(b,...Z.pryc)}. Kolik ${Z.g} tam zůstane?`,k:[[a,'–',b,r]],o:`${sloveso(r,'Zůstane','Zůstanou')} tam ${kdo(r,Z)}.`}},
+  p=>{const[a,b,s]=p.soucet(Math.min(p.M,60)),Z=p.Z;return{t:`${Z.kde} ${sloveso(a,...Z.je)} ${kdo(a,Z)}. Potom jich ještě ${b} ${sloveso(b,...Z.prid)}. Kolik ${Z.g} je tam teď?`,k:[[a,'+',b,s]],o:`${sloveso(s,'Je','Jsou')} tam ${kdo(s,Z)}.`}},
+  p=>{const[r,b,a]=p.soucet(Math.min(p.M,70));return{t:`V autobuse ${sloveso(a,'jede','jedou')} ${kdo(a,LIDE)}. Na zastávce ${b} vystoupí. Kolik lidí jede dál?`,k:[[a,'–',b,r]],o:`Dál ${sloveso(r,'jede','jedou')} ${kdo(r,LIDE)}.`}}],
+ zmenaVelka:[
+  p=>{const[a,b,s]=p.soucet(p.N,1);return{t:`V knihovně mají ${cz(a)} knih. Koupí dalších ${cz(b)}. Kolik knih mají potom?`,k:[[a,'+',b,s]],o:`V knihovně mají potom ${cz(s)} knih.`}},
+  p=>{const[a,b,s]=p.soucet(p.N,1);return{t:`Do zoo přijde dopoledne ${cz(a)} lidí a odpoledne ${cz(b)} lidí. Kolik lidí přijde za celý den?`,k:[[a,'+',b,s]],o:`Za celý den přijde ${cz(s)} lidí.`}},
+  p=>{const[r,b,a]=p.soucet(p.N,1);return{t:`Ve skladu je ${cz(a)} krabic. Auto jich odveze ${cz(b)}. Kolik krabic ve skladu zůstane?`,k:[[a,'–',b,r]],o:`Ve skladu zůstane ${cz(r)} krabic.`}},
+  p=>{const[r,b,a]=p.soucet(p.N,1);return{t:`Zahradník má ${cz(a)} semínek. Zasadí ${cz(b)}. Kolik semínek má potom?`,k:[[a,'–',b,r]],o:`Zahradník má potom ${cz(r)} semínek.`}}],
+ rozdil:[
+  p=>{const[a,b,s]=p.soucet(p.M),X=p.X;return{t:`${p.J} má ${koho(a,X)}. ${p.K} má o ${b} víc. Kolik ${X.g} má ${p.K}?`,k:[[a,'+',b,s]],o:`${p.K} má ${koho(s,X)}.`}},
+  p=>{const[r,b,a]=p.soucet(p.M),X=p.X;return{t:`${p.J} má ${koho(a,X)}. ${p.K} má o ${b} méně. Kolik ${X.g} má ${p.K}?`,k:[[a,'–',b,r]],o:`${p.K} má ${koho(r,X)}.`}},
+  p=>{const[b,r,a]=p.soucet(p.M),X=p.X;return{t:`${p.J} má ${koho(a,X)}, ${p.K} má ${b}. O kolik ${X.g} má ${p.J} víc než ${p.K}?`,k:[[a,'–',b,r]],o:`${p.J} má o ${koho(r,X)} víc.`}},
+  p=>{if(p.N<100)return null;const a=p.od(29,42),b=p.od(21,30);return{t:`Tatínkovi je ${a} let. Dědeček je o ${b} let starší. Kolik let je dědečkovi?`,k:[[a,'+',b,a+b]],o:`Dědečkovi je ${a+b} let.`}},
+  p=>{if(p.N<1000)return null;const a=p.od(118,152),b=p.od(5,14);return{t:`${p.J} měří ${a} cm. ${p.K} měří o ${b} cm méně. Kolik centimetrů měří ${p.K}?`,k:[[a,'–',b,a-b]],o:`${p.K} měří ${a-b} cm.`}}],
+ rozdilVelky:[
+  p=>{const[a,b,s]=p.soucet(Math.min(p.N,1000),1);return{t:`V jedné škole je ${cz(a)} žáků. Ve druhé je o ${cz(b)} víc. Kolik žáků je ve druhé škole?`,k:[[a,'+',b,s]],o:`Ve druhé škole je ${cz(s)} žáků.`}},
+  p=>{const[b,r,a]=p.soucet(Math.min(p.N,1000),1);return{t:`První kniha má ${cz(a)} stran, druhá ${cz(b)} stran. O kolik stran má první kniha víc?`,k:[[a,'–',b,r]],o:`První kniha má o ${cz(r)} stran víc.`}},
+  p=>{const[r,b,a]=p.soucet(p.N,1);return{t:`V sobotu přijde na koupaliště ${cz(a)} lidí. V neděli jich přijde o ${cz(b)} méně. Kolik lidí přijde v neděli?`,k:[[a,'–',b,r]],o:`V neděli přijde ${cz(r)} lidí.`}}],
+ nasobeni:[
+  p=>{const[n,a,s]=p.soucin(),X=p.X,C=p.C;return{t:`${p.J} má ${koho(n,C)}. ${C.vk} ${sloveso(a,'je','jsou')} ${kdo(a,X)}. Kolik ${X.g} je to dohromady?`,k:[[n,'·',a,s]],o:`Dohromady ${sloveso(s,'je','jsou')} to ${kdo(s,X)}.`}},
+  p=>{const[n,a,s]=p.soucin();return{t:`V sále ${sloveso(n,'je','jsou')} ${n} ${tvar(n,'řada','řady','řad')} po ${a} sedadlech. Kolik sedadel je v sále?`,k:[[n,'·',a,s]],o:`V sále ${sloveso(s,'je','jsou')} ${kdo(s,SEDADLO)}.`}},
+  p=>{const n=p.od(2,9),mozne=NOHY.filter(z=>p.nas.includes(z[3])||p.nas.includes(n));if(!mozne.length)return null;const z=p.vyber(mozne),Z={n1:z[0],n2:z[1],g:z[2]},l=z[3];return{t:`${Velke(z[0])} má ${l} ${tvar(l,'nohu','nohy','nohou')}. Kolik nohou ${sloveso(n,'má','mají')} ${kdo(n,Z)}?`,k:[[n,'·',l,n*l]],o:`${Velke(kdo(n,Z))} ${sloveso(n,'má','mají')} ${n*l} ${tvar(n*l,'nohu','nohy','nohou')}.`}},
+  p=>{const[n,r,s]=p.soucin(),X=p.X,C=p.C;return{t:`${p.J} rozdělí ${koho(s,X)} rovnoměrně do ${n} ${C.g}. Kolik ${X.g} bude ${C.vj}?`,k:[[s,':',n,r]],o:`${Velke(C.vj)} ${sloveso(r,'bude','budou')} ${kdo(r,X)}.`}},
+  p=>{const[n,a,s]=p.soucin(),X=p.X,C=p.C;return{t:`${C.d1} se ${sloveso(a,'vejde','vejdou')} ${kdo(a,X)}. Kolik ${C.g} je potřeba na ${koho(s,X)}?`,k:[[s,':',a,n]],o:`${sloveso(n,'Je','Jsou')} potřeba ${kdo(n,C)}.`}},
+  p=>{const[n,r,s]=p.soucin();if(s<6)return null;return{t:`Na hřišti je ${s} dětí. Rozdělí se do ${n} stejně velkých družstev. Kolik dětí bude v jednom družstvu?`,k:[[s,':',n,r]],o:`V jednom družstvu ${sloveso(r,'bude','budou')} ${kdo(r,DETI)}.`}}],
+ krat:[
+  p=>{const[n,a,s]=p.soucin(1),X=p.X;return{t:`${p.J} má ${koho(a,X)}. ${p.K} má ${n}krát víc. Kolik ${X.g} má ${p.K}?`,k:[[a,'·',n,s]],o:`${p.K} má ${koho(s,X)}.`}},
+  p=>{const[n,r,s]=p.soucin(1),X=p.X;return{t:`${p.J} má ${koho(s,X)}. ${p.K} má ${n}krát méně. Kolik ${X.g} má ${p.K}?`,k:[[s,':',n,r]],o:`${p.K} má ${koho(r,X)}.`}},
+  p=>{const[n,a,s]=p.soucin(1),X=p.X;return{t:`${p.J} má ${koho(s,X)}, ${p.K} má ${a}. Kolikrát víc ${X.g} má ${p.J} než ${p.K}?`,k:[[s,':',a,n]],o:`${p.J} má ${n}krát víc ${X.g}.`}}],
+ penize:[
+  p=>{const[r,b,a]=p.koruny(),v=p.vyber(p.zbozi);return{t:`${p.J} má ${cz(a)} Kč. Koupí ${v.a1} za ${cz(b)} Kč. Kolik korun má potom?`,k:[[a,'–',b,r]],o:`${p.J} má potom ${cz(r)} Kč.`}},
+  p=>{const[a,b,s]=p.koruny(),[v,w]=p.dve(p.zbozi);return{t:`${Velke(v.n1)} stojí ${cz(a)} Kč a ${w.n1} ${cz(b)} Kč. Kolik korun stojí obě věci dohromady?`,k:[[a,'+',b,s]],o:`Obě věci stojí dohromady ${cz(s)} Kč.`}},
+  p=>{const pl=PLATIDLA.filter(x=>x[0]<=p.N&&x[0]*10>=p.N),[B,jm]=p.vyber(pl),u=B>=1000?10:1,a=p.od(Math.ceil(B*.15/u),Math.floor((B-1)/u))*u;return{t:`Nákup stojí ${cz(a)} Kč. ${p.J} platí ${jm}. Kolik korun dostane zpátky?`,k:[[B,'–',a,B-a]],o:`${p.J} dostane zpátky ${cz(B-a)} Kč.`}},
+  p=>{const[n,a,s]=p.soucin(1),v=p.vyber(ZBOZI[20]);return{t:`${Velke(v.n1)} stojí ${a} Kč. Kolik korun stojí ${kdo(n,v)}?`,k:[[n,'·',a,s]],o:`${Velke(kdo(n,v))} stojí ${s} Kč.`}}],
+ dva:[
+  p=>{const[a,b,s]=p.soucet(p.M),c=p.od(2,s-2),X=p.X;return{t:`${p.J} má ${koho(a,X)}. Dostane ještě ${b} a potom ${c} dá kamarádovi. Kolik ${X.g} má nakonec?`,k:[[a,'+',b,s],[s,'–',c,s-c]],o:`${p.J} má nakonec ${koho(s-c,X)}.`}},
+  p=>{const[n,a,s]=p.soucin(),b=p.od(5,Math.max(8,Math.min(60,p.N-s-1))),v=ZBOZI[100][0];if(s+b>p.N)return null;return{t:`${p.J} koupí ${koho(n,v)} po ${a} Kč a pero za ${b} Kč. Kolik korun zaplatí celkem?`,k:[[n,'·',a,s],[s,'+',b,s+b]],o:`${p.J} zaplatí celkem ${cz(s+b)} Kč.`}},
+  p=>{const[n,r,s]=p.soucin(1);if(s<12||s>40)return null;const a=p.od(5,s-5);return{t:`Ve třídě je ${a} dívek a ${s-a} chlapců. Rozdělí se do ${n} stejně velkých skupin. Kolik dětí bude v jedné skupině?`,k:[[a,'+',s-a,s],[s,':',n,r]],o:`V jedné skupině ${sloveso(r,'bude','budou')} ${kdo(r,DETI)}.`}},
+  p=>{const a=p.od(5,Math.floor(p.M*.38)),b=p.od(2,p.M-2*a),X=p.X;return{t:`${p.J} má ${koho(a,X)}. ${p.K} má o ${b} víc. Kolik ${X.g} mají dohromady?`,k:[[a,'+',b,a+b],[a,'+',a+b,2*a+b]],o:`Dohromady mají ${koho(2*a+b,X)}.`}},
+  p=>{const[n,a,s]=p.soucin(1),r=p.od(2,Math.max(3,Math.min(30,p.M-s))),X=p.X;if(s+r>p.M)return null;return{t:`${p.J} má ${koho(s+r,X)}. Dá ${n} kamarádům po ${a}. Kolik ${X.g} má potom?`,k:[[n,'·',a,s],[s+r,'–',s,r]],o:`${p.J} má potom ${koho(r,X)}.`}}],
+ cas:[
+  p=>{const c=p.od(8*12,19*12)*5,d=p.delka(),e=c+d,f=x=>ctiCas(Math.floor(x/60),x%60);const S=p.vyber(['Film','Trénink','Kroužek','Divadlo']);return{t:`${S} začíná ${ve(Math.floor(c/60))}:${f(c).split(':')[1]} a trvá ${d} minut. V kolik hodin skončí?`,v:`${f(c)} + ${d} min = ${f(e)}`,o:`Skončí ${ve(Math.floor(e/60))}:${f(e).split(':')[1]}.`,c:[c,d,e]}},
+  p=>{const c=p.od(6*12,20*12)*5,d=p.delka(),e=c+d,f=x=>ctiCas(Math.floor(x/60),x%60),S=p.vyber(['Vlak','Autobus']);return{t:`${S} vyjíždí ${ve(Math.floor(c/60))}:${f(c).split(':')[1]} a do cíle přijede ${ve(Math.floor(e/60))}:${f(e).split(':')[1]}. Kolik minut jede?`,v:`${f(e)} – ${f(c)} = ${d} min`,o:`${S} jede ${d} minut.`,c:[c,d,e]}}]};
+
+function slovniUlohy(m,n,R){
+  const od=(a,b)=>a+Math.floor(R()*(Math.max(a,b)-a+1)),vyber=L=>L[od(0,L.length-1)],micha=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=od(0,i);[L[i],L[j]]=[L[j],L[i]]}return L};
+  const N=m.oborU,nas=m.nas.filter(x=>x>1),vl=cisti(m.jmena).split(/[,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,20);
+  const veci=m.prostredi==='ruzne'?Object.values(VECI).flat():VECI[m.prostredi],typy=micha(m.typyU.filter(t=>TYPY_U[t])),pouzite=new Map(),out=[];
+  // u čísel nad sto nechceme končit na 01–04, tam čeština kolísá (102 knihy / 102 knih)
+  const hezke=x=>x<=100||x%100===0||x%100>4;
+  for(let i=0;i<n;i++){
+    const typ=typy.length?typy[i%typy.length]:'zmena';let u=null;
+    for(let q=0;q<400&&!u;q++){
+      const velka=N>=1000&&(typ==='zmena'||typ==='rozdil')&&R()<.65,rada=typ+(velka?(typ==='zmena'?'Velka':'Velky'):''),L=SABLONY[rada];
+      const nejm=Math.min(...L.map((_,j)=>pouzite.get(rada+j)||0)),j=vyber(L.map((_,j)=>j).filter(j=>(pouzite.get(rada+j)||0)===nejm||q>60));
+      const[J,K]=(()=>{const a=vl.length?vyber(vl):vyber(JMENA),z=(vl.length>1?vl:JMENA).filter(x=>x!==a);return[a,vyber(z)]})();
+      const p={od,vyber,J,K,N,M:Math.min(N,100),nas:nas.length?nas:[2],X:vyber(veci),Z:vyber(ZVIRATA),C:vyber(OBALY),
+        zbozi:ZBOZI[N]||ZBOZI[100],dve:L=>micha(L).slice(0,2),
+        soucet:(max,hrubsi)=>{const ze=hrubsi&&R()<.6?(max>=10000?100:10):1;for(;;){const s=od(Math.ceil(max*.25/ze),Math.floor(max/ze))*ze,b=od(Math.max(2,Math.ceil(max*.05/ze)),hrubsi?Math.floor(s*.7/ze):Math.floor(s/ze)-2)*ze;if(b>1&&s-b>1&&hezke(s)&&hezke(b)&&hezke(s-b))return[s-b,b,s]}},
+        koruny:()=>{const ze=N>=10000?100:N>=1000?10:1,s=od(Math.ceil(N*.35/ze),Math.floor(N/ze)),b=od(Math.ceil(N*.08/ze),s-Math.ceil(N*.08/ze));return[(s-b)*ze,b*ze,s*ze]},
+        soucin:jenMale=>{const t=vyber(p.nas);if(!jenMale&&N>=1000&&R()<.45){const n=Math.min(9,t),a=od(11,60);if(hezke(n*a))return[n,a,n*a]}const o=od(2,10);return R()<.5?[t,o,t*o]:[o,t,t*o]},
+        delka:()=>N<=100?vyber([15,30,45,60,90]):od(3,23)*5};
+      const x=L[j](p);if(!x||x.k&&x.k.some(k=>k[3]<1||Math.max(k[0],k[3])>N&&!(typ==='cas'))||out.some(o=>o.t===x.t))continue;
+      pouzite.set(rada+j,(pouzite.get(rada+j)||0)+1);x.v||=x.k.map(k=>`${cz(k[0])} ${k[1]} ${cz(k[2])} = ${cz(k[3])}`).join(',   ');x.typ=typ;u=x;
+    }
+    if(u)out.push(u);
+  }
+  return out;
+}
+
 /* ---------- sazba listu ---------- */
 const MODRA='#1f35a3', VYSKA={v:8,s:6,m:4.8}, MAXSL={v:3,s:4,m:5};
 const ZN=o=>o===':'?'∶':o;
@@ -993,7 +1109,7 @@ function okenko(st,x,y,w,h,t){
   if(t!==undefined)cislo_(st,x+(w-sirkaT(t,h))/2,y,h,t,MODRA);
 }
 const sirkaOkna=(znaku,h)=>h*(.62*znaku+.75);
-const POKYNY={scitani:m=>m.chybi==='vysledek'?'Vypočítej.':'Doplň chybějící čísla.',nasobeni:m=>m.chybi==='vysledek'||m.zbytek&&m.opN==='deleno'?'Vypočítej.':'Doplň chybějící čísla.',rady:()=>'Doplň chybějící čísla v řadě.',porovnani:()=>'Doplň do kroužku <, > nebo =.',pod:m=>m.opP==='deleno'?'Vyděl písemně.':'Vypočítej pod sebou'+(m.zkouska&&m.opP!=='krat'?' a udělej zkoušku.':'.')};
+const POKYNY={scitani:m=>m.chybi==='vysledek'?'Vypočítej.':'Doplň chybějící čísla.',nasobeni:m=>m.chybi==='vysledek'||m.zbytek&&m.opN==='deleno'?'Vypočítej.':'Doplň chybějící čísla.',rady:()=>'Doplň chybějící čísla v řadě.',slovni:()=>'Vyřeš slovní úlohy.',porovnani:()=>'Doplň do kroužku <, > nebo =.',pod:m=>m.opP==='deleno'?'Vyděl písemně.':'Vypočítej pod sebou'+(m.zkouska&&m.opP!=='krat'?' a udělej zkoušku.':'.')};
 
 function pataListu(st,m,s,klic,z,otazka){ // číslo listu, smajlíci, čas a počet správných
   const t='List '+m.semeno+(m.stran>1?', strana '+(s+1):'');popisek(st,st.W-OKRAJ-sirkaP(t,2.4),st.H-7,2.4,t,'#777777');
@@ -1019,6 +1135,18 @@ function matSestav(m){
         if(j)st.p.push(['cara',x-spoj,y-h*.5,x,y-h*.5,.3,'#8a8a92']);
         if(p.skryte.includes(j))okenko(st,x,y,cw,h,vypln?t:undefined);
         else{okenko(st,x,y,cw,h);st.p[st.p.length-1][4]='#eeeef2';cislo_(st,x+(cw-sirkaT(t,h))/2,y,h,t)}})});
+    }else if(m.tema==='slovni'){
+      const v={v:4.5,s:3.8,m:3.2}[m.velikost],rp={v:12,s:10,m:8}[m.velikost],cis=v*2.1,sirT=sir-cis,c={v:7.5,s:6.5,m:5.5}[m.velikost],po=m.orient==='p'?5:4;
+      const L=priklady(m,m.pocetU,s).map(p=>({...p,r:radky(p.t,v,sirT)})),nahore=p=>p.r.length*v*1.75+1,dole=m.misto==='mriz'?c*po+rp+2:m.misto==='zapis'?rp*4:rp*2;
+      let soucet=0,n=0;for(const p of L){const q=nahore(p)+dole;if(soucet+q+n*4>vys)break;soucet+=q;n++}
+      n=Math.max(1,n);const mezera=n>1?Math.min((vys-soucet)/(n-1),16):0;info.mene=n<m.pocetU&&L.length>n;info.n=n;
+      const sirP=sirkaP('Odpověď:',v*.85)+3;
+      kus=(st,v1)=>{let y=y0;L.slice(0,n).forEach((p,i)=>{
+        popisek(st,OKRAJ,y+v,v,(i+1)+'.','#444444');p.r.forEach((t,j)=>popisek(st,OKRAJ+cis,y+v+j*v*1.75,v,t));let yy=y+nahore(p);const x=OKRAJ+cis,x2=st.W-OKRAJ;
+        const linka=(jm,text)=>{yy+=rp;popisek(st,x,yy-1.2,v*.85,jm,'#555555');st.p.push(['cara',x+sirP,yy,x2,yy,.25,'#8a8a92']);if(text){let w=v*.95;while(sirkaP(text,w)>x2-x-sirP-2)w*=.95;popisek(st,x+sirP+1.5,yy-1.3,w,text,MODRA)}};
+        if(m.misto==='mriz'){yy+=2;const sl=Math.floor((x2-x)/c);let d='';for(let a=0;a<=sl;a++)d+=`M${z2(x+a*c)} ${z2(yy)}L${z2(x+a*c)} ${z2(yy+po*c)}`;for(let a=0;a<=po;a++)d+=`M${z2(x)} ${z2(yy+a*c)}L${z2(x+sl*c)} ${z2(yy+a*c)}`;st.p.push(['tah',d,.18,'#a9b6dc']);if(v1)popisek(st,x+c,yy+c*1.5+v*.5,v,p.v,MODRA);yy+=po*c}
+        else{if(m.misto==='zapis'){linka('Zápis:');yy+=rp;st.p.push(['cara',x+sirP,yy,x2,yy,.25,'#8a8a92'])}linka('Výpočet:',v1&&p.v)}
+        linka('Odpověď:',v1&&p.o);y+=nahore(p)+dole+mezera})};
     }else if(m.tema==='pod'){
       const c={v:9,s:7.5,m:6}[m.velikost],L0=priklady(m,m.pocetP,s),b=podSebou(m,L0,c),mx=c*1.1,my=c*.9;
       const maxS=Math.max(1,Math.floor((sir+mx)/(b.w+mx))),rad=Math.max(1,Math.floor((vys+my)/(b.h+my))),n=Math.min(m.pocetP,maxS*rad),L=L0.slice(0,n);
@@ -1057,7 +1185,7 @@ function matSestav(m){
 let stranyMat=[];
 function prekresliMat(){
   const m=M(),v=matSestav(m);stranyMat=v.strany;$('m-listy').innerHTML=stranyMat.map(svg).join('');
-  const n=v.info.n,tv=m.tema==='rady'?['řada','řady','řad']:['příklad','příklady','příkladů'];
+  const n=v.info.n,tv=m.tema==='rady'?['řada','řady','řad']:m.tema==='slovni'?['úloha','úlohy','úloh']:['příklad','příklady','příkladů'];
   let t=cislo(stranyMat.length,'strana','strany','stran')+' A4'+(m.klic?' i s výsledky':'')+', '+cislo(n,...tv)+' na stránce.';
   if(v.info.mene)t+=' Víc se jich při téhle velikosti nevejde.';
   if(v.info.volne)t+=' Přechod přes desítku u těchto čísel nejde dodržet, proto ho neřeším.';
@@ -1072,10 +1200,11 @@ function synchMat(){
   if($('m-druhe').querySelector(`[value=${m.druhe}]`).disabled)m.druhe='lib';
   vypln(f,m);
   for(const e of f.querySelectorAll('.nasob input'))e.checked=m.nas.includes(+e.value);
-  const sc=m.tema==='scitani',po=m.tema==='porovnani'&&m.pTyp!=='cisla',de=m.tema==='nasobeni'&&m.opN!=='krat';
+  for(const e of f.querySelectorAll('.typy input'))e.checked=m.typyU.includes(e.value);
+  const sl=m.tema==='slovni',sc=m.tema==='scitani',po=m.tema==='porovnani'&&m.pTyp!=='cisla',de=m.tema==='nasobeni'&&m.opN!=='krat';
   const pod=m.tema==='pod',pm=pod&&!['krat','deleno'].includes(m.opP);
-  podminky(f,m,{maoborP:pod,mascitancu:pod&&m.opP!=='minus'&&pm,macinitel:pod&&m.opP==='krat',mazbP:pod&&m.opP==='deleno',papm:pm,maobor:m.tema!=='nasobeni'&&!pod,madruhe:sc||po,maprechod:(sc||po)&&m.obor>=20||pm,mazbytek:de,machybi:sc||m.tema==='nasobeni'&&!(m.opN==='deleno'&&m.zbytek),neradove:m.tema!=='rady'&&!pod});
-  $('m-pocetpopis').textContent=m.pocet;$('m-pocetRpopis').textContent=m.pocetR;$('m-pocetPpopis').textContent=m.pocetP;
+  podminky(f,m,{maoborP:pod,mascitancu:pod&&m.opP!=='minus'&&pm,macinitel:pod&&m.opP==='krat',mazbP:pod&&m.opP==='deleno',papm:pm,manas:m.tema==='nasobeni'||sl&&m.typyU.some(t=>['nasobeni','krat','penize','dva'].includes(t)),maobor:m.tema!=='nasobeni'&&!pod&&!sl,madruhe:sc||po,maprechod:(sc||po)&&m.obor>=20||pm,mazbytek:de,machybi:sc||m.tema==='nasobeni'&&!(m.opN==='deleno'&&m.zbytek),neradove:m.tema!=='rady'&&!pod&&!sl});
+  $('m-pocetpopis').textContent=m.pocet;$('m-pocetRpopis').textContent=m.pocetR;$('m-pocetPpopis').textContent=m.pocetP;$('m-pocetUpopis').textContent=m.pocetU;
 }
 function ulozMat(){try{localStorage.setItem(KLIC_MAT,JSON.stringify(MS));localStorage.setItem(KLIC_HOD,JSON.stringify(HS));localStorage.setItem(KLIC_TR,JSON.stringify(TR))}catch{}zazalohuj()}
 function zmenaMat(hned){stav('',false,'m-stav');synchMat();ulozMat();clearTimeout(casovac);if(hned)kresli();else casovac=setTimeout(kresli,120)}
@@ -1083,16 +1212,18 @@ function nactiMat(d){
   let a=null,b=null;try{a=JSON.parse(localStorage.getItem(KLIC_MAT));b=JSON.parse(localStorage.getItem(KLIC_TR))}catch{}
   a=d?._mat||a;b=d?._trida||b;
   if(b&&[2,3,4].includes(b.t)){TR.t=b.t;if(b.psani&&typeof b.psani==='object')TR.psani=b.psani}
-  if(a)for(const t of[2,3,4])for(const k in MAT_ZAKLAD){const v=a[t]?.[k];if(k==='nas'){if(Array.isArray(v))MS[t].nas=v.filter(x=>x>=1&&x<=10)}else if(typeof v===typeof MAT_ZAKLAD[k])MS[t][k]=v}
-  for(const t of[2,3,4]){if(!KROKY[MS[t].obor])MS[t].obor=matVychozi(t).obor;if(!OBORY_POD.includes(MS[t].oborP))MS[t].oborP=matVychozi(t).oborP;if(!(MS[t].semeno>0))MS[t].semeno=noveSemeno()}
+  if(a)for(const t of[2,3,4])for(const k in MAT_ZAKLAD){const v=a[t]?.[k];if(k==='nas'){if(Array.isArray(v))MS[t].nas=v.filter(x=>x>=1&&x<=10)}else if(k==='typyU'){if(Array.isArray(v))MS[t].typyU=v.filter(x=>TYPY_U[x])}else if(typeof v===typeof MAT_ZAKLAD[k])MS[t][k]=v}
+  for(const t of[2,3,4]){if(!KROKY[MS[t].obor])MS[t].obor=matVychozi(t).obor;if(!OBORY_POD.includes(MS[t].oborP))MS[t].oborP=matVychozi(t).oborP;if(!ZBOZI[MS[t].oborU])MS[t].oborU=matVychozi(t).oborU;if(!(MS[t].semeno>0))MS[t].semeno=noveSemeno()}
 }
+$('m-typy').innerHTML=Object.entries(TYPY_U).map(([k,t])=>`<label class="volba"><input type="checkbox" id="m-typ-${k}" value="${k}">${t}</label>`).join('');
 $('m-nas').innerHTML=[1,...VSECHNY].map(n=>`<label><input type="checkbox" id="m-nas-${n}" value="${n}" aria-label="Násobilka ${n}">${n}</label>`).join('');
 $('m-nastaveni').addEventListener('submit',e=>e.preventDefault());
 $('m-nastaveni').addEventListener('input',e=>{
   const t=e.target,m=M();
   if(t.closest('.nasob')){const n=+t.value;m.nas=t.checked?[...m.nas,n].sort((a,b)=>a-b):m.nas.filter(x=>x!==n);if(!m.nas.length)m.nas=[n];return zmenaMat(true)}
+  if(t.closest('.typy')){m.typyU=t.checked?[...m.typyU,t.value]:m.typyU.filter(x=>x!==t.value);if(!m.typyU.length)m.typyU=[t.value];return zmenaMat(true)}
   if(!t.name||t.name==='trida')return;
-  m[t.name]=t.type==='checkbox'?t.checked:t.type==='range'||t.name==='obor'||t.name==='oborP'?+t.value:t.value;
+  m[t.name]=t.type==='checkbox'?t.checked:t.type==='range'||/^obor/.test(t.name)?+t.value:t.value;
   zmenaMat(t.type!=='range'&&t.type!=='text');
 });
 $('m-nove').addEventListener('click',()=>{M().semeno=noveSemeno();zmenaMat(true)});
