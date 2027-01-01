@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cvičné listy psaní</title>
-<meta name="description" content="Cvičné listy pro školáky: vložte text, vyberte psací nebo tiskací písmo a linkování a stáhněte PDF na A4.">
+<title>Cvičné listy</title>
+<meta name="description" content="Cvičné listy pro školáky: vyberte předmět, nastavte list a stáhněte PDF na A4.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f5bcc3'/%3E%3Cpath d='M5 9h22M5 23h22' stroke='%231f35a3' stroke-width='1.5'/%3E%3Cpath d='M5 16h22' stroke='%231f35a3' stroke-width='1.2' stroke-dasharray='2 2'/%3E%3Cpath d='M20 16c-5-2-9 1-9 4s5 4 9-3c-1 4 0 6 4 5' fill='none' stroke='%231a1a1a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,26 +17,69 @@
 body{margin:0;background:var(--pijak);color:var(--ink);font:16px/1.5 Andika,"Trebuchet MS",sans-serif;overflow-x:clip}
 h1{font:300 30px/1.3 "Playwrite CZ","Segoe Script",cursive;margin:0}
 h2{font-size:18px;line-height:1.3;margin:0 0 10px}
-p{margin:0}[hidden]{display:none!important}
+html,body{height:100%}p{margin:0}[hidden]{display:none!important}
 .tise{color:var(--tlum);font-size:14px;line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--akce);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>document.documentElement.dataset.v=location.hash==="#psani"?"psani":"uvod"</script>
 </head>
 <body>
 <style>
+[data-v=uvod] #psani,[data-v=psani] #uvod{display:none}
+#uvod{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(24px,4vh,44px);padding:36px 16px 56px;text-align:center}
+#uvod h1{font-size:clamp(36px,7vw,52px);line-height:1.25}
+#uvod h1+p{font-size:17px;margin-top:10px}
+#uvod nav{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 40px}
+.sesit{display:block;width:min(270px,76vw);color:var(--ink);text-decoration:none;border-radius:14px}
+.sesit svg{display:block;width:100%;height:auto;transform:rotate(-2deg);transition:transform .18s ease-out}
+.sesit:hover svg,.sesit:focus-visible svg{transform:translateY(-6px)}
+.sesit p{margin-top:16px;font-size:15px}
+</style>
+<div id="uvod">
+  <div>
+    <h1>Cvičné listy</h1>
+    <p>Vyberte předmět.</p>
+  </div>
+  <nav aria-label="Předměty">
+    <a class="sesit" href="#psani" aria-label="Psaní">
+      <svg viewBox="0 0 300 392" aria-hidden="true">
+        <path d="M14 12H280Q294 12 294 26V374Q294 388 280 388H14Z" fill="#5a1f33" opacity=".28"/>
+        <path d="M10 6H276Q290 6 290 20V368Q290 382 276 382H10Z" fill="#fff"/>
+        <path d="M10 2H270Q284 2 284 16V362Q284 376 270 376H10Q4 376 4 370V8Q4 2 10 2Z" fill="#2740bd"/>
+        <path d="M10 2H30V376H10Q4 376 4 370V8Q4 2 10 2Z" fill="#1b2e92"/>
+        <g stroke="#8fa2f0" stroke-width="1.6" fill="none"><path d="M30 73H284M30 172H284"/><path d="M30 106H284M30 139H284" stroke-dasharray="2 5" stroke-linecap="round"/></g>
+        <path d="M46.0 172.0L49.8 171.5L53.9 170.0L58.1 167.6L62.3 164.3L66.4 160.2L70.4 155.5L74.2 150.3L77.6 144.7L80.6 139.0L83.2 133.3L85.3 127.7L86.8 122.5L87.8 117.8L88.3 113.7L88.2 110.4L87.7 108.0L86.7 106.5L85.3 106.0L83.6 106.5L81.7 108.0L79.7 110.4L77.7 113.7L75.7 117.8L73.9 122.5L72.3 127.7L71.0 133.3L70.2 139.0L69.7 144.7L69.8 150.3L70.5 155.5L71.6 160.2L73.3 164.3L75.6 167.6L78.3 170.0L81.5 171.5L85.0 172.0L88.8 171.5L92.9 170.0L97.1 167.6L101.3 164.3L105.4 160.2L109.4 155.5L113.2 150.3L116.6 144.7L119.6 139.0L122.2 133.3L124.3 127.7L125.8 122.5L126.8 117.8L127.3 113.7L127.2 110.4L126.7 108.0L125.7 106.5L124.3 106.0L122.6 106.5L120.7 108.0L118.7 110.4L116.7 113.7L114.7 117.8L112.9 122.5L111.3 127.7L110.0 133.3L109.2 139.0L108.7 144.7L108.8 150.3L109.5 155.5L110.6 160.2L112.3 164.3L114.6 167.6L117.3 170.0L120.5 171.5L124.0 172.0L127.8 171.5L131.9 170.0L136.1 167.6L140.3 164.3L144.4 160.2L148.4 155.5L152.2 150.3L155.6 144.7L158.7 139.0L161.2 133.3L163.3 127.7L164.8 122.5L165.8 117.8L166.3 113.7L166.2 110.4L165.7 108.0L164.7 106.5L163.3 106.0L161.6 106.5L159.7 108.0L157.7 110.4L155.7 113.7L153.7 117.8L151.9 122.5L150.3 127.7L149.0 133.3L148.2 139.0L147.7 144.7L147.8 150.3L148.5 155.5L149.6 160.2L151.3 164.3L153.6 167.6L156.3 170.0L159.5 171.5L163.0 172.0L166.8 171.5L170.9 170.0L175.1 167.6L179.3 164.3L183.4 160.2L187.4 155.5L191.2 150.3L194.6 144.7L197.7 139.0L200.2 133.3L202.3 127.7L203.8 122.5L204.8 117.8L205.3 113.7L205.2 110.4L204.7 108.0L203.7 106.5L202.3 106.0L200.6 106.5L198.7 108.0L196.7 110.4L194.7 113.7L192.7 117.8L190.9 122.5L189.3 127.7L188.0 133.3L187.2 139.0L186.7 144.7L186.8 150.3L187.5 155.5L188.6 160.2L190.3 164.3L192.6 167.6L195.3 170.0L198.5 171.5L202.0 172.0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(202.0 172.0) rotate(32)">
+          <path d="M0 0L-10 -27V-33H10V-27Z" fill="#f3d6ab"/><path d="M0 0L-3.6 -10H3.6Z" fill="#1a1a1a"/>
+          <path d="M-10 -27V-128H10V-27L5 -31L0 -27L-5 -31Z" fill="#f7b92e"/><path d="M3.5 -30V-128H10V-27L5 -31Z" fill="#d99712"/>
+          <path d="M-10 -128H10V-139H-10Z" fill="#c9ced9"/><path d="M-10 -139H10V-147Q10 -154 0 -154T-10 -147Z" fill="#f08d9b"/>
+        </g>
+        <rect x="52" y="222" width="210" height="112" rx="8" fill="#fff"/>
+        <path d="M68 302H246" stroke="#5c5c5c" stroke-width="1.2"/><path d="M68 280H246M68 258H246" stroke="#a9a9a9" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/>
+        <text x="157" y="302" text-anchor="middle" font-family="Playwrite CZ,Segoe Script,cursive" font-weight="300" font-size="44" fill="#1a1a1a">Psaní</text>
+      </svg>
+      <p>Opisování, obtahování a doplňovačky</p>
+    </a>
+  </nav>
+</div>
+
+<div id="psani">
+<style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(16px,2.2vw);position:sticky;top:0;z-index:2;background:var(--pijak)}
-header h1{flex:1 1 200px}
+header h1{flex:1 1 120px}
 .akce{min-height:48px;padding:8px 22px;border:0;border-radius:6px;background:var(--akce);color:var(--naakci);font-weight:700;cursor:pointer;text-decoration:none}
 .akce:disabled{opacity:.5;cursor:default}
-.nahled{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:var(--ink)}
-@media(max-width:480px){header{gap:6px 10px}header h1{flex:1 1 auto;font-size:21px}.akce{padding:8px 14px}}
+.nahled{min-height:48px;padding:0 6px;border:0;background:none;text-decoration:underline;cursor:pointer}
+.domu{display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;color:var(--ink);border-radius:8px}.domu:hover{background:var(--zvol)}
+@media(max-width:480px){header{gap:6px 10px}header h1{flex:1 1 auto;font-size:24px}.akce{padding:8px 14px}}
 #stav{flex:1 0 100%;font-size:15px}#stav:empty{display:none}#stav.chyba{color:var(--chyba);font-weight:700}
 </style>
 <header>
-  <h1>Cvičné listy</h1>
-  <a class="nahled" href="#nahled">Náhled</a>
+  <a class="domu" href="#uvod" aria-label="Zpět na výběr předmětů"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg></a>
+  <h1>Psaní</h1>
+  <button class="nahled" id="knahledu" type="button">Náhled</button>
   <button class="akce" id="stahnout" type="button" disabled>Stáhnout PDF</button>
   <p id="stav" role="status"></p>
 </header>
@@ -164,7 +207,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
 #listy svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 2px 0 rgba(60,10,30,.18),0 14px 30px -12px rgba(60,10,30,.45)}
 #pocet{max-width:780px;margin:0 auto 10px;font-size:15px}
 @media(min-width:680px){
-  html,body{height:100%}body{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  #psani{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
   header{position:static}.nahled{display:none}
   main{grid-template-columns:clamp(290px,34vw,400px) minmax(0,1fr);min-height:0}
   #nastaveni{overflow-y:auto;border-top-right-radius:10px;padding-inline:max(16px,1.6vw)}
@@ -176,6 +219,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--akce);margin:0;displ
   <div id="listy"></div>
 </div>
 </main>
+</div>
 <svg id="sklad" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
 <script>
@@ -475,6 +519,10 @@ async function pdf(strany,titul){
 }
 
 /* ---------- ovládání ---------- */
+// úvodní stránka a předměty: adresa #psani otevře psaní, cokoli jiného úvod
+function pohled(){document.documentElement.dataset.v=location.hash==='#psani'?'psani':'uvod';scrollTo(0,0)}
+addEventListener('hashchange',pohled);
+$('knahledu').addEventListener('click',()=>$('nahled').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 function stav(t,chyba){$('stav').textContent=t;$('stav').classList.toggle('chyba',!!chyba)}
 const cislo=(n,a,b,c)=>n+' '+(n===1?a:n<5?b:c);
 function uloz(){try{localStorage.setItem(KLIC,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>S)}
