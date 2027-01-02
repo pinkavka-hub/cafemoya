@@ -38,11 +38,10 @@ async function zmer(env, request, d) {
   const typ = ['navsteva', 'predmet', 'stazeni'].includes(d?.typ) ? d.typ : null, predmet = slovo(d?.predmet);
   if (!typ || typ !== 'navsteva' && !predmet) return;
   const ua = request.headers.get('User-Agent') || '', den = denCR.format(new Date());
-  const jazyk = /^([a-z]{2,3})(-|$)/i.exec(typeof d.jazyk === 'string' ? d.jazyk : '')?.[1].toLowerCase() || null;
   const zarizeni = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) || d.dotyk === true && /Macintosh/.test(ua) ? 'tablet' : /Mobi|iPhone/i.test(ua) ? 'mobil' : 'pocitac';
   const novy = typ === 'navsteva' ? await otisk(env, request, den) : 0;
-  await env.DB.prepare('INSERT INTO udalosti (cas, den, typ, novy, predmet, tema, trida, stran, jazyk, zeme, zarizeni) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-    .bind(Date.now(), den, typ, novy, typ === 'navsteva' ? null : predmet, typ === 'stazeni' ? slovo(d.tema) : null, cislo(d.trida, 1, 9), typ === 'stazeni' ? cislo(d.stran, 1, 60) : null, jazyk, slovo(request.cf?.country), zarizeni).run();
+  await env.DB.prepare('INSERT INTO udalosti (cas, den, typ, novy, predmet, tema, trida, stran, zeme, zarizeni) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .bind(Date.now(), den, typ, novy, typ === 'navsteva' ? null : predmet, typ === 'stazeni' ? slovo(d.tema) : null, cislo(d.trida, 1, 9), typ === 'stazeni' ? cislo(d.stran, 1, 60) : null, slovo(request.cf?.country), zarizeni).run();
 }
 
 async function statistiky(env, dni) {
@@ -56,10 +55,10 @@ async function statistiky(env, dni) {
     q("SELECT predmet AS k, SUM(typ = 'predmet') AS otevreni, SUM(typ = 'stazeni') AS stazeni FROM udalosti WHERE den >= ? AND predmet IS NOT NULL GROUP BY 1 ORDER BY stazeni DESC, otevreni DESC LIMIT 40", od),
     q("SELECT predmet, tema, COUNT(*) AS stazeni FROM udalosti WHERE den >= ? AND typ = 'stazeni' GROUP BY 1, 2 ORDER BY stazeni DESC LIMIT 12", od),
     q("SELECT trida AS k, COUNT(*) AS stazeni FROM udalosti WHERE den >= ? AND typ = 'stazeni' GROUP BY 1 ORDER BY 1", od),
-    podle('jazyk'), podle('zeme'), podle('zarizeni'),
+    podle('zeme'), podle('zarizeni'),
   ]);
-  const [souhrn, dnesek, zac, dny, predmety, ukoly, tridy, jazyky, zeme, zarizeni] = r.map(x => x.results);
-  return { dnes, od: dni ? od : null, zacatek: zac[0].den, souhrn: souhrn[0], dnesek: dnesek[0], dny, predmety, ukoly, tridy, jazyky, zeme, zarizeni };
+  const [souhrn, dnesek, zac, dny, predmety, ukoly, tridy, zeme, zarizeni] = r.map(x => x.results);
+  return { dnes, od: dni ? od : null, zacatek: zac[0].den, souhrn: souhrn[0], dnesek: dnesek[0], dny, predmety, ukoly, tridy, zeme, zarizeni };
 }
 
 export default {

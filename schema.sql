@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS udalosti (
   typ TEXT NOT NULL,                 -- navsteva | predmet | stazeni
   novy INTEGER NOT NULL DEFAULT 0,   -- 1 = první otevření tohoto návštěvníka v daný den
   predmet TEXT, tema TEXT, trida INTEGER, stran INTEGER,
-  jazyk TEXT, zeme TEXT, zarizeni TEXT
+  jazyk TEXT,                        -- už se neplní
+  zeme TEXT, zarizeni TEXT
 );
 CREATE INDEX IF NOT EXISTS udalosti_den ON udalosti (den, typ);
 -- otisky slouží jen k rozpoznání opakované návštěvy během jednoho dne, další den se mažou i se solí

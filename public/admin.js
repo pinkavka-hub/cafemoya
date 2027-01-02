@@ -52,18 +52,19 @@ function vykresli(s){
   if(!s.zacatek)return o.replaceChildren(el('section',{class:'karta prazdno'},el('h2',{},'Zatím nic nenaměřeno'),el('p',{},'První čísla se objeví, jakmile někdo otevře cvičné listy.')));
   const q=s.souhrn,X=sloupce(s),poj=X.length&&X[0].kratce.includes('/')?' po měsících':' po dnech',dlazd=(t,n,p)=>el('section',{class:'karta'},t,el('b',{},cis(n)),el('span',{class:'tise'},p));
   const pr=k=>popisky.predmety[k]||k,ZAR={pocitac:'Počítač',mobil:'Mobil',tablet:'Tablet'};
+  // všechny předměty z aplikace, i ty, které zatím nikdo neotevřel
+  const vsechny=[...s.predmety,...Object.keys(popisky.predmety).filter(k=>!s.predmety.some(r=>r.k===k)).map(k=>({k}))];
   o.replaceChildren(
     el('div',{class:'cisla'},dlazd('Návštěvníci',q.lide,'dnes '+cis(s.dnesek.lide)),dlazd('Otevření stránky',q.otevreni,'včetně opakovaných'),dlazd('Stažená PDF',q.stazeni,'dnes '+cis(s.dnesek.stazeni)),dlazd('Stran v PDF',q.stran,'i s výsledky')),
+    tabulka('Předměty',vsechny,r=>pr(r.k),['otevreni','stazeni']),
     graf('Návštěvníci'+poj,X,'lide','var(--lide)',n=>tvar(n,'návštěvník','návštěvníci','návštěvníků')),
     graf('Stažená PDF'+poj,X,'stazeni','var(--staz)',n=>tvar(n,'stažení','stažení','stažení')),
     el('details',{class:'karta'},el('summary',{},'Ukázat čísla z grafů v tabulce'),el('table',{},el('thead',{},el('tr',{},...['','Návštěvníci','Stažení'].map(t=>el('th',{scope:'col'},t)))),el('tbody',{},...X.filter(x=>x.mereno).reverse().map(x=>el('tr',{},el('td',{},velke(x.dlouze)),el('td',{},cis(x.lide)),el('td',{},cis(x.stazeni))))))),
     el('div',{class:'mriz'},
-      el('div',{},tabulka('Jazyk',s.jazyky,r=>r.k?nazev('language',r.k):'Neznámý',['lide','stazeni']),
-        tabulka('Předměty',s.predmety,r=>pr(r.k),['otevreni','stazeni']),
-        tabulka('Země',s.zeme,r=>r.k?nazev('region',r.k):'Neznámá',['lide','stazeni'])),
-      el('div',{},tabulka('Nejstahovanější úkoly',s.ukoly,r=>[(popisky.ukoly[r.predmet]||{})[r.tema]||r.tema||'Neznámý',el('span',{class:'tise'},' '+pr(r.predmet))],['stazeni']),
-        tabulka('Třída',s.tridy,r=>r.k?r.k+'. třída':'Neznámá',['stazeni']),
-        tabulka('Zařízení',s.zarizeni,r=>ZAR[r.k]||'Neznámé',['lide','stazeni']))));
+      el('div',{},tabulka('Nejstahovanější úkoly',s.ukoly,r=>[(popisky.ukoly[r.predmet]||{})[r.tema]||r.tema||'Neznámý',el('span',{class:'tise'},' '+pr(r.predmet))],['stazeni'])),
+      el('div',{},tabulka('Třída',s.tridy,r=>r.k?r.k+'. třída':'Neznámá',['stazeni']),
+        tabulka('Zařízení',s.zarizeni,r=>ZAR[r.k]||'Neznámé',['lide','stazeni']),
+        tabulka('Země',s.zeme,r=>r.k?nazev('region',r.k):'Neznámá',['lide','stazeni']))));
 }
 $('prihlas').addEventListener('submit',async e=>{
   e.preventDefault();$('vejit').disabled=true;$('chyba').textContent='';
