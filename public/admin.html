@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiky – Cvičné listy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Playwrite+CZ:wght@300&display=swap">
+<style>
+:root{color-scheme:light dark;--pijak:light-dark(#f5bcc3,#3a1c2b);--papir:light-dark(#fff,#211a30);--ink:light-dark(#17235c,#f6e3e8);--tlum:light-dark(#555d85,#c3adbd);--linka:light-dark(#d5d9ea,#463a58);--pole:light-dark(#f4f5fb,#2b2340);--akce:light-dark(#1f35a3,#f5bcc3);--naakci:light-dark(#fff,#2a1020);--chyba:light-dark(#b3261e,#ffb4a8);--lide:light-dark(#2746c7,#6f8cf5);--staz:light-dark(#d1601f,#cf6a22)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{height:100%}body{margin:0;min-height:100%;background:var(--pijak);color:var(--ink);font:16px/1.5 Andika,"Trebuchet MS",sans-serif}
+h1{font:300 30px/1.3 "Playwrite CZ","Segoe Script",cursive;margin:0}h2{font-size:18px;line-height:1.3;margin:0}p{margin:0}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--akce);outline-offset:2px}
+.tise{color:var(--tlum);font-size:14px;line-height:1.45}
+.akce{min-height:48px;padding:8px 22px;border:0;border-radius:6px;background:var(--akce);color:var(--naakci);font-weight:700;cursor:pointer}.akce:disabled{opacity:.6;cursor:default}
+.obrys{min-height:44px;padding:6px 16px;border:2px solid var(--akce);border-radius:6px;background:var(--papir);color:var(--akce);font-weight:700;cursor:pointer}
+a{color:var(--akce)}
+#vstup{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+#vstup>div{width:min(400px,100%);background:var(--papir);border-radius:10px;padding:28px 24px;display:grid;gap:16px}
+#vstup label{display:grid;gap:4px}#vstup input[type=password]{min-height:48px;padding:8px 12px;border:1px solid var(--tlum);border-radius:6px;background:var(--pole)}
+#vstup ol{margin:0;padding-left:22px;display:grid;gap:6px}code{background:var(--pole);padding:1px 6px;border-radius:4px;font-size:15px;overflow-wrap:anywhere}
+.chyba{color:var(--chyba)}
+#prehled{max-width:1120px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.hlava{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.hlava>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.radek{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--papir);border-radius:8px;padding:4px;width:min(520px,100%)}
+.seg label{position:relative;display:grid;place-items:center;min-height:42px;padding:4px 8px;border-radius:5px;text-align:center;line-height:1.2;cursor:pointer}.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}.seg label:has(:checked){background:var(--akce);color:var(--naakci)}.seg label:has(:focus-visible){outline:3px solid var(--akce);outline-offset:2px}
+.cisla{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.karta{background:var(--papir);border-radius:8px;padding:16px 18px}
+.cisla b{display:block;font-size:34px;line-height:1.25}.cisla .tise{display:block}
+.graf{display:grid;gap:8px}.graf svg{display:block;width:100%;height:170px;overflow:visible}.graf text{fill:var(--tlum);font-size:12.5px;font-variant-numeric:tabular-nums}.graf text.hod{fill:var(--ink);font-size:13px}
+.graf .pas{fill:transparent}.graf g:hover .pas,.graf g:focus .pas{fill:var(--ink);fill-opacity:.07}.graf g:focus{outline:none}
+.mriz{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}.mriz>div{display:grid;gap:16px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{font-weight:400;color:var(--tlum);font-size:14px;text-align:right;padding:2px 0 6px 12px;white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}
+td{padding:7px 0 7px 12px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--linka);vertical-align:top}
+.znak{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--b)}
+.cara{display:block;height:6px;margin-top:3px;border-radius:0 3px 3px 0;background:var(--b)}
+#bub{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--papir);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap}
+details summary{cursor:pointer;color:var(--tlum);font-size:14px;min-height:32px;display:flex;align-items:center}details summary::before{content:"▸";margin-right:6px}details[open] summary::before{content:"▾"}
+.prazdno{text-align:center;padding:36px 20px}
+@media(max-width:760px){.cisla{grid-template-columns:1fr 1fr;gap:12px}.mriz{grid-template-columns:1fr}.cisla b{font-size:28px}.karta{padding:14px}}
+</style>
+</head>
+<body>
+<main id="vstup" hidden>
+  <div>
+    <h1>Statistiky</h1>
+    <form id="prihlas" hidden>
+      <div style="display:grid;gap:16px">
+        <input type="text" name="jmeno" value="admin" autocomplete="username" hidden>
+        <label>Heslo<input type="password" id="heslo" autocomplete="current-password" required></label>
+        <p class="chyba" id="chyba" role="alert"></p>
+        <button class="akce" id="vejit">Přihlásit</button>
+      </div>
+    </form>
+    <div id="bezhesla" style="display:grid;gap:12px" hidden>
+      <p>Heslo ještě není nastavené. Nastavíte ho jednou v Cloudflare:</p>
+      <ol><li>Otevřete <b>Workers &amp; Pages</b> a vyberte <b>cvicne-listy</b>.</li><li>V <b>Settings</b> najděte <b>Variables and Secrets</b> a dejte <b>Add</b>.</li><li>Typ <b>Secret</b>, název <code>ADMIN_HESLO</code>, hodnota je vaše heslo.</li><li>Potvrďte tlačítkem <b>Deploy</b> a načtěte tuhle stránku znovu.</li></ol>
+    </div>
+    <p class="chyba" id="potiz" hidden>Statistiky se nepodařilo načíst. Zkuste stránku otevřít znovu.</p>
+    <p class="tise"><a href="/">Zpět na cvičné listy</a></p>
+  </div>
+</main>
+<main id="prehled" hidden>
+  <div class="hlava"><h1>Statistiky</h1><div><a href="/">Cvičné listy</a><button class="obrys" id="obnovit" type="button">Obnovit</button><button class="obrys" id="odhlasit" type="button">Odhlásit</button></div></div>
+  <div class="radek">
+    <div class="seg" role="radiogroup" aria-label="Období">
+      <label><input type="radio" name="dni" value="7">7 dní</label><label><input type="radio" name="dni" value="30" checked>30 dní</label><label><input type="radio" name="dni" value="365">12 měsíců</label><label><input type="radio" name="dni" value="0">Vše</label>
+    </div>
+    <p class="tise" id="odkdy"></p>
+  </div>
+  <div id="obsah" style="display:grid;gap:16px"></div>
+  <p class="tise">Návštěvník se počítá jednou za den. Jazyk je podle nastavení prohlížeče. Aby se poznala opakovaná návštěva, uloží se na jeden den anonymní otisk; IP adresy ani cookies se neukládají. Počítají se i vaše vlastní návštěvy.</p>
+</main>
+<div id="bub" hidden></div>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+ "predmety": {
+  "psani": "Psaní",
+  "matematika": "Matematika",
+  "hodiny": "Hodiny",
+  "cteni": "Čtení",
+  "anglictina": "Angličtina"
+ },
+ "ukoly": {
+  "psani": {
+   "text": "Souvislý text",
+   "pismena": "Písmena a slova"
+  },
+  "matematika": {
+   "scitani": "Sčítání a odčítání",
+   "nasobeni": "Násobení a dělení",
+   "pod": "Pod sebou",
+   "rady": "Číselné řady",
+   "porovnani": "Porovnávání",
+   "slovni": "Slovní úlohy"
+  },
+  "hodiny": {
+   "cteni": "Napiš čas",
+   "kresleni": "Dokresli ručičky",
+   "spoj": "Spoj stejný čas",
+   "slovy": "Čas slovy",
+   "posun": "Kolik bude?"
+  },
+  "cteni": {
+   "text": "Text s otázkami",
+   "dopln": "Doplň slova",
+   "serad": "Seřaď věty",
+   "anone": "Ano, nebo ne",
+   "slabiky": "Slož slovo",
+   "najdi": "Najdi stejné slovo",
+   "nepatri": "Co k sobě nepatří",
+   "nakresli": "Přečti a nakresli"
+  },
+  "anglictina": {
+   "obrazky": "Podepiš obrázky",
+   "spoj": "Spoj",
+   "pismena": "Doplň písmena",
+   "preklad": "Přelož",
+   "osmismerka": "Osmisměrka",
+   "krizovka": "Křížovka",
+   "pocitani": "How many?",
+   "gram": "Mluvnice",
+   "vybarvi": "Přečti a vybarvi",
+   "karty": "Kartičky"
+  }
+ }
+}

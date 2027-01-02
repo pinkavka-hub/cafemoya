@@ -1,7 +1,15 @@
 {
   "name": "cvicne-listy",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  // statistiky návštěvnosti; tabulky popisuje schema.sql
+  "d1_databases": [{ "binding": "DB", "database_name": "cvicne-listy-statistiky", "database_id": "ecb155ba-f12c-43b5-866d-dbcd817ad68a" }],
+  "ratelimits": [
+    { "name": "LIMIT_HESLO", "namespace_id": "270101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "LIMIT_MERENI", "namespace_id": "270102", "simple": { "limit": 60, "period": 60 } }
+  ]
+  // heslo do administrace je tajná proměnná ADMIN_HESLO, nastavuje se v Cloudflare a v repozitáři nesmí být
 }

@@ -29,6 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=matematika]) #matematika,html:not([data-v=hodiny]) #hodiny,html:not([data-v=cteni]) #cteni,html:not([data-v=anglictina]) #anglictina{display:none}
 #uvod{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.6vh,40px);padding:32px 16px 48px;text-align:center}
+#uvod .paticka{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center}#uvod .paticka a{display:grid;place-items:center;min-height:44px;padding:4px 18px;border-radius:6px;border:1px solid currentColor;color:var(--ink);text-decoration:none}
 #uvod h1{font-size:clamp(36px,7vw,52px);line-height:1.25}
 #uvod .trida{width:min(400px,100%);margin:30px auto 0}#uvod .trida+p{margin-top:8px}
 #uvod .seg{background:var(--papir);border-color:transparent}
@@ -140,6 +141,7 @@ html:not([data-v=uvod]) #uvod,html:not([data-v=psani]) #psani,html:not([data-v=m
       <p>Slovíčka s obrázky, hry a mluvnice</p>
     </a>
   </nav>
+  <p class="tise paticka">Počítáme návštěvy a stažení, bez cookies. <a href="/admin">Admin</a></p>
 </div>
 
 <div id="psani" class="predmet">
@@ -1003,6 +1005,7 @@ async function stahni(tl,idStav,priprav){ // priprav() → {strany,jmeno,titul}
     if(d)await d.save({filename:o.jmeno+'.pdf',data});
     else if(window.claude)throw{code:'host_unavailable'};
     else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=o.jmeno+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    {const p=aktivni(),n={matematika:M,hodiny:Ho,cteni:Ct,anglictina:An}[p];document.dispatchEvent(new CustomEvent('cl-stazeno',{detail:{predmet:p,tema:n?n().tema:S.rezim,trida:TR.t,stran:o.strany.length}}))}
     stav('Hotovo. Při tisku zvolte skutečnou velikost (100 %).',false,idStav);
   }catch(e){stav(CHYBY[e?.code]||'PDF se nepodařilo uložit. Zkuste to znovu.',e?.code!=='declined',idStav)}
   tl.disabled=false;
@@ -2003,5 +2006,6 @@ async function start(d){
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
+<script src="/mereni.js" defer></script>
 </body>
 </html>
